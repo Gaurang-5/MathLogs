@@ -10,7 +10,7 @@ import {
 } from '../services/billingRecoveryService';
 
 type BootstrapInput = {
-  institute: { id: string; name: string; teacherName: string | null; timezone: string; coachingFeeMode: string };
+  institute: { id: string; name: string; teacherName: string | null; phoneNumber?: string | null; email?: string | null; timezone: string; coachingFeeMode: string };
   students: any[];
   billingSignals: any[];
   totalTests: number;
@@ -121,7 +121,7 @@ export async function getRecoveryBootstrap(req: Request, res: Response) {
   if (!instituteId) return res.status(403).json({ success: false, error: 'Institute account required' });
   const now = new Date();
   const [institute, students, billingSignals, totalTests, totalQuizzes] = await Promise.all([
-    prisma.institute.findUnique({ where: { id: instituteId }, select: { id: true, name: true, teacherName: true, timezone: true, coachingFeeMode: true } }),
+    prisma.institute.findUnique({ where: { id: instituteId }, select: { id: true, name: true, teacherName: true, phoneNumber: true, email: true, timezone: true, coachingFeeMode: true } }),
     prisma.student.findMany({
       where: { instituteId, status: 'ACTIVE' },
       select: {
