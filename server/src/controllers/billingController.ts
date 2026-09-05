@@ -12,6 +12,7 @@ import { cancelSatisfiedNotifications, scheduleLifecycleNotifications } from '..
 import { includedCreditPeriod, paidPlanExpiry } from '../domain/plans/entitlements';
 import { planSubscriptionCheckoutService } from '../services/planSubscriptionCheckoutService';
 import { planSubscriptionLifecycleService } from '../services/planSubscriptionLifecycleService';
+import { resolveBillingRecoverySignals } from '../services/billingRecoveryService';
 
 export const billingControllerDependencies = { activateMarketplace };
 
@@ -102,6 +103,7 @@ export async function fulfillStoredBillingPayment(paymentId: string, providerPay
     } else throw new Error('INVALID_STORED_BILLING_PRODUCT');
     await cancelSatisfiedNotifications(payment.instituteId).catch(() => undefined);
     await scheduleLifecycleNotifications({ instituteId: payment.instituteId, event: 'PAYMENT_SUCCEEDED', effectiveAt: new Date(), reference: `payment:${payment.id}` }).catch(() => undefined);
+    await resolveBillingRecoverySignals({ providerOrderId: payment.providerOrderId, resolution: 'PAYMENT_CONFIRMED' }, prisma as any);
     return prisma.billingPayment.findUniqueOrThrow({ where: { id: payment.id } });
 }
 

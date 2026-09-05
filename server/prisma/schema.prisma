@@ -85,6 +85,7 @@ model Institute {
   targetedCommunicationRecipients TargetedCommunicationRecipient[]
   deletionRequests                SuperAdminDeletionRequest[]
   billingPayments                 BillingPayment[]
+  billingRecoverySignals          BillingRecoverySignal[]
   planTrialClaims                 PlanTrialClaim[]
   billingWebhookEvents            BillingWebhookEvent[]
   planNotifications               PlanNotification[]
@@ -116,9 +117,36 @@ model BillingPayment {
   createdAt            DateTime      @default(now())
   updatedAt            DateTime      @updatedAt
   institute            Institute     @relation(fields: [instituteId], references: [id], onDelete: Restrict)
+  recoverySignals      BillingRecoverySignal[]
 
   @@index([instituteId, createdAt])
   @@index([status, createdAt])
+}
+
+model BillingRecoverySignal {
+  id                   String         @id @default(uuid())
+  instituteId          String
+  billingPaymentId     String?
+  providerOrderId      String
+  providerPaymentId    String?
+  kind                 String
+  dedupeKey            String         @unique
+  failureCode          String?
+  failureDescription   String?
+  occurredAt           DateTime       @default(now())
+  providerCheckedAt    DateTime?
+  providerStatus       String?
+  resolvedAt           DateTime?
+  resolution           String?
+  metadata             Json?
+  createdAt            DateTime       @default(now())
+  updatedAt            DateTime       @updatedAt
+  institute            Institute      @relation(fields: [instituteId], references: [id], onDelete: Cascade)
+  billingPayment       BillingPayment? @relation(fields: [billingPaymentId], references: [id], onDelete: SetNull)
+
+  @@index([instituteId, occurredAt])
+  @@index([providerOrderId, resolvedAt])
+  @@index([billingPaymentId])
 }
 
 model PlanSubscription {

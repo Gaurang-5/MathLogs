@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
 import { getPublicPlanCatalogue } from '../src/controllers/planCatalogController';
 import { resolveCheckoutProduct, verifyRazorpaySignature } from '../src/controllers/billingController';
-import { sanitizeBillingWebhook, verifyBillingWebhookSignature } from '../src/controllers/billingWebhookController';
+import { buildWebhookRecoverySignal, sanitizeBillingWebhook, verifyBillingWebhookSignature } from '../src/controllers/billingWebhookController';
 import { verifyOnboardingPaymentSignature } from '../src/services/onboardingPaymentService';
 import { getRazorpayConfig } from '../src/utils/env';
 
@@ -39,6 +39,18 @@ test('billing webhook verification uses raw bytes and stores only a bounded proj
     providerEventId: 'evt_1', eventType: 'payment.failed', paymentId: 'pay_1', orderId: 'order_1', subscriptionId: null,
     providerPlanId: null, providerStatus: null, currentStart: null, currentEnd: null, chargeAt: null, occurredAt: null,
     amount: 24_900, currency: 'INR'
+  });
+});
+
+test('verified payment failure creates a provider-scoped recovery signal', () => {
+  assert.deepEqual(buildWebhookRecoverySignal({
+    providerEventId: 'evt_1', eventType: 'payment.failed', paymentId: 'pay_1', orderId: 'order_1',
+    subscriptionId: null, providerPlanId: null, providerStatus: null, currentStart: null, currentEnd: null,
+    chargeAt: null, occurredAt: '2026-09-05T10:00:00.000Z', amount: 24900, currency: 'INR'
+  }, { id: 'bill_1', instituteId: 'inst_1', providerOrderId: 'order_1' }), {
+    instituteId: 'inst_1', billingPaymentId: 'bill_1', providerOrderId: 'order_1', providerPaymentId: 'pay_1',
+    kind: 'WEBHOOK_PAYMENT_FAILED', dedupeKey: 'razorpay:evt_1', occurredAt: new Date('2026-09-05T10:00:00.000Z'),
+    providerCheckedAt: new Date('2026-09-05T10:00:00.000Z'), providerStatus: 'failed'
   });
 });
 

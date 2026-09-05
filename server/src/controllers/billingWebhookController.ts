@@ -7,6 +7,7 @@ import { cancelSatisfiedNotifications, scheduleLifecycleNotifications } from '..
 import { fulfillStoredBillingPayment } from './billingController';
 import { includedCreditPeriod, paidPlanExpiry } from '../domain/plans/entitlements';
 import { planSubscriptionLifecycleService } from '../services/planSubscriptionLifecycleService';
+import { recordBillingRecoverySignal } from '../services/billingRecoveryService';
 
 export type SanitizedBillingWebhook = {
   providerEventId: string;
@@ -48,6 +49,21 @@ export function sanitizeBillingWebhook(body: any): SanitizedBillingWebhook {
     occurredAt: parseSeconds(body?.created_at)?.toISOString() ?? null,
     amount: Number.isFinite(Number(payment.amount)) ? Number(payment.amount) : null,
     currency: payment.currency ? String(payment.currency) : null
+  };
+}
+
+export function buildWebhookRecoverySignal(event: SanitizedBillingWebhook, payment: { id: string; instituteId: string; providerOrderId: string }) {
+  const occurredAt = event.occurredAt ? new Date(event.occurredAt) : new Date();
+  return {
+    instituteId: payment.instituteId,
+    billingPaymentId: payment.id,
+    providerOrderId: payment.providerOrderId,
+    providerPaymentId: event.paymentId,
+    kind: 'WEBHOOK_PAYMENT_FAILED' as const,
+    dedupeKey: `razorpay:${event.providerEventId}`,
+    occurredAt,
+    providerCheckedAt: occurredAt,
+    providerStatus: 'failed'
   };
 }
 
@@ -219,7 +235,10 @@ export async function handleRazorpayBillingWebhook(req: Request, res: Response) 
         if (current.status !== 'PENDING' || (current.providerPaymentId && current.providerPaymentId !== event.paymentId)) return { count: 0 };
         return tx.billingPayment.updateMany({ where: { id: payment.id, status: 'PENDING' }, data: { status: 'PAYMENT_FAILED', providerPaymentId: event.paymentId, verificationFailedAt: new Date() } });
       });
-      if (failed.count === 1) await scheduleLifecycleNotifications({ instituteId: payment.instituteId, event: 'PAYMENT_FAILED', effectiveAt: new Date(), reference: `payment:${payment.id}` }).catch(() => undefined);
+      if (failed.count === 1) {
+        await recordBillingRecoverySignal(buildWebhookRecoverySignal(event, payment), prisma as any);
+        await scheduleLifecycleNotifications({ instituteId: payment.instituteId, event: 'PAYMENT_FAILED', effectiveAt: new Date(), reference: `payment:${payment.id}` }).catch(() => undefined);
+      }
     } else if (['payment.captured', 'order.paid'].includes(event.eventType) && payment && event.paymentId) {
       if (event.amount !== payment.amountPaise || event.currency !== 'INR') throw new Error('PAYMENT_BINDING_MISMATCH');
       await fulfillStoredBillingPayment(payment.id, event.paymentId);
