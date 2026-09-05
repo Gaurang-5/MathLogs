@@ -7,6 +7,7 @@ import { PlanCards } from '../features/plans/PlanCards';
 import type { BillingCycle, CanonicalPlan } from '../features/plans/types';
 import { buildRazorpayOptions, checkoutSuccessMessage, type CheckoutSession, type RazorpayCheckoutResult } from '../features/billing/checkout';
 import { SubscriptionStatusCard, type SubscriptionStatus } from '../features/billing/SubscriptionStatusCard';
+import { reportCheckoutRecoverySignal, type RazorpayFailure } from '../features/billing/recoverySignals';
 
 type InstituteBilling = {
   plan?: CanonicalPlan;
@@ -25,7 +26,7 @@ type InstituteBilling = {
 declare global {
   interface Window {
     Razorpay?: new (options: Record<string, unknown>) => {
-      on: (name: string, handler: (value: { error?: { description?: string } }) => void) => void;
+      on: (name: string, handler: (value: RazorpayFailure) => void) => void;
       open: () => void;
     };
   }
@@ -136,9 +137,10 @@ export default function Billing() {
           }
         }),
         description: `${plan} · ${billingCycle}`,
-        modal: { ondismiss: () => setCheckout(false) }
+        modal: { ondismiss: () => { void reportCheckoutRecoverySignal(session, 'CHECKOUT_DISMISSED'); setCheckout(false); } }
       });
       payment.on('payment.failed', result => {
+        void reportCheckoutRecoverySignal(session, 'CLIENT_PAYMENT_FAILED', result);
         toast.error(result.error?.description || 'Payment failed.');
         setCheckout(false);
       });
@@ -165,9 +167,9 @@ export default function Billing() {
   const buyCredits = async (creditPackId: string) => {
     setCheckout(true);
     try {
-      const session = await api.post<any>('/billing/create', { planId: creditPackId });
-      if (!session.success || !session.orderId || !(await loadRazorpay()) || !window.Razorpay) {
-        throw new Error(session.error || 'Payment gateway could not be opened.');
+      const session = await api.post<CheckoutSession>('/billing/create', { planId: creditPackId });
+      if (!session.success || session.mode !== 'ORDER' || !session.orderId || !(await loadRazorpay()) || !window.Razorpay) {
+        throw new Error('Payment gateway could not be opened.');
       }
       const payment = new window.Razorpay({
         key: session.keyId,
@@ -182,7 +184,12 @@ export default function Billing() {
           await load();
           setCheckout(false);
         },
-        modal: { ondismiss: () => setCheckout(false) }
+        modal: { ondismiss: () => { void reportCheckoutRecoverySignal(session, 'CHECKOUT_DISMISSED'); setCheckout(false); } }
+      });
+      payment.on('payment.failed', result => {
+        void reportCheckoutRecoverySignal(session, 'CLIENT_PAYMENT_FAILED', result);
+        toast.error(result.error?.description || 'Payment failed.');
+        setCheckout(false);
       });
       payment.open();
     } catch (reason) {
