@@ -1,0 +1,46 @@
+{
+  "baseCheckpoint": "d3f815975c987b9491441d6d39abd8fe4d21605e",
+  "scope": "macOS Chromium, real Vite client, existing Express OTP with mock delivery, and private PostgreSQL. The recovery adapter and deadlines were fixture-only.",
+  "inTabRecovery": {
+    "externalRequestsBlocked": 2,
+    "expiredInOpenQuiz": true,
+    "expiredBearerHttp": 401,
+    "sameAttemptResumed": true,
+    "browserStorageChangeDidNotSwitchActiveLearner": true,
+    "acceptedAnswersAndDiagramPreserved": true,
+    "originalDeadlinePreservedDespiteDurationEdit": true,
+    "missingVisualHttp": 409,
+    "elapsedDeadlineHttp": 409,
+    "browserAssessmentWritesDuringRecovery": 0,
+    "recoveryWroteSubmission": false,
+    "originalAttemptAndErrorCasesUnchanged": true
+  },
+  "defaultOff": {
+    "externalRequestsBlocked": 5,
+    "expiredAttemptHttp": 401,
+    "manualPortalOtpHttp": 200,
+    "reopenedSameAttempt": true,
+    "snapshotAndOrderRestored": true,
+    "serverAcceptedAnswersRestored": true,
+    "unchangedDerivedDeadline": true,
+    "seededDiagramDisplayed": true,
+    "duplicateSubmitHttp": 400,
+    "recoveredResultHttp": 200,
+    "durableSubmissionRows": 1,
+    "gradedAnswerRows": 2,
+    "pinnedContentUnchangedInDatabase": true,
+    "fixturePreseededPinnedDiagram": true
+  },
+  "localChecks": {
+    "pythonWithoutPostgres": 66,
+    "pythonPostgresDeselected": 11,
+    "targetedWeb": 10,
+    "typescriptAppDiagnostics": 130,
+    "typescriptDiagnosticsInTouchedSources": 0
+  },
+  "verifiedShutdown": {
+    "remainingKiB": 10894664,
+    "postmasterAndSocketAbsent": true,
+    "harnessProcessesAbsent": true
+  }
+}

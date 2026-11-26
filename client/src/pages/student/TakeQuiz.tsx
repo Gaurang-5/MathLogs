@@ -1,11 +1,14 @@
 /* eslint-disable */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import axios from 'axios';
 import toast from 'react-hot-toast';
 import { motion, AnimatePresence } from 'framer-motion';
 import CountUp from 'react-countup';
 import { useMetaTags } from '../../hooks/useMetaTags';
+import {
+    learnerQuizRecoveryEnabled, learnerTokenExpired, matchesQuizLearner, quizReauthentication, readQuizReauthentication,
+} from '../../features/student-portal/quizReauthentication';
 import {
     AlertTriangle,
     ArrowLeft,
@@ -38,6 +41,8 @@ interface QuizQuestion {
     options: string[];
     marks: number;
     allowMultiple?: boolean;
+    imageUrl?: string;
+    figureUrl?: string;
 }
 interface Quiz {
     id: string;
@@ -55,10 +60,12 @@ interface Submission {
     score: number | null;
     autoSavedAnswers?: Record<string, AnswerValue> | null;
     startedAt: string;
+    deadlineAt?: string;
     submittedAt: string | null;
     cheatingWarnings?: number;
 }
 interface QuizResult {
+    id: string;
     score: number | null;
     submittedAt: string;
     quiz: { title: string; totalMarks: number; timeLimitMins: number };
@@ -162,8 +169,10 @@ const ConfettiBurst = () => {
 export default function TakeQuiz() {
     const { instituteSlug, quizId } = useParams<{ instituteSlug: string; quizId: string }>();
     const navigate = useNavigate();
+    const location = useLocation();
+    const recovery = useMemo(() => learnerQuizRecoveryEnabled ? readQuizReauthentication(location.state) : null, [location.state]);
 
-    const [phase, setPhase] = useState<'loading' | 'instructions' | 'quiz' | 'result' | 'public_registration'>('loading');
+    const [phase, setPhase] = useState<'loading' | 'instructions' | 'quiz' | 'result' | 'public_registration' | 'reauthentication' | 'recovery_error'>('loading');
     const [submitting, setSubmitting] = useState(false);
     const [quiz, setQuiz] = useState<Quiz | null>(null);
     const [submission, setSubmission] = useState<Submission | null>(null);
@@ -236,7 +245,7 @@ export default function TakeQuiz() {
     };
 
     const maskTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-    const answersRef = useRef<Record<string, string>>({});
+    const answersRef = useRef<Record<string, AnswerValue>>({});
     const lastSavedRef = useRef('{}');
     const autosaveFlying = useRef(false);
     const submittedRef = useRef(false);
@@ -244,48 +253,68 @@ export default function TakeQuiz() {
     const startAttemptedRef = useRef(false);
     const lastEventTimeRef = useRef<number>(0);
     const isUnloadingRef = useRef(false);
+    const reauthenticationNeeded = useRef(false);
 
     // Stable ref for submitQuiz — breaks dep cycle with countdown effect
     const submitQuizRef = useRef<(auto?: boolean) => Promise<void>>(() => Promise.resolve());
 
-    const token = instituteSlug ? localStorage.getItem(`student_token_${instituteSlug}`) : null;
+    const storedToken = instituteSlug ? localStorage.getItem(`student_token_${instituteSlug}`) : null;
+    const [openedToken] = useState(storedToken);
+    const token = learnerQuizRecoveryEnabled ? openedToken : storedToken;
     const headers = useMemo(() => ({ Authorization: `Bearer ${token}` }), [token]);
 
     const goBack = useCallback(() => navigate(`/${instituteSlug}/student/dashboard`), [instituteSlug, navigate]);
+    const attemptId = submission?.id ?? recovery?.attemptId;
+    const expected = useMemo(() => learnerQuizRecoveryEnabled && token && quizId && attemptId ?
+        quizReauthentication(token, quizId, attemptId) : null, [attemptId, quizId, token]);
+    const reauthenticate = useCallback(() => {
+        if (!expected) return false;
+        reauthenticationNeeded.current = true;
+        setPhase('reauthentication');
+        return true;
+    }, [expected]);
+
+    const handleUnauthorized = useCallback((error: unknown) =>
+        axios.isAxiosError(error) && error.response?.status === 401 && reauthenticate(), [reauthenticate]);
 
     const loadResult = useCallback(async () => {
-        if (!quizId || !token) return false;
+        if (!quizId || !token || reauthenticationNeeded.current) return false;
         try {
             const r = await axios.get<QuizResult>(`/api/student-portal/quizzes/${quizId}/result`, { headers });
+            if (reauthenticationNeeded.current) return false;
+            if (recovery && r.data.id !== recovery.attemptId) {
+                setPhase('recovery_error');
+                return true;
+            }
             setResult(r.data);
             setPhase('result');
-            if (submission?.id) localStorage.removeItem(`student_quiz_draft_${submission.id}`); // Clear local draft
+            if (attemptId) localStorage.removeItem(`student_quiz_draft_${attemptId}`);
             return true;
-        } catch { return false; }
-    }, [headers, quizId, token]);
+        } catch (error) { return handleUnauthorized(error); }
+    }, [attemptId, handleUnauthorized, headers, quizId, recovery, token]);
 
     const autosave = useCallback(async () => {
-        if (!quizId || !token || submittedRef.current || autosaveFlying.current) return;
+        if (!quizId || !token || reauthenticationNeeded.current || submittedRef.current || autosaveFlying.current) return;
         const s = JSON.stringify(answersRef.current);
         if (s === lastSavedRef.current) return;
         autosaveFlying.current = true;
         try {
             await axios.patch(`/api/student-portal/quizzes/${quizId}/autosave`, { answers: answersRef.current }, { headers });
             lastSavedRef.current = s;
-        } catch { } finally { autosaveFlying.current = false; }
-    }, [headers, quizId, token]);
+        } catch (error) { handleUnauthorized(error); } finally { autosaveFlying.current = false; }
+    }, [handleUnauthorized, headers, quizId, token]);
 
     const logCheat = useCallback(async (type: string) => {
-        if (!quizId || !token || submittedRef.current) return warnCount + 1;
+        if (!quizId || !token || reauthenticationNeeded.current || submittedRef.current) return warnCount + 1;
         try {
             const r = await axios.post<{ warningCount: number; isLocked: boolean }>(
                 `/api/student-portal/quizzes/${quizId}/cheating-events`, { eventType: type }, { headers });
             return r.data.warningCount;
-        } catch { return warnCount + 1; }
-    }, [headers, quizId, token, warnCount]);
+        } catch (error) { return handleUnauthorized(error) ? warnCount : warnCount + 1; }
+    }, [handleUnauthorized, headers, quizId, token, warnCount]);
 
     const triggerMask = useCallback(async (reason: string) => {
-        if (submittedRef.current || phase !== 'quiz') return;
+        if (reauthenticationNeeded.current || submittedRef.current || phase !== 'quiz') return;
         const now = Date.now();
         if (now - lastEventTimeRef.current < 1000) {
             console.log('[PROCTOR] Ignored duplicate cheating warning event:', reason);
@@ -296,6 +325,7 @@ export default function TakeQuiz() {
         if (maskTimer.current) clearTimeout(maskTimer.current);
         setViolationReason(reason);
         const n = await logCheat(reason);
+        if (reauthenticationNeeded.current) return;
         setWarnCount(n);
         if (n >= MAX_WARNS) {
             setLocked(true);
@@ -313,7 +343,7 @@ export default function TakeQuiz() {
 
     // submitQuiz — guards via refs so it never needs to change identity
     const submitQuiz = useCallback(async (auto = false) => {
-        if (!quizId || !token || submittingRef.current || submittedRef.current) return;
+        if (!quizId || !token || reauthenticationNeeded.current || submittingRef.current || submittedRef.current) return;
         submittedRef.current = true;
         submittingRef.current = true;
         setSubmitting(true);
@@ -323,10 +353,12 @@ export default function TakeQuiz() {
                 { answers: answersRef.current },
                 { headers }
             );
+            if (reauthenticationNeeded.current) return;
             if (submission?.id) localStorage.removeItem(`student_quiz_draft_${submission.id}`); // Clear local draft
             toast.success(auto ? 'Time up! Quiz submitted.' : 'Quiz submitted successfully!');
             await loadResult();
         } catch (e: any) {
+            if (handleUnauthorized(e) || reauthenticationNeeded.current) return;
             // If server says already submitted, try loading the result
             if (e?.response?.status === 400 || e?.response?.status === 409) {
                 const loaded = await loadResult();
@@ -338,7 +370,7 @@ export default function TakeQuiz() {
         } finally {
             setSubmitting(false);
         }
-    }, [headers, loadResult, quizId, token]); // submitting intentionally excluded
+    }, [handleUnauthorized, headers, loadResult, quizId, submission?.id, token]);
 
     // Keep ref in sync with the latest submitQuiz
     useEffect(() => { submitQuizRef.current = submitQuiz; }, [submitQuiz]);
@@ -427,6 +459,10 @@ export default function TakeQuiz() {
         if (startAttemptedRef.current) return;
         startAttemptedRef.current = true;
         (async () => {
+            if (recovery && (recovery.quizId !== quizId || !matchesQuizLearner(token, recovery))) {
+                setPhase('recovery_error');
+                return;
+            }
             if (!token) {
                 try {
                     const r = await axios.get<{ isPublic: boolean; title: string; totalMarks: number; timeLimitMins: number }>(`/api/student-portal/quizzes/${quizId}/info-public`);
@@ -445,8 +481,16 @@ export default function TakeQuiz() {
             }
 
             try {
-                const r = await axios.post<{ quiz: Quiz; submission: Submission | null }>(
-                    `/api/student-portal/quizzes/${quizId}/start`, { preview: true }, { headers });
+                type AttemptResponse = { quiz: Quiz; submission: Submission | null };
+                const path = `/api/student-portal/quizzes/${quizId}`;
+                const r = recovery
+                    ? await axios.get<AttemptResponse>(`${path}/attempts/${encodeURIComponent(recovery.attemptId)}/recover`, { headers })
+                    : await axios.post<AttemptResponse>(`${path}/start`, { preview: true }, { headers });
+                if (recovery && (r.data.submission?.id !== recovery.attemptId ||
+                    !Number.isFinite(Date.parse(r.data.submission.deadlineAt ?? '')))) {
+                    setPhase('recovery_error');
+                    return;
+                }
                 setQuiz(r.data.quiz);
                 if (r.data.submission) {
                     setSubmission(r.data.submission);
@@ -473,7 +517,8 @@ export default function TakeQuiz() {
                         await loadResult();
                     } else {
                         // Check if time already expired before even showing instructions
-                        const end = new Date(r.data.submission.startedAt).getTime() + r.data.quiz.timeLimitMins * 60_000;
+                        const end = r.data.submission.deadlineAt ? Date.parse(r.data.submission.deadlineAt) :
+                            Date.parse(r.data.submission.startedAt) + r.data.quiz.timeLimitMins * 60_000;
                         if (Date.now() >= end) {
                             setPhase('quiz');
                             setTimeExpired(true);
@@ -488,6 +533,11 @@ export default function TakeQuiz() {
                     setPhase('instructions');
                 }
             } catch (e: any) {
+                if (handleUnauthorized(e)) return;
+                if (recovery) {
+                    setPhase('recovery_error');
+                    return;
+                }
                 if (!(await loadResult())) {
                     toast.error(e?.response?.data?.error || 'Unable to open quiz.');
                     goBack();
@@ -521,17 +571,29 @@ export default function TakeQuiz() {
         return () => clearInterval(t);
     }, [autosave, phase, quiz]);
 
+    useEffect(() => {
+        if (phase !== 'quiz' || !token || !expected) return;
+        const check = () => {
+            if (learnerTokenExpired(token, Date.now())) reauthenticate();
+        };
+        check();
+        const interval = window.setInterval(check, 1000);
+        return () => window.clearInterval(interval);
+    }, [expected, phase, reauthenticate, token]);
+
     /* ── Countdown — submitQuiz via ref to avoid dep cycle ── */
     useEffect(() => {
         if (phase !== 'quiz' || !quiz || !submission) return;
-        const endMs = new Date(submission.startedAt).getTime() + quiz.timeLimitMins * 60_000;
+        const endMs = submission.deadlineAt ? Date.parse(submission.deadlineAt) :
+            Date.parse(submission.startedAt) + quiz.timeLimitMins * 60_000;
         const calc = () => Math.ceil((endMs - Date.now()) / 1000);
 
         // Already expired?
         if (calc() <= 0) {
             setRemaining(0);
             setTimeExpired(true);
-            submitQuizRef.current(true);
+            if (!recovery) submitQuizRef.current(true);
+            else void loadResult();
             return;
         }
 
@@ -542,13 +604,14 @@ export default function TakeQuiz() {
                 clearInterval(t);
                 setRemaining(0);
                 setTimeExpired(true);
-                submitQuizRef.current(true); // use ref — never stale
+                if (!recovery) submitQuizRef.current(true);
+                else void loadResult();
             } else {
                 setRemaining(n);
             }
         }, 1000);
         return () => clearInterval(t);
-    }, [phase, quiz, submission]); // submitQuiz intentionally excluded — use ref above
+    }, [loadResult, phase, quiz, recovery, submission]);
 
     /* ── Proctoring ── */
     useEffect(() => {
@@ -657,7 +720,7 @@ export default function TakeQuiz() {
     /* ── Accidental refresh protection (beforeunload) ── */
     useEffect(() => {
         if (phase !== 'quiz') return;
-        const handleBeforeUnload = (e: BeforeUnloadEvent) => {
+        const handleBeforeUnload = () => {
             isUnloadingRef.current = true;
             // No longer prompting, just preventing the false positive flag
         };
@@ -695,6 +758,24 @@ export default function TakeQuiz() {
     };
 
     /* ────────── LOADING ────────── */
+    if (phase === 'reauthentication' || phase === 'recovery_error') {
+        const signIn = phase === 'reauthentication' && expected;
+        return (
+            <main className="min-h-screen bg-gray-50 grid place-items-center p-4">
+                <section className="w-full max-w-md rounded-2xl border bg-white p-6" aria-live="polite">
+                    <h1 className="text-xl font-bold">{signIn ? 'Sign in to continue your quiz' : 'Unable to recover this attempt'}</h1>
+                    <p className="mt-2 text-gray-700">{signIn
+                        ? 'Use the same learner account. Your quiz deadline still applies while you sign in.'
+                        : 'Reopen the quiz from your dashboard or contact your teacher.'}</p>
+                    <button type="button" className="mt-5 rounded-lg bg-black px-4 py-2 font-semibold text-white"
+                        onClick={signIn ? () => navigate(`/${instituteSlug}/student`, { replace: true, state: { quizReauthentication: expected } }) : goBack}>
+                        {signIn ? 'Sign in with OTP' : 'Back to dashboard'}
+                    </button>
+                </section>
+            </main>
+        );
+    }
+
     if (phase === 'loading') return (
         <div className="min-h-screen bg-gray-50 flex items-center justify-center">
             <div className="flex flex-col items-center gap-3">

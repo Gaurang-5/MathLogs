@@ -7,13 +7,14 @@ const { pathToFileURL } = require('node:url');
 async function main() {
     const input = readline.createInterface({ input: process.stdin });
     const lines = input[Symbol.asyncIterator]();
-    const { express, slug, quiz, expiredBearer, phone, diagram, playwright, chromium } = JSON.parse((await lines.next()).value);
+    const { express, slug, quiz, expiredBearer, phone, diagram, playwright, chromium, inTabExpiry, recoveryCases } = JSON.parse((await lines.next()).value);
     const api = new URL(express);
     assert(api.protocol === 'http:' && api.hostname === '127.0.0.1' && !api.username && !api.password);
     assert(/^fixture-m2-[a-z0-9-]+$/.test(slug));
     const root = path.resolve(__dirname, '../../client');
     const { createServer } = await import(pathToFileURL(path.join(root, 'node_modules/vite/dist/node/index.js')));
-    const web = await createServer({ root, server: { host: '127.0.0.1', port: 0,
+    const web = await createServer({ root, define: { 'import.meta.env.VITE_LEARNER_QUIZ_RECOVERY': JSON.stringify(String(inTabExpiry)) },
+        server: { host: '127.0.0.1', port: 0,
         proxy: { '/api': { target: api.origin, changeOrigin: true }, '/s/': { target: api.origin } } } });
     try {
         await web.listen();
@@ -35,13 +36,35 @@ async function main() {
             const tokenKey = `student_token_${slug}`;
             const preview = () => page.waitForResponse(r => r.url().endsWith(endpoint + '/start'));
             await page.goto(rootUrl);
-            await page.evaluate(({ key, token }) => localStorage.setItem(key, token), { key: tokenKey, token: expiredBearer });
-            const withExpired = preview();
+            let original;
+            let oldToken = expiredBearer;
+            let writesDuringRecovery = 0;
+            if (inTabExpiry) {
+                process.stdout.write('M2_BROWSER_SESSION\n');
+                oldToken = (await lines.next()).value;
+            }
+            await page.evaluate(({ key, token }) => localStorage.setItem(key, token), { key: tokenKey, token: oldToken });
+            const openAttempt = preview();
             await page.goto(attemptUrl);
-            report.expiredAttemptHttp = (await withExpired).status();
-            assert([401, 403].includes(report.expiredAttemptHttp));
-
-            await page.goto(rootUrl);
+            if (inTabExpiry) {
+                const opened = await openAttempt;
+                assert.equal(opened.status(), 200);
+                original = await opened.json();
+                await page.getByRole('button', { name: 'Continue Quiz' }).click();
+                await page.getByAltText('Question figure').waitFor();
+                await page.evaluate(key => localStorage.setItem(key, 'changed-in-another-tab'), tokenKey);
+                page.on('request', req => {
+                    if (['PATCH', 'POST'].includes(req.method()) && new URL(req.url()).pathname.startsWith(endpoint)) writesDuringRecovery++;
+                });
+                await page.getByRole('heading', { name: 'Sign in to continue your quiz' }).waitFor();
+                assert.equal(await page.getByAltText('Question figure').count(), 0);
+                await page.getByRole('button', { name: 'Sign in with OTP' }).click();
+                await page.waitForURL(rootUrl);
+            } else {
+                report.expiredAttemptHttp = (await openAttempt).status();
+                assert([401, 403].includes(report.expiredAttemptHttp));
+                await page.goto(rootUrl);
+            }
             await page.getByPlaceholder('Enter 10-digit number').fill(phone);
             const send = page.waitForResponse(r => r.url().endsWith('/api/student-portal/login'));
             await page.getByRole('button', { name: 'Send WhatsApp OTP' }).click();
@@ -53,9 +76,39 @@ async function main() {
             await digits.first().waitFor();
             for (let i = 0; i < otp.length; i++) await digits.nth(i).fill(otp[i]);
             const verify = page.waitForResponse(r => r.url().endsWith('/api/student-portal/verify-login-otp'));
+            const resumed = inTabExpiry ? page.waitForResponse(r => r.url().endsWith('/recover')) : null;
             await page.getByRole('button', { name: 'Verify & Continue' }).click();
             const verified = await verify;
             assert.equal(verified.status(), 200);
+            if (resumed) {
+                const recovered = await resumed;
+                assert.equal(recovered.status(), 200);
+                const state = await recovered.json();
+                assert.equal(state.submission.id, original.submission.id);
+                assert.deepEqual(state.submission.autoSavedAnswers, original.submission.autoSavedAnswers);
+                assert.deepEqual(state.quiz.questions, original.quiz.questions);
+                assert.equal(Date.parse(state.submission.deadlineAt), Date.parse(original.submission.startedAt) + 10 * 60_000);
+                assert.equal(state.quiz.timeLimitMins, 99);
+                await page.getByRole('button', { name: 'Continue Quiz' }).click();
+                await page.getByAltText('Question figure').waitFor();
+                const recoveryPath = entry => `/api/student-portal/quizzes/${entry.quizId}/attempts/${entry.attemptId}/recover`;
+                const get = (entry, token) => context.request.get(origin + recoveryPath(entry), { headers: { Authorization: `Bearer ${token}` } });
+                assert.equal((await get(recoveryCases[0], oldToken)).status(), 401);
+                const freshToken = (await verified.json()).token;
+                const corrupt = await get(recoveryCases[1], freshToken);
+                const elapsed = await get(recoveryCases[2], freshToken);
+                assert.equal(corrupt.status(), 409);
+                assert.deepEqual(await corrupt.json(), { code: 'ATTEMPT_CONTENT_UNAVAILABLE' });
+                assert.equal(elapsed.status(), 409);
+                assert.deepEqual(await elapsed.json(), { code: 'ATTEMPT_DEADLINE_ELAPSED' });
+                assert.equal(writesDuringRecovery, 0);
+                Object.assign(report, { expiredInOpenQuiz: true, expiredBearerHttp: 401, sameAttemptResumed: true,
+                    browserStorageChangeDidNotSwitchActiveLearner: true,
+                    acceptedAnswersAndDiagramPreserved: true, originalDeadlinePreservedDespiteDurationEdit: true,
+                    missingVisualHttp: 409, elapsedDeadlineHttp: 409, browserAssessmentWritesDuringRecovery: 0 });
+                process.stdout.write(`M2_BROWSER_RESULT=${JSON.stringify(report)}\n`);
+                return;
+            }
             await page.waitForURL('**/student/dashboard');
             report.manualPortalOtpHttp = verified.status();
 

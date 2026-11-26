@@ -1,5 +1,9 @@
 export interface TokenPayload {
     role?: string;
+    studentId?: string;
+    instituteId?: string;
+    sessionPurpose?: string;
+    exp?: number;
 }
 
 export function readTokenPayload(token: string | null): TokenPayload | null {
@@ -9,7 +13,7 @@ export function readTokenPayload(token: string | null): TokenPayload | null {
     if (parts.length < 2) return null;
 
     try {
-        return JSON.parse(atob(parts[1])) as TokenPayload;
+        return JSON.parse(atob(parts[1].replace(/-/g, '+').replace(/_/g, '/'))) as TokenPayload;
     } catch {
         return null;
     }

@@ -18,7 +18,9 @@ from scripts.identity_parity import delivery, seed
 from scripts.otp_fixture_acceptance import MIN_FREE
 
 
-async def run(fixture: Path, node: str, playwright: Path, chromium: Path) -> dict[str, Any]:
+async def run(
+    fixture: Path, node: str, playwright: Path, chromium: Path, *, in_tab_expiry: bool = False
+) -> dict[str, Any]:
     env = fixture_env(fixture)
     prefix = "fixture-m2-" + secrets.token_hex(6) + "-"
     phones = ["8" + str(secrets.randbelow(10**9)).zfill(9) for _ in range(5)]
@@ -44,6 +46,30 @@ async def run(fixture: Path, node: str, playwright: Path, chromium: Path) -> dic
             "correctOption": "C",
         },
     ]
+    started = datetime.now(UTC).replace(microsecond=0) - timedelta(minutes=1)
+    cases = [
+        {
+            "quizId": quiz,
+            "attemptId": attempt,
+            "batchId": tenant + "-batch",
+            "deadlineAt": (started + timedelta(minutes=10)).isoformat(),
+            "questions": questions,
+        },
+        {
+            "quizId": quiz + "-missing",
+            "attemptId": attempt + "-missing",
+            "batchId": tenant + "-batch",
+            "deadlineAt": (started + timedelta(minutes=10)).isoformat(),
+            "questions": questions,
+        },
+        {
+            "quizId": quiz + "-closed",
+            "attemptId": attempt + "-closed",
+            "batchId": tenant + "-batch",
+            "deadlineAt": started.isoformat(),
+            "questions": questions,
+        },
+    ]
     async with await connect(env) as db:
         await db.execute(
             'INSERT INTO "OnlineQuiz" (id,title,"timeLimitMins","totalMarks","instituteId",'
@@ -65,20 +91,55 @@ async def run(fixture: Path, node: str, playwright: Path, chromium: Path) -> dic
             )
         await db.execute(
             'INSERT INTO "QuizSubmission" (id,"quizId","studentId","startedAt","shuffledQuestions","autoSavedAnswers")'
-            "VALUES (%s,%s,%s,(now() AT TIME ZONE 'UTC')-interval '1 minute',%s,%s)",
-            (attempt, quiz, learner, Jsonb(questions), Jsonb({questions[0]["id"]: "A"})),
+            "VALUES (%s,%s,%s,%s,%s,%s)",
+            (
+                attempt,
+                quiz,
+                learner,
+                started.replace(tzinfo=None),
+                Jsonb(questions),
+                Jsonb({questions[0]["id"]: "A"}),
+            ),
         )
-    expired = jwt.encode(
-        {
-            "studentId": learner,
-            "instituteId": tenant,
-            "role": "STUDENT",
-            "sessionPurpose": "STUDENT_PORTAL",
-            "exp": datetime.now(UTC) - timedelta(seconds=1),
-        },
-        env["JWT_SECRET"],
-        algorithm="HS256",
-    )
+        if in_tab_expiry:
+            missing_visual = {
+                key: value for key, value in questions[0].items() if key != "figureUrl"
+            }
+            for case, stored in zip(
+                cases[1:], ([missing_visual, questions[1]], questions), strict=True
+            ):
+                await db.execute(
+                    'INSERT INTO "OnlineQuiz" (id,title,"totalMarks","instituteId","batchId","isPublic","updatedAt")'
+                    " VALUES (%s,'Synthetic recovery error',2,%s,%s,false,now())",
+                    (case["quizId"], tenant, case["batchId"]),
+                )
+                await db.execute(
+                    'INSERT INTO "QuizSubmission" (id,"quizId","studentId","startedAt","shuffledQuestions")'
+                    " VALUES (%s,%s,%s,%s,%s)",
+                    (
+                        case["attemptId"],
+                        case["quizId"],
+                        learner,
+                        started.replace(tzinfo=None),
+                        Jsonb(stored),
+                    ),
+                )
+
+    def token(seconds: int) -> str:
+        return jwt.encode(
+            {
+                "studentId": learner,
+                "instituteId": tenant,
+                "role": "STUDENT",
+                "sessionPurpose": "STUDENT_PORTAL",
+                "exp": datetime.now(UTC) + timedelta(seconds=seconds),
+            },
+            env["JWT_SECRET"],
+            algorithm="HS256",
+        )
+
+    if in_tab_expiry:
+        env["MATHLOGS_BROWSER_RECOVERY_SEED"] = json.dumps({"cases": cases})
     loader = ROOT / "server/node_modules/tsx/dist/loader.mjs"
     scripts = ROOT / "backend/scripts"
     with tempfile.TemporaryDirectory(prefix="mathlogs-learner-browser-") as temporary:
@@ -103,14 +164,27 @@ async def run(fixture: Path, node: str, playwright: Path, chromium: Path) -> dic
                     "slug": tenant,
                     "quiz": quiz,
                     "phone": phones[1],
-                    "expiredBearer": expired,
+                    "expiredBearer": token(-1),
+                    "inTabExpiry": in_tab_expiry,
+                    "recoveryCases": [
+                        {"quizId": case["quizId"], "attemptId": case["attemptId"]} for case in cases
+                    ],
                     "diagram": True,
                     "playwright": str(playwright),
                     "chromium": str(chromium),
                 }
                 browser.stdin.write((json.dumps(options) + "\n").encode())
                 await browser.stdin.drain()
+                if in_tab_expiry:
+                    await line(browser, b"M2_BROWSER_SESSION")
+                    browser.stdin.write((token(7) + "\n").encode())
+                    await browser.stdin.drain()
                 await asyncio.wait_for(line(browser, b"M2_BROWSER_OTP"), timeout=15)
+                if in_tab_expiry:
+                    async with await connect(env) as db:
+                        await db.execute(
+                            'UPDATE "OnlineQuiz" SET "timeLimitMins"=99 WHERE id=%s', (quiz,)
+                        )
                 browser.stdin.write(((await delivery(backend, "otp")) + "\n").encode())
                 await browser.stdin.drain()
                 result: dict[str, Any] = json.loads(await line(browser, b"M2_BROWSER_RESULT="))
@@ -129,6 +203,23 @@ async def run(fixture: Path, node: str, playwright: Path, chromium: Path) -> dic
                 (quiz, learner),
             )
         ).fetchall()
+        if in_tab_expiry:
+            assert state == [(attempt, questions, None, False, 0)]
+            negatives = await (
+                await db.execute(
+                    'SELECT id,"submittedAt",jsonb_exists("shuffledQuestions"->0,\'figureUrl\') '
+                    'FROM "QuizSubmission" WHERE id IN (%s,%s) ORDER BY id',
+                    (attempt + "-closed", attempt + "-missing"),
+                )
+            ).fetchall()
+            assert negatives == [
+                (attempt + "-closed", None, True),
+                (attempt + "-missing", None, False),
+            ]
+            return result | {
+                "recoveryWroteSubmission": False,
+                "originalAttemptAndErrorCasesUnchanged": True,
+            }
         assert state == [(attempt, questions, 1.0, True, 2)]
     return result | {
         "durableSubmissionRows": 1,
@@ -146,6 +237,7 @@ def main() -> None:
     parser.add_argument("node")
     parser.add_argument("playwright", type=Path)
     parser.add_argument("chromium", type=Path)
+    parser.add_argument("--in-tab-expiry", action="store_true")
     args = parser.parse_args()
     assert shutil.disk_usage(ROOT).free >= MIN_FREE
     result = asyncio.run(
@@ -154,6 +246,7 @@ def main() -> None:
             args.node,
             args.playwright.resolve(strict=True),
             args.chromium.resolve(strict=True),
+            in_tab_expiry=args.in_tab_expiry,
         )
     )
     print(json.dumps(result, indent=2))

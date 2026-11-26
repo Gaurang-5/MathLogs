@@ -10,6 +10,7 @@ vi.mock('react-router-dom', async importOriginal => ({
   ...await importOriginal<typeof import('react-router-dom')>(),
   useParams: () => ({ instituteSlug: 'demo' }),
   useNavigate: () => mocks.navigate,
+  useLocation: () => ({ state: null }),
 }));
 
 async function waitForText(container: HTMLElement, text: string) {

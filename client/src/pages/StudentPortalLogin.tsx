@@ -1,11 +1,12 @@
 import React, { useState, useEffect } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useLocation, useParams, useNavigate } from 'react-router-dom';
 import { apiRequest } from '../utils/api';
 import toast from 'react-hot-toast';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Phone, GraduationCap, ChevronRight, Loader, ShieldCheck, ArrowLeft } from 'lucide-react';
 import { useMetaTags } from '../hooks/useMetaTags';
 import { StudentAccountSelector, type StudentPortalAccount } from '../features/student-portal/StudentAccountSelector';
+import { learnerQuizRecoveryEnabled, matchesQuizLearner, readQuizReauthentication } from '../features/student-portal/quizReauthentication';
 
 interface Branding {
     name: string;
@@ -16,6 +17,8 @@ interface Branding {
 export default function StudentPortalLogin() {
     const { instituteSlug } = useParams<{ instituteSlug: string }>();
     const navigate = useNavigate();
+    const location = useLocation();
+    const recovery = learnerQuizRecoveryEnabled ? readQuizReauthentication(location.state) : null;
 
     const [mobileNumber, setMobileNumber] = useState('');
     const [otp, setOtp] = useState('');
@@ -209,8 +212,19 @@ export default function StudentPortalLogin() {
     };
 
     const completeLogin = (token: string, studentName: string) => {
+        if (recovery && !matchesQuizLearner(token, recovery)) {
+            resetLogin();
+            toast.error('Sign in as the learner who started this quiz.');
+            return;
+        }
         localStorage.setItem(`student_token_${instituteSlug}`, token);
         toast.success(`Welcome, ${studentName}!`);
+        if (recovery) {
+            navigate(`/${instituteSlug}/student/quiz/${recovery.quizId}`, {
+                replace: true, state: { quizReauthentication: recovery },
+            });
+            return;
+        }
         navigate(`/${instituteSlug}/student/dashboard`);
     };
 

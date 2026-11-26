@@ -159,7 +159,13 @@ if (mode === 'crypto') {
     }
     const { createApp } = require(path.join(root, 'server/src/index.ts'));
     const app = createApp();
-    const server = app.listen(0, '127.0.0.1', () => {
+    const recoveryFixture = process.env.MATHLOGS_BROWSER_RECOVERY_SEED;
+    const serve = recoveryFixture ? load('express')() : app;
+    if (recoveryFixture) {
+      require('./learner_recovery_fixture.cjs')(serve, p, jwt, process.env.JWT_SECRET, JSON.parse(recoveryFixture));
+      serve.use(app);
+    }
+    const server = serve.listen(0, '127.0.0.1', () => {
       process.stdout.write('M2_PORT=' + server.address().port + '\n');
     });
     // Instrument the fixture process out of band. No additional HTTP route is installed.
