@@ -34,8 +34,7 @@ def expected_admission(
     This oracle deliberately has no database, application, or side effects.
     """
     source_max, *identity_max = LIMITS[action]
-    source_start = (now // 60 - 5) * 60
-    if sum(source_start <= t <= now for t in source) >= source_max:
+    if sum(now - 300 < t <= now for t in source) >= source_max:
         return Admission.SOURCE_LIMIT
 
     for budget, maximum in zip(

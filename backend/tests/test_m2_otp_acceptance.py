@@ -31,9 +31,9 @@ def test_source_budget_supports_classroom_and_has_distinct_caps(action: Action, 
     assert decision(action, source=[650] * limit) is Admission.SOURCE_LIMIT
 
 
-def test_source_window_releases_capacity_conservatively() -> None:
-    assert decision("send", now=659, source=[300] * 500) is Admission.SOURCE_LIMIT
-    assert decision("send", now=660, source=[300] * 500) is Admission.ALLOW
+def test_source_window_releases_capacity_at_five_minutes() -> None:
+    assert decision("send", now=599, source=[300] * 500) is Admission.SOURCE_LIMIT
+    assert decision("send", now=600, source=[300] * 500) is Admission.ALLOW
 
 
 @pytest.mark.parametrize(("action", "limit"), [("send", 5), ("verify", 10)])
