@@ -117,6 +117,46 @@ if (mode === 'crypto') {
     assert.deepEqual(row, { db: 'mathlogs_m1', who: 'mathlogs_m1_owner', local: true,
       marker: process.env.MATHLOGS_DB_ISOLATION_ID });
     global.prisma = p;
+    if (process.env.MATHLOGS_IDENTITY_PARITY === '1') {
+      // These mocks are installed before requiring the application. Only the
+      // fixture parent receives delivery data via the process pipe.
+      let lastDelivery = null;
+      function replace(file, overrides) {
+        const source = require.resolve(path.join(root, 'server/src/utils', file));
+        const original = require(source);
+        require.cache[source].exports = { ...original, ...overrides };
+      }
+      function capture(kind, recipient, value) {
+        lastDelivery = { kind, recipient, value };
+      }
+      replace('email.ts', {
+        sendOtpEmail: async (recipient, otp) => {
+          capture('otp', recipient, otp);
+          return { success: true };
+        },
+        sendSetupLinkEmail: async (recipient, { setupLink }) => {
+          capture('setup', recipient, new URL(setupLink).searchParams.get('token'));
+          return { success: true };
+        },
+      });
+      replace('whatsapp.ts', {
+        sendOtpWhatsApp: async (recipient, otp) => {
+          capture('otp', recipient, otp);
+          return true;
+        },
+        sendSetupLinkWhatsApp: async (recipient, { setupLink }) => {
+          capture('setup', recipient, new URL(setupLink).searchParams.get('token'));
+          return true;
+        },
+      });
+      replace('secureLogger.ts', {
+        secureLogger: { info() {}, debug() {}, error() {}, warn() {} },
+      });
+      process.on('SIGUSR1', () => {
+        process.stdout.write('M2_DELIVERY=' + JSON.stringify(lastDelivery) + '\n');
+        lastDelivery = null;
+      });
+    }
     const { createApp } = require(path.join(root, 'server/src/index.ts'));
     const app = createApp();
     const server = app.listen(0, '127.0.0.1', () => {

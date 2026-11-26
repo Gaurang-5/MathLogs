@@ -117,7 +117,18 @@ async def send(
             expires=expires,
         )
     assert identity.sink is not None
-    identity.sink("super_reauth", recipient, code)
+    try:
+        identity.sink("super_reauth", recipient, code)
+    except Exception:
+        async with auth.sessions.transaction() as db:
+            await execute(
+                db,
+                """UPDATE public."SuperAdminReauthChallenge" SET "consumedAt"=:at
+                WHERE id=:id AND "verifiedAt" IS NULL AND "consumedAt" IS NULL""",
+                at=now(),
+                id=cid,
+            )
+        raise AuthError(503, "REAUTH_DELIVERY_FAILED") from None
     return {
         "success": True,
         "data": {

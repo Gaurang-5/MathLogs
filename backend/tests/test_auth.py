@@ -57,7 +57,7 @@ async def owner(settings: Settings) -> AsyncIterator[psycopg.AsyncConnection[tup
         yield db
 
 
-async def seed(settings: Settings, prefix: str) -> None:
+async def seed(settings: Settings, prefix: str, *, staff_phone: str | None = None) -> None:
     pwd = password_hash(PASSWORD)
     async with owner(settings) as db:
         for name, slug in (("A", "first"), ("B", "second"), ("C", "invite")):
@@ -68,7 +68,7 @@ async def seed(settings: Settings, prefix: str) -> None:
                     name,
                     prefix + slug,
                     f"{prefix}{name}@example.invalid",
-                    "1234567890" if name == "A" else None,
+                    staff_phone if name == "A" else None,
                 ),
             )
         for name, tenant_id, role in (
@@ -378,7 +378,8 @@ def test_signup_invite_and_staff_otp(pg_settings: Settings) -> None:
     async def scenario() -> None:
         settings = enabled(pg_settings)
         prefix = secrets.token_hex(5)
-        await seed(settings, prefix)
+        staff_phone = str(secrets.randbelow(10**9) + 6 * 10**9)
+        await seed(settings, prefix, staff_phone=staff_phone)
         sent: dict[str, str] = {}
 
         def sink(purpose: str, recipient: str, code: str) -> None:
@@ -392,7 +393,7 @@ def test_signup_invite_and_staff_otp(pg_settings: Settings) -> None:
             ) as client,
         ):
             api = "/api/auth/"
-            phone = {"phone": "1234567890"}
+            phone = {"phone": staff_phone}
             assert (await client.post(api + "send-mobile-otp", json=phone)).status_code == 200
             verify = await client.post(
                 api + "verify-mobile-otp", json=phone | {"otp": sent["staff_login"]}
@@ -402,11 +403,12 @@ def test_signup_invite_and_staff_otp(pg_settings: Settings) -> None:
             assert (
                 await client.post(api + "send-signup-otp", json=signup_phone)
             ).status_code == 200
-            assert (
-                await client.post(
-                    api + "verify-signup-otp", json=signup_phone | {"otp": sent["staff_login"]}
-                )
-            ).status_code == 400 or sent["staff_login"] == sent["signup_otp"]
+            if sent["staff_login"] != sent["signup_otp"]:
+                assert (
+                    await client.post(
+                        api + "verify-signup-otp", json=signup_phone | {"otp": sent["staff_login"]}
+                    )
+                ).status_code == 400
             proof = await client.post(
                 api + "verify-signup-otp", json=signup_phone | {"otp": sent["signup_otp"]}
             )
@@ -473,7 +475,10 @@ def test_super_admin_reauthentication_and_scope(pg_settings: Settings) -> None:
         def sink(purpose: str, recipient: str, code: str) -> None:
             assert recipient == root_name
             sent[purpose] = code
+            if delivery_failed:
+                raise RuntimeError("synthetic provider unavailable")
 
+        delivery_failed = True
         app = create_app(settings, otp_sink=sink)
         async with (
             app.router.lifespan_context(app),
@@ -494,6 +499,10 @@ def test_super_admin_reauthentication_and_scope(pg_settings: Settings) -> None:
                 await client.post(reauth + "send", headers=header(staff["token"]), json=action)
             ).status_code == 403
             assert (await client.post(revoke, headers=headers, json=reason)).status_code == 403
+            unavailable = await client.post(reauth + "send", headers=headers, json=action)
+            assert unavailable.status_code == 503
+            assert unavailable.json() == {"error": "REAUTH_DELIVERY_FAILED"}
+            delivery_failed = False
             start = await client.post(reauth + "send", headers=headers, json=action)
             assert start.status_code == 200, start.text
             challenge = start.json()["data"]["challengeId"]
@@ -508,6 +517,13 @@ def test_super_admin_reauthentication_and_scope(pg_settings: Settings) -> None:
             scoped = reason | {"instituteId": prefix + "A"}
             assert (
                 await client.post(support, headers=action_headers, json=scoped)
+            ).status_code == 403
+            assert (
+                await client.post(
+                    revoke,
+                    headers=header(target["token"]) | {"X-Superadmin-Challenge": challenge},
+                    json=reason,
+                )
             ).status_code == 403
             done = await client.post(revoke, headers=action_headers, json=reason)
             assert done.status_code == 200, done.text
@@ -559,6 +575,137 @@ def test_super_admin_reauthentication_and_scope(pg_settings: Settings) -> None:
             async with auth.sessions.session() as db:
                 with pytest.raises(AuthError):
                     await support_actor(auth, db, result["supportToken"], prefix + "A")
+
+    asyncio.run(scenario())
+
+
+@pytest.mark.postgres
+def test_stale_role_expired_session_and_wrong_purpose(pg_settings: Settings) -> None:
+    async def scenario() -> None:
+        settings = enabled(pg_settings)
+        prefix = secrets.token_hex(5)
+        await seed(settings, prefix)
+        app = create_app(settings)
+        async with (
+            app.router.lifespan_context(app),
+            httpx.AsyncClient(
+                transport=httpx.ASGITransport(app=app), base_url="http://fixture"
+            ) as client,
+        ):
+            expired = await login(client, prefix + "admin")
+            stale = await login(client, prefix + "teacher")
+            claims = jwt.decode(expired["token"], KEY, algorithms=["HS256"])
+            for patch in (
+                {"tokenUse": "student"},
+                {"purpose": "STAFF_ACCOUNT_SELECTION"},
+                {"kind": "SUPPORT_SESSION"},
+            ):
+                wrong = jwt.encode(claims | patch, KEY, algorithm="HS256")
+                denied = await client.get("/api/auth/me", headers=header(wrong))
+                assert denied.status_code == 403
+            async with owner(settings) as db:
+                await db.execute(
+                    """UPDATE "AdminSession" SET "expiresAt"=(now() AT TIME ZONE 'UTC')-interval '1 second'
+                    WHERE id=%s""",
+                    (claims["sessionId"],),
+                )
+                await db.execute(
+                    """UPDATE "Admin" SET role='INSTITUTE_ADMIN' WHERE id=%s""",
+                    (prefix + "teacher",),
+                )
+            for old in (expired, stale):
+                denied = await client.get("/api/auth/me", headers=header(old["token"]))
+                assert denied.status_code == 403
+                refresh = await client.post(
+                    "/api/auth/refresh", json={"refreshToken": old["refreshToken"]}
+                )
+                assert refresh.status_code == 401
+            current = await login(client, prefix + "teacher")
+            assert current["role"] == "INSTITUTE_ADMIN"
+            denied = await client.post(
+                "/api/super-admin/security/reauth/send",
+                headers=header(current["token"]),
+                json={"actionClass": "SUPPORT_SESSION"},
+            )
+            assert denied.status_code == 403
+
+    asyncio.run(scenario())
+
+
+@pytest.mark.postgres
+def test_otp_expiry_cooldown_attempt_limit_and_signup_proof(pg_settings: Settings) -> None:
+    async def scenario() -> None:
+        settings = enabled(pg_settings)
+        deliveries: list[tuple[str, str, str]] = []
+        delivery_failed = True
+
+        def sink(purpose: str, recipient: str, code: str) -> None:
+            deliveries.append((purpose, recipient, code))
+            if delivery_failed:
+                raise RuntimeError("synthetic provider unavailable")
+
+        app = create_app(settings, otp_sink=sink)
+        async with (
+            app.router.lifespan_context(app),
+            httpx.AsyncClient(
+                transport=httpx.ASGITransport(app=app), base_url="http://fixture"
+            ) as client,
+        ):
+            base = "/api/auth/"
+            expired = {"phone": str(secrets.randbelow(10**9) + 7 * 10**9)}
+            limited = {"phone": str(secrets.randbelow(10**9) + 8 * 10**9)}
+            failed = await client.post(base + "send-signup-otp", json=expired)
+            assert failed.status_code == 503
+            first_code = deliveries.pop()[2]
+            assert first_code not in failed.text and "synthetic provider" not in failed.text
+            assert (
+                await client.post(base + "verify-signup-otp", json=expired | {"otp": first_code})
+            ).status_code == 400
+            delivery_failed = False
+            assert (await client.post(base + "send-signup-otp", json=expired)).status_code == 200
+            assert (await client.post(base + "send-signup-otp", json=expired)).status_code == 200
+            assert len(deliveries) == 1
+            expired_code = deliveries[0][2]
+            flow: Identity = app.state.identity
+            async with owner(settings) as db:
+                await db.execute(
+                    """UPDATE "OtpToken" SET "expiresAt"=(now() AT TIME ZONE 'UTC')-interval '1 second'
+                    WHERE identifier=%s""",
+                    (flow.identifier("signup_otp", expired["phone"]),),
+                )
+            assert (
+                await client.post(base + "verify-signup-otp", json=expired | {"otp": expired_code})
+            ).status_code == 400
+            assert (await client.post(base + "send-signup-otp", json=limited)).status_code == 200
+            valid = deliveries[-1][2]
+            wrong = str((int(valid) + 1) % 1_000_000).zfill(6)
+            for _ in range(6):
+                response = await client.post(
+                    base + "verify-signup-otp", json=limited | {"otp": wrong}
+                )
+                assert response.status_code == 400
+            denied = await client.post(base + "verify-signup-otp", json=limited | {"otp": valid})
+            assert denied.status_code == 429
+            invalid = await client.post(
+                base + "complete-signup",
+                json=limited
+                | {
+                    "instituteName": "Unauthorized fixture",
+                    "teacherName": "Synthetic",
+                    "verificationToken": "fixture-invalid-proof",
+                    "role": "SUPER_ADMIN",
+                },
+            )
+            assert invalid.status_code == 401
+            async with owner(settings) as db:
+                row = await (
+                    await db.execute(
+                        """SELECT count(*) FROM "Institute"
+                        WHERE "phoneNumber"=%s OR "claimedPhone"=%s""",
+                        (limited["phone"], limited["phone"]),
+                    )
+                ).fetchone()
+                assert row == (0,)
 
     asyncio.run(scenario())
 

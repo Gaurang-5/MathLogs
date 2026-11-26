@@ -1,0 +1,1221 @@
+{
+  "checkpoint": "68b2061246da568618ce6fb70f6700e1bbe7c3b5",
+  "validatedAtLocalDate": "2026-11-26",
+  "environment": {
+    "platform": "macOS arm64",
+    "python": "3.13.14",
+    "node": "22.23.5",
+    "uv": "0.11.23",
+    "postgresql": "16.10",
+    "databaseTransport": "two separate owner-only Unix sockets",
+    "httpTransport": "localhost, ephemeral ports",
+    "providers": "in-memory email and WhatsApp mocks",
+    "clustersStopped": true,
+    "freeKiBAfterRun": 8988512
+  },
+  "pytest": {
+    "passed": 17,
+    "failed": 0,
+    "postgresql": 11,
+    "elapsedSeconds": 2.33
+  },
+  "static": {
+    "ruff": "passed",
+    "ruffFormat": "passed",
+    "mypy": "passed",
+    "uvLock": "passed"
+  },
+  "schema": {
+    "migrationsVerified": 38,
+    "relations": 84,
+    "mappedColumns": 29
+  },
+  "httpAssertionsPassed": {
+    "Express": 39,
+    "FastAPI": 39
+  },
+  "http": {
+    "Express": {
+      "staffSend": {
+        "status": 200,
+        "keys": [
+          "message",
+          "success"
+        ],
+        "setCookie": false,
+        "noStore": false
+      },
+      "staffOtpCooldown": {
+        "status": 429,
+        "keys": [
+          "error"
+        ],
+        "setCookie": false,
+        "noStore": false
+      },
+      "staffWrongOtp": {
+        "status": 400,
+        "keys": [
+          "error"
+        ],
+        "setCookie": false,
+        "noStore": false
+      },
+      "staffVerify": {
+        "status": 200,
+        "keys": [
+          "adminId",
+          "includedQuizCredits",
+          "includedQuizCreditsExpireAt",
+          "isPageOnly",
+          "isQuizOnly",
+          "lifetimeQuizCredits",
+          "message",
+          "quizCredits",
+          "quizCreditsRenewAt",
+          "refreshToken",
+          "role",
+          "success",
+          "token"
+        ],
+        "setCookie": false,
+        "noStore": false
+      },
+      "staffProfile": {
+        "status": 200,
+        "keys": [
+          "capabilities",
+          "email",
+          "instituteName",
+          "logo",
+          "phone",
+          "planExpiryDate",
+          "planName",
+          "planStartDate",
+          "productPlan",
+          "unlimitedStudents",
+          "username"
+        ],
+        "setCookie": false,
+        "noStore": false
+      },
+      "staffOtpReplay": {
+        "status": 400,
+        "keys": [
+          "error"
+        ],
+        "setCookie": false,
+        "noStore": false
+      },
+      "staffChoiceSend": {
+        "status": 200,
+        "keys": [
+          "message",
+          "success"
+        ],
+        "setCookie": false,
+        "noStore": false
+      },
+      "staffChoiceVerify": {
+        "status": 200,
+        "keys": [
+          "accounts",
+          "message",
+          "multipleAccounts",
+          "success",
+          "tempAuthToken"
+        ],
+        "setCookie": false,
+        "noStore": false
+      },
+      "staffChoiceOutOfScope": {
+        "status": 403,
+        "keys": [
+          "error"
+        ],
+        "setCookie": false,
+        "noStore": false
+      },
+      "staffChoiceSelected": {
+        "status": 200,
+        "keys": [
+          "adminId",
+          "includedQuizCredits",
+          "includedQuizCreditsExpireAt",
+          "isPageOnly",
+          "isQuizOnly",
+          "lifetimeQuizCredits",
+          "message",
+          "quizCredits",
+          "quizCreditsRenewAt",
+          "refreshToken",
+          "role",
+          "success",
+          "token"
+        ],
+        "setCookie": false,
+        "noStore": false
+      },
+      "learnerSend": {
+        "status": 200,
+        "keys": [
+          "message",
+          "requiresOtp",
+          "student",
+          "success"
+        ],
+        "setCookie": false,
+        "noStore": false
+      },
+      "learnerVerify": {
+        "status": 200,
+        "keys": [
+          "selectionToken",
+          "students",
+          "success"
+        ],
+        "setCookie": false,
+        "noStore": false
+      },
+      "learnerOutOfScope": {
+        "status": 403,
+        "keys": [
+          "error"
+        ],
+        "setCookie": false,
+        "noStore": false
+      },
+      "learnerSelect": {
+        "status": 200,
+        "keys": [
+          "student",
+          "success",
+          "token"
+        ],
+        "setCookie": false,
+        "noStore": false
+      },
+      "learnerTokenTtlSeconds": 2592000,
+      "learnerOtpReplay": {
+        "status": 400,
+        "keys": [
+          "error"
+        ],
+        "setCookie": false,
+        "noStore": false
+      },
+      "signupUnauthorized": {
+        "status": 401,
+        "keys": [
+          "error"
+        ],
+        "setCookie": false,
+        "noStore": false
+      },
+      "signupSend": {
+        "status": 200,
+        "keys": [
+          "message",
+          "success"
+        ],
+        "setCookie": false,
+        "noStore": false
+      },
+      "signupVerify": {
+        "status": 200,
+        "keys": [
+          "message",
+          "success",
+          "verificationToken"
+        ],
+        "setCookie": false,
+        "noStore": false
+      },
+      "signupComplete": {
+        "status": 201,
+        "keys": [
+          "adminId",
+          "message",
+          "refreshToken",
+          "role",
+          "success",
+          "token"
+        ],
+        "setCookie": false,
+        "noStore": false
+      },
+      "signupReplay": {
+        "status": 409,
+        "keys": [
+          "error"
+        ],
+        "setCookie": false,
+        "noStore": false
+      },
+      "setupResend": {
+        "status": 200,
+        "keys": [
+          "message",
+          "success"
+        ],
+        "setCookie": false,
+        "noStore": false
+      },
+      "setupLookup": {
+        "status": 200,
+        "keys": [
+          "area",
+          "billingCycle",
+          "city",
+          "config",
+          "email",
+          "googleMapsUrl",
+          "instituteName",
+          "isPubliclyListed",
+          "phoneNumber",
+          "plan",
+          "subjectsOffered",
+          "teacherName",
+          "valid"
+        ],
+        "setCookie": false,
+        "noStore": false
+      },
+      "setupActivate": {
+        "status": 200,
+        "keys": [
+          "adminId",
+          "isPageOnly",
+          "isQuizOnly",
+          "message",
+          "refreshToken",
+          "role",
+          "success",
+          "token"
+        ],
+        "setCookie": false,
+        "noStore": false
+      },
+      "setupPostUseLookup": {
+        "status": 400,
+        "keys": [
+          "error"
+        ],
+        "setCookie": false,
+        "noStore": false
+      },
+      "setupPersisted": true,
+      "rootLogin": {
+        "status": 200,
+        "keys": [
+          "adminId",
+          "includedQuizCredits",
+          "includedQuizCreditsExpireAt",
+          "isPageOnly",
+          "isQuizOnly",
+          "lifetimeQuizCredits",
+          "message",
+          "quizCredits",
+          "quizCreditsRenewAt",
+          "refreshToken",
+          "role",
+          "success",
+          "token"
+        ],
+        "setCookie": false,
+        "noStore": false
+      },
+      "rootTargetLogin": {
+        "status": 200,
+        "keys": [
+          "adminId",
+          "includedQuizCredits",
+          "includedQuizCreditsExpireAt",
+          "isPageOnly",
+          "isQuizOnly",
+          "lifetimeQuizCredits",
+          "message",
+          "quizCredits",
+          "quizCreditsRenewAt",
+          "refreshToken",
+          "role",
+          "success",
+          "token"
+        ],
+        "setCookie": false,
+        "noStore": false
+      },
+      "revokeWithoutProof": {
+        "status": 403,
+        "keys": [
+          "error",
+          "success"
+        ],
+        "setCookie": false,
+        "noStore": false
+      },
+      "SYSTEM_SESSION_REVOKESend": {
+        "status": 200,
+        "keys": [
+          "data",
+          "success"
+        ],
+        "setCookie": false,
+        "noStore": false
+      },
+      "SYSTEM_SESSION_REVOKEVerify": {
+        "status": 200,
+        "keys": [
+          "data",
+          "success"
+        ],
+        "setCookie": false,
+        "noStore": false
+      },
+      "SYSTEM_SESSION_REVOKEComplete": {
+        "status": 200,
+        "keys": [
+          "data",
+          "success"
+        ],
+        "setCookie": false,
+        "noStore": false
+      },
+      "revokedStaffCannotRead": {
+        "status": 403,
+        "keys": [],
+        "setCookie": false,
+        "noStore": false
+      },
+      "SUPPORT_SESSIONSend": {
+        "status": 200,
+        "keys": [
+          "data",
+          "success"
+        ],
+        "setCookie": false,
+        "noStore": false
+      },
+      "SUPPORT_SESSIONVerify": {
+        "status": 200,
+        "keys": [
+          "data",
+          "success"
+        ],
+        "setCookie": false,
+        "noStore": false
+      },
+      "SUPPORT_SESSIONComplete": {
+        "status": 201,
+        "keys": [
+          "data",
+          "success"
+        ],
+        "setCookie": false,
+        "noStore": false
+      },
+      "supportCannotReadStaffProfile": {
+        "status": 403,
+        "keys": [
+          "error",
+          "success"
+        ],
+        "setCookie": false,
+        "noStore": false
+      },
+      "supportReadsScopedTicketList": {
+        "status": 200,
+        "keys": [
+          "data",
+          "success"
+        ],
+        "setCookie": false,
+        "noStore": false
+      },
+      "supportEnd": {
+        "status": 200,
+        "keys": [
+          "data",
+          "success"
+        ],
+        "setCookie": false,
+        "noStore": false
+      },
+      "endedSupportCannotReadTickets": {
+        "status": 403,
+        "keys": [
+          "error",
+          "success"
+        ],
+        "setCookie": false,
+        "noStore": false
+      },
+      "supportAuditPersisted": true,
+      "benchmarkStaffSignIn": {
+        "status": 200,
+        "keys": [
+          "adminId",
+          "includedQuizCredits",
+          "includedQuizCreditsExpireAt",
+          "isPageOnly",
+          "isQuizOnly",
+          "lifetimeQuizCredits",
+          "message",
+          "quizCredits",
+          "quizCreditsRenewAt",
+          "refreshToken",
+          "role",
+          "success",
+          "token"
+        ],
+        "setCookie": false,
+        "noStore": false
+      },
+      "profileBenchmark": {
+        "warmupRequests": 8,
+        "trials": [
+          {
+            "count": 24,
+            "p50Ms": 1.827,
+            "p95Ms": 2.598,
+            "p99Ms": 3.335,
+            "throughputPerSec": 506.563,
+            "countedQueries": 72,
+            "cpuMs": 29.0,
+            "rssMiB": 194.94,
+            "concurrency": 1,
+            "trial": 1,
+            "errors": 0
+          },
+          {
+            "count": 24,
+            "p50Ms": 1.734,
+            "p95Ms": 2.288,
+            "p99Ms": 2.328,
+            "throughputPerSec": 538.775,
+            "countedQueries": 72,
+            "cpuMs": 29.4,
+            "rssMiB": 195.73,
+            "concurrency": 1,
+            "trial": 2,
+            "errors": 0
+          },
+          {
+            "count": 24,
+            "p50Ms": 1.691,
+            "p95Ms": 2.514,
+            "p99Ms": 3.51,
+            "throughputPerSec": 536.337,
+            "countedQueries": 72,
+            "cpuMs": 33.7,
+            "rssMiB": 195.91,
+            "concurrency": 1,
+            "trial": 3,
+            "errors": 0
+          },
+          {
+            "count": 24,
+            "p50Ms": 3.179,
+            "p95Ms": 6.04,
+            "p99Ms": 6.828,
+            "throughputPerSec": 1017.467,
+            "countedQueries": 72,
+            "cpuMs": 40.0,
+            "rssMiB": 197.84,
+            "concurrency": 4,
+            "trial": 1,
+            "errors": 0
+          },
+          {
+            "count": 24,
+            "p50Ms": 2.735,
+            "p95Ms": 5.088,
+            "p99Ms": 5.138,
+            "throughputPerSec": 1170.194,
+            "countedQueries": 72,
+            "cpuMs": 26.8,
+            "rssMiB": 197.94,
+            "concurrency": 4,
+            "trial": 2,
+            "errors": 0
+          },
+          {
+            "count": 24,
+            "p50Ms": 2.875,
+            "p95Ms": 4.369,
+            "p99Ms": 5.905,
+            "throughputPerSec": 1154.931,
+            "countedQueries": 72,
+            "cpuMs": 27.4,
+            "rssMiB": 198.08,
+            "concurrency": 4,
+            "trial": 3,
+            "errors": 0
+          },
+          {
+            "count": 24,
+            "p50Ms": 6.366,
+            "p95Ms": 20.056,
+            "p99Ms": 20.294,
+            "throughputPerSec": 873.798,
+            "countedQueries": 72,
+            "cpuMs": 29.5,
+            "rssMiB": 200.08,
+            "concurrency": 8,
+            "trial": 1,
+            "errors": 0
+          },
+          {
+            "count": 24,
+            "p50Ms": 5.928,
+            "p95Ms": 15.597,
+            "p99Ms": 26.712,
+            "throughputPerSec": 850.38,
+            "countedQueries": 72,
+            "cpuMs": 25.0,
+            "rssMiB": 200.16,
+            "concurrency": 8,
+            "trial": 2,
+            "errors": 0
+          },
+          {
+            "count": 24,
+            "p50Ms": 5.016,
+            "p95Ms": 25.104,
+            "p99Ms": 26.731,
+            "throughputPerSec": 874.103,
+            "countedQueries": 72,
+            "cpuMs": 30.4,
+            "rssMiB": 200.25,
+            "concurrency": 8,
+            "trial": 3,
+            "errors": 0
+          }
+        ]
+      }
+    },
+    "FastAPI": {
+      "staffSend": {
+        "status": 200,
+        "keys": [
+          "message",
+          "success"
+        ],
+        "setCookie": false,
+        "noStore": true
+      },
+      "staffOtpCooldown": {
+        "status": 200,
+        "keys": [
+          "message",
+          "success"
+        ],
+        "setCookie": false,
+        "noStore": true
+      },
+      "staffWrongOtp": {
+        "status": 400,
+        "keys": [
+          "error"
+        ],
+        "setCookie": false,
+        "noStore": true
+      },
+      "staffVerify": {
+        "status": 200,
+        "keys": [
+          "adminId",
+          "includedQuizCredits",
+          "includedQuizCreditsExpireAt",
+          "isPageOnly",
+          "isQuizOnly",
+          "lifetimeQuizCredits",
+          "message",
+          "quizCredits",
+          "quizCreditsRenewAt",
+          "refreshToken",
+          "role",
+          "success",
+          "token"
+        ],
+        "setCookie": false,
+        "noStore": true
+      },
+      "staffProfile": {
+        "status": 200,
+        "keys": [
+          "capabilities",
+          "email",
+          "instituteName",
+          "logo",
+          "phone",
+          "planExpiryDate",
+          "planName",
+          "planStartDate",
+          "productPlan",
+          "unlimitedStudents",
+          "username"
+        ],
+        "setCookie": false,
+        "noStore": true
+      },
+      "staffOtpReplay": {
+        "status": 400,
+        "keys": [
+          "error"
+        ],
+        "setCookie": false,
+        "noStore": true
+      },
+      "staffChoiceSend": {
+        "status": 200,
+        "keys": [
+          "message",
+          "success"
+        ],
+        "setCookie": false,
+        "noStore": true
+      },
+      "staffChoiceVerify": {
+        "status": 200,
+        "keys": [
+          "accounts",
+          "message",
+          "multipleAccounts",
+          "success",
+          "tempAuthToken"
+        ],
+        "setCookie": false,
+        "noStore": true
+      },
+      "staffChoiceOutOfScope": {
+        "status": 403,
+        "keys": [],
+        "setCookie": false,
+        "noStore": true
+      },
+      "staffChoiceSelected": {
+        "status": 200,
+        "keys": [
+          "adminId",
+          "includedQuizCredits",
+          "includedQuizCreditsExpireAt",
+          "isPageOnly",
+          "isQuizOnly",
+          "lifetimeQuizCredits",
+          "message",
+          "quizCredits",
+          "quizCreditsRenewAt",
+          "refreshToken",
+          "role",
+          "success",
+          "token"
+        ],
+        "setCookie": false,
+        "noStore": true
+      },
+      "staffChoiceReplay": {
+        "status": 401,
+        "keys": [
+          "error"
+        ],
+        "setCookie": false,
+        "noStore": true
+      },
+      "learnerSend": {
+        "status": 200,
+        "keys": [
+          "message",
+          "requiresOtp",
+          "student",
+          "success"
+        ],
+        "setCookie": false,
+        "noStore": true
+      },
+      "learnerVerify": {
+        "status": 200,
+        "keys": [
+          "multipleAccounts",
+          "selectionToken",
+          "students",
+          "success"
+        ],
+        "setCookie": false,
+        "noStore": true
+      },
+      "learnerOutOfScope": {
+        "status": 403,
+        "keys": [],
+        "setCookie": false,
+        "noStore": true
+      },
+      "learnerSelect": {
+        "status": 200,
+        "keys": [
+          "student",
+          "success",
+          "token"
+        ],
+        "setCookie": false,
+        "noStore": true
+      },
+      "learnerTokenTtlSeconds": 3600,
+      "learnerSelectionReplay": {
+        "status": 401,
+        "keys": [
+          "error"
+        ],
+        "setCookie": false,
+        "noStore": true
+      },
+      "learnerOtpReplay": {
+        "status": 400,
+        "keys": [
+          "error"
+        ],
+        "setCookie": false,
+        "noStore": true
+      },
+      "signupUnauthorized": {
+        "status": 401,
+        "keys": [
+          "error"
+        ],
+        "setCookie": false,
+        "noStore": true
+      },
+      "signupSend": {
+        "status": 200,
+        "keys": [
+          "message",
+          "success"
+        ],
+        "setCookie": false,
+        "noStore": true
+      },
+      "signupVerify": {
+        "status": 200,
+        "keys": [
+          "success",
+          "verificationToken"
+        ],
+        "setCookie": false,
+        "noStore": true
+      },
+      "signupComplete": {
+        "status": 201,
+        "keys": [
+          "adminId",
+          "message",
+          "refreshToken",
+          "role",
+          "success",
+          "token"
+        ],
+        "setCookie": false,
+        "noStore": true
+      },
+      "signupReplay": {
+        "status": 401,
+        "keys": [
+          "error"
+        ],
+        "setCookie": false,
+        "noStore": true
+      },
+      "setupResend": {
+        "status": 200,
+        "keys": [
+          "message",
+          "success"
+        ],
+        "setCookie": false,
+        "noStore": true
+      },
+      "setupLookup": {
+        "status": 200,
+        "keys": [
+          "area",
+          "billingCycle",
+          "city",
+          "config",
+          "email",
+          "googleMapsUrl",
+          "instituteName",
+          "isPubliclyListed",
+          "phoneNumber",
+          "plan",
+          "subjectsOffered",
+          "teacherName",
+          "valid"
+        ],
+        "setCookie": false,
+        "noStore": true
+      },
+      "setupActivate": {
+        "status": 200,
+        "keys": [
+          "adminId",
+          "includedQuizCredits",
+          "includedQuizCreditsExpireAt",
+          "isPageOnly",
+          "isQuizOnly",
+          "lifetimeQuizCredits",
+          "message",
+          "quizCredits",
+          "quizCreditsRenewAt",
+          "refreshToken",
+          "role",
+          "success",
+          "token"
+        ],
+        "setCookie": false,
+        "noStore": true
+      },
+      "setupPostUseLookup": {
+        "status": 404,
+        "keys": [
+          "error"
+        ],
+        "setCookie": false,
+        "noStore": true
+      },
+      "setupPersisted": true,
+      "rootLogin": {
+        "status": 200,
+        "keys": [
+          "adminId",
+          "includedQuizCredits",
+          "includedQuizCreditsExpireAt",
+          "isPageOnly",
+          "isQuizOnly",
+          "lifetimeQuizCredits",
+          "message",
+          "quizCredits",
+          "quizCreditsRenewAt",
+          "refreshToken",
+          "role",
+          "success",
+          "token"
+        ],
+        "setCookie": false,
+        "noStore": true
+      },
+      "rootTargetLogin": {
+        "status": 200,
+        "keys": [
+          "adminId",
+          "includedQuizCredits",
+          "includedQuizCreditsExpireAt",
+          "isPageOnly",
+          "isQuizOnly",
+          "lifetimeQuizCredits",
+          "message",
+          "quizCredits",
+          "quizCreditsRenewAt",
+          "refreshToken",
+          "role",
+          "success",
+          "token"
+        ],
+        "setCookie": false,
+        "noStore": true
+      },
+      "revokeWithoutProof": {
+        "status": 403,
+        "keys": [
+          "error"
+        ],
+        "setCookie": false,
+        "noStore": true
+      },
+      "SYSTEM_SESSION_REVOKESend": {
+        "status": 200,
+        "keys": [
+          "data",
+          "success"
+        ],
+        "setCookie": false,
+        "noStore": true
+      },
+      "SYSTEM_SESSION_REVOKEVerify": {
+        "status": 200,
+        "keys": [
+          "data",
+          "success"
+        ],
+        "setCookie": false,
+        "noStore": true
+      },
+      "SYSTEM_SESSION_REVOKEComplete": {
+        "status": 200,
+        "keys": [
+          "data",
+          "success"
+        ],
+        "setCookie": false,
+        "noStore": true
+      },
+      "revokedStaffCannotRead": {
+        "status": 403,
+        "keys": [],
+        "setCookie": false,
+        "noStore": true
+      },
+      "SUPPORT_SESSIONSend": {
+        "status": 200,
+        "keys": [
+          "data",
+          "success"
+        ],
+        "setCookie": false,
+        "noStore": true
+      },
+      "SUPPORT_SESSIONVerify": {
+        "status": 200,
+        "keys": [
+          "data",
+          "success"
+        ],
+        "setCookie": false,
+        "noStore": true
+      },
+      "SUPPORT_SESSIONComplete": {
+        "status": 201,
+        "keys": [
+          "data",
+          "success"
+        ],
+        "setCookie": false,
+        "noStore": true
+      },
+      "supportCannotReadStaffProfile": {
+        "status": 403,
+        "keys": [],
+        "setCookie": false,
+        "noStore": true
+      },
+      "supportEnd": {
+        "status": 200,
+        "keys": [
+          "data",
+          "success"
+        ],
+        "setCookie": false,
+        "noStore": true
+      },
+      "supportAuditPersisted": true,
+      "benchmarkStaffSignIn": {
+        "status": 200,
+        "keys": [
+          "adminId",
+          "includedQuizCredits",
+          "includedQuizCreditsExpireAt",
+          "isPageOnly",
+          "isQuizOnly",
+          "lifetimeQuizCredits",
+          "message",
+          "quizCredits",
+          "quizCreditsRenewAt",
+          "refreshToken",
+          "role",
+          "success",
+          "token"
+        ],
+        "setCookie": false,
+        "noStore": true
+      },
+      "profileBenchmark": {
+        "warmupRequests": 8,
+        "trials": [
+          {
+            "count": 24,
+            "p50Ms": 1.758,
+            "p95Ms": 2.247,
+            "p99Ms": 2.307,
+            "throughputPerSec": 553.298,
+            "countedQueries": 48,
+            "cpuMs": 19.8,
+            "rssMiB": 84.83,
+            "concurrency": 1,
+            "trial": 1,
+            "errors": 0
+          },
+          {
+            "count": 24,
+            "p50Ms": 1.627,
+            "p95Ms": 1.919,
+            "p99Ms": 2.327,
+            "throughputPerSec": 586.874,
+            "countedQueries": 48,
+            "cpuMs": 18.4,
+            "rssMiB": 84.83,
+            "concurrency": 1,
+            "trial": 2,
+            "errors": 0
+          },
+          {
+            "count": 24,
+            "p50Ms": 1.614,
+            "p95Ms": 2.108,
+            "p99Ms": 2.18,
+            "throughputPerSec": 581.199,
+            "countedQueries": 48,
+            "cpuMs": 18.4,
+            "rssMiB": 84.83,
+            "concurrency": 1,
+            "trial": 3,
+            "errors": 0
+          },
+          {
+            "count": 24,
+            "p50Ms": 2.904,
+            "p95Ms": 4.236,
+            "p99Ms": 4.656,
+            "throughputPerSec": 1211.232,
+            "countedQueries": 48,
+            "cpuMs": 18.4,
+            "rssMiB": 84.83,
+            "concurrency": 4,
+            "trial": 1,
+            "errors": 0
+          },
+          {
+            "count": 24,
+            "p50Ms": 2.966,
+            "p95Ms": 4.025,
+            "p99Ms": 4.411,
+            "throughputPerSec": 1242.606,
+            "countedQueries": 48,
+            "cpuMs": 17.8,
+            "rssMiB": 84.83,
+            "concurrency": 4,
+            "trial": 2,
+            "errors": 0
+          },
+          {
+            "count": 24,
+            "p50Ms": 2.931,
+            "p95Ms": 5.097,
+            "p99Ms": 5.582,
+            "throughputPerSec": 1186.374,
+            "countedQueries": 48,
+            "cpuMs": 18.1,
+            "rssMiB": 84.83,
+            "concurrency": 4,
+            "trial": 3,
+            "errors": 0
+          },
+          {
+            "count": 24,
+            "p50Ms": 6.302,
+            "p95Ms": 12.301,
+            "p99Ms": 16.861,
+            "throughputPerSec": 949.549,
+            "countedQueries": 48,
+            "cpuMs": 19.3,
+            "rssMiB": 84.83,
+            "concurrency": 8,
+            "trial": 1,
+            "errors": 0
+          },
+          {
+            "count": 24,
+            "p50Ms": 5.519,
+            "p95Ms": 9.857,
+            "p99Ms": 18.355,
+            "throughputPerSec": 1061.747,
+            "countedQueries": 48,
+            "cpuMs": 18.3,
+            "rssMiB": 84.83,
+            "concurrency": 8,
+            "trial": 2,
+            "errors": 0
+          },
+          {
+            "count": 24,
+            "p50Ms": 5.118,
+            "p95Ms": 9.03,
+            "p99Ms": 11.044,
+            "throughputPerSec": 1152.249,
+            "countedQueries": 48,
+            "cpuMs": 17.7,
+            "rssMiB": 84.83,
+            "concurrency": 8,
+            "trial": 3,
+            "errors": 0
+          }
+        ]
+      }
+    }
+  },
+  "benchmarkMedianPerTrial": {
+    "Express": {
+      "1": {
+        "p50Ms": 1.734,
+        "p95Ms": 2.514,
+        "p99Ms": 3.335,
+        "throughputPerSec": 536.337,
+        "cpuMs": 29.4,
+        "rssMiB": 195.73,
+        "errors": 0
+      },
+      "4": {
+        "p50Ms": 2.875,
+        "p95Ms": 5.088,
+        "p99Ms": 5.905,
+        "throughputPerSec": 1154.931,
+        "cpuMs": 27.4,
+        "rssMiB": 197.94,
+        "errors": 0
+      },
+      "8": {
+        "p50Ms": 5.928,
+        "p95Ms": 20.056,
+        "p99Ms": 26.712,
+        "throughputPerSec": 873.798,
+        "cpuMs": 29.5,
+        "rssMiB": 200.16,
+        "errors": 0
+      }
+    },
+    "FastAPI": {
+      "1": {
+        "p50Ms": 1.627,
+        "p95Ms": 2.108,
+        "p99Ms": 2.307,
+        "throughputPerSec": 581.199,
+        "cpuMs": 18.4,
+        "rssMiB": 84.83,
+        "errors": 0
+      },
+      "4": {
+        "p50Ms": 2.931,
+        "p95Ms": 4.236,
+        "p99Ms": 4.656,
+        "throughputPerSec": 1211.232,
+        "cpuMs": 18.1,
+        "rssMiB": 84.83,
+        "errors": 0
+      },
+      "8": {
+        "p50Ms": 5.519,
+        "p95Ms": 9.857,
+        "p99Ms": 16.861,
+        "throughputPerSec": 1061.747,
+        "cpuMs": 18.3,
+        "rssMiB": 84.83,
+        "errors": 0
+      }
+    }
+  },
+  "invalidFirstAttempt": "The two added expiry tests initially assigned local timestamp values to UTC columns. The fixtures now set those timestamps explicitly in UTC.",
+  "export": {
+    "manifest": "m2b-linux-export-manifest.json",
+    "files": 68,
+    "archiveBytes": 140498,
+    "archiveSha256": "9bfcbfb8349644c08eb59f75ad0d69700b1bd9094b1a2ddb56d418a47fa6a160",
+    "githubActions": "pending at checkpoint"
+  }
+}

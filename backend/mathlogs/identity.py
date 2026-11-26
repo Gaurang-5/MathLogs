@@ -56,6 +56,7 @@ class Identity:
         assert self.sink is not None
         ident = self.identifier(purpose, subject)
         code = f"{secrets.randbelow(1_000_000):06d}"
+        code_hash = self.mac(f"{ident}:{code}")
         at = now()
         async with self.auth.sessions.transaction() as db:
             stored = await first(
@@ -65,17 +66,28 @@ class Identity:
                 VALUES (:id,:identifier,:hash,:expires,:at,false)
                 ON CONFLICT (identifier) DO UPDATE SET otp=EXCLUDED.otp,
                     "expiresAt"=EXCLUDED."expiresAt","createdAt"=EXCLUDED."createdAt",verified=false
-                WHERE "OtpToken"."createdAt"<:cutoff RETURNING id
+                WHERE "OtpToken"."createdAt"<:cutoff RETURNING id, "createdAt"
                 """,
                 id=str(uuid4()),
                 identifier=ident,
-                hash=self.mac(f"{ident}:{code}"),
+                hash=code_hash,
                 expires=at + timedelta(minutes=5),
                 at=at,
                 cutoff=at - timedelta(seconds=30),
             )
         if stored:
-            self.sink(purpose, recipient, code)
+            try:
+                self.sink(purpose, recipient, code)
+            except Exception:
+                async with self.auth.sessions.transaction() as db:
+                    await execute(
+                        db,
+                        'DELETE FROM public."OtpToken" WHERE id=:id AND otp=:hash AND "createdAt"=:created',
+                        id=stored["id"],
+                        hash=code_hash,
+                        created=stored["createdAt"],
+                    )
+                raise AuthError(503, "Fixture delivery is unavailable") from None
 
     async def consume_otp(self, db: AsyncSession, purpose: str, subject: str, code: str) -> None:
         ident = self.identifier(purpose, subject)
@@ -488,7 +500,10 @@ class Identity:
                     expires=at + timedelta(minutes=15),
                 )
         assert self.sink is not None
-        self.sink("setup_invite", recipient, token)
+        try:
+            self.sink("setup_invite", recipient, token)
+        except Exception:
+            raise AuthError(503, "Fixture delivery is unavailable") from None
 
     async def activate(self, token: str, mode: str, preferences: dict[str, Any]) -> dict[str, Any]:
         hashed = await self.auth.hash_password(secrets.token_urlsafe(32))
