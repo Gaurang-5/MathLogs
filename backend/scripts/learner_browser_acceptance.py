@@ -113,8 +113,8 @@ async def run(fixture: Path, node: str, playwright: Path, chromium: Path) -> dic
                 await asyncio.wait_for(line(browser, b"M2_BROWSER_OTP"), timeout=15)
                 browser.stdin.write(((await delivery(backend, "otp")) + "\n").encode())
                 await browser.stdin.drain()
-                browser.stdin.close()
                 result: dict[str, Any] = json.loads(await line(browser, b"M2_BROWSER_RESULT="))
+                browser.stdin.close()
                 assert await asyncio.wait_for(browser.wait(), timeout=15) == 0
             finally:
                 if browser.returncode is None:

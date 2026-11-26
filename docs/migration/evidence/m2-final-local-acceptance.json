@@ -1,0 +1,197 @@
+{
+  "candidate": "7e927c8a8a3156d78146c029aa30848db3135e22",
+  "platform": {
+    "os": "macOS arm64",
+    "node": "26.13.1",
+    "python": "3.13.14",
+    "postgres": "16.10",
+    "playwright": "1.65.1"
+  },
+  "scope": "Synthetic data on private socket clusters, mock delivery and loopback application processes. Browser report follows a harness-only fix that keeps Vite stdin open until the result arrives.",
+  "shutdown": {
+    "bothPostmastersAndSocketsAbsent": true,
+    "applicationAndHarnessProcessesAbsent": true,
+    "availableKiB": 11100376
+  },
+  "otp": {
+    "sendRace": {
+      "http200": 8,
+      "mockDeliveries": 1,
+      "sourceCommits": 8,
+      "purposeCommits": 3
+    },
+    "verifyRaceHttp": [
+      200,
+      400
+    ],
+    "identityChecks": {
+      "unknownGeneric": true,
+      "sharedGuardianChoices": 2,
+      "uniqueLearnerBudget": true,
+      "selectionReplayHttp": 401
+    },
+    "workerStats": [
+      {
+        "queries": 181,
+        "cpuMicros": {
+          "user": 351406.0,
+          "system": 67231.0
+        },
+        "rssBytes": 88506368
+      },
+      {
+        "queries": 210,
+        "cpuMicros": {
+          "user": 336962.99999999994,
+          "system": 56448.0
+        },
+        "rssBytes": 88375296
+      }
+    ],
+    "writerConnections": 4,
+    "restart": {
+      "sendReservations": 13,
+      "verifyReservations": 10,
+      "resendRetainedLimit": true
+    },
+    "challenge": {
+      "lostSendRetryRedelivered": false,
+      "expiredVerifyHttp": 400,
+      "postWindowVerifyHttp": 200
+    },
+    "sourceCaps": {
+      "send": 500,
+      "verify": 1500,
+      "http": 429
+    },
+    "cleanupRows": [
+      2,
+      1
+    ],
+    "failureHttp": {
+      "lock": 503,
+      "timeout": 504,
+      "databaseStopped": 503,
+      "existingSessionUnderLock": 200,
+      "challengeAfterTimeout": 200
+    },
+    "lostVerification": {
+      "transportDroppedCommittedSuccess": true,
+      "concurrentRetryHttp": [
+        400,
+        400
+      ],
+      "sessionsAndRefreshTokensAfterRetry": [
+        1,
+        1
+      ],
+      "cooldownRedelivered": false,
+      "oldCodeAfterReissueHttp": 400,
+      "freshProofHttp": 200,
+      "sessionsAndRefreshTokensAfterFreshProof": [
+        2,
+        2
+      ]
+    },
+    "defaultOff": true,
+    "pytest": "67 passed in 2.37s"
+  },
+  "coexistence": {
+    "memoryBudgetMiB": 512,
+    "postgresConnectionLimit": 20,
+    "configuredAppConnectionMaximum": 11,
+    "combinedPeakRssBytes": 404684800,
+    "combinedPeakPostgresConnections": 6,
+    "peakFastApiWriterConnections": 4,
+    "samplings": 6,
+    "cases": [
+      {
+        "concurrency": 1,
+        "errors": 0,
+        "combined": {
+          "count": 90,
+          "p50Ms": 2.217,
+          "p95Ms": 4.273,
+          "p99Ms": 8.222,
+          "throughputPerSec": 382.973
+        },
+        "perWorker": [
+          {
+            "count": 30,
+            "p50Ms": 2.344,
+            "p95Ms": 4.232,
+            "p99Ms": 8.222
+          },
+          {
+            "count": 30,
+            "p50Ms": 2.169,
+            "p95Ms": 4.286,
+            "p99Ms": 5.257
+          },
+          {
+            "count": 30,
+            "p50Ms": 2.128,
+            "p95Ms": 4.19,
+            "p99Ms": 4.859
+          }
+        ]
+      },
+      {
+        "concurrency": 8,
+        "errors": 0,
+        "combined": {
+          "count": 90,
+          "p50Ms": 5.608,
+          "p95Ms": 9.719,
+          "p99Ms": 14.046,
+          "throughputPerSec": 1164.363
+        },
+        "perWorker": [
+          {
+            "count": 30,
+            "p50Ms": 4.6,
+            "p95Ms": 8.75,
+            "p99Ms": 12.273
+          },
+          {
+            "count": 30,
+            "p50Ms": 5.663,
+            "p95Ms": 9.352,
+            "p99Ms": 14.046
+          },
+          {
+            "count": 30,
+            "p50Ms": 5.632,
+            "p95Ms": 11.619,
+            "p99Ms": 12.128
+          }
+        ]
+      }
+    ],
+    "requestCpuMicros": [
+      115880,
+      85623,
+      86237
+    ]
+  },
+  "browser": {
+    "externalRequestsBlocked": 5,
+    "expiredAttemptHttp": 401,
+    "manualPortalOtpHttp": 200,
+    "reopenedSameAttempt": true,
+    "snapshotAndOrderRestored": true,
+    "serverAcceptedAnswersRestored": true,
+    "unchangedDerivedDeadline": true,
+    "seededDiagramDisplayed": true,
+    "duplicateSubmitHttp": 400,
+    "recoveredResultHttp": 200,
+    "durableSubmissionRows": 1,
+    "gradedAnswerRows": 2,
+    "pinnedContentUnchangedInDatabase": true,
+    "fixturePreseededPinnedDiagram": true
+  },
+  "limits": {
+    "coexistence": "One Express and two FastAPI workers. Login and refresh warmed each worker before 180 profile requests. Express used the existing test-mode fallback, so live Redis and sustained Linux pressure are unmeasured.",
+    "browser": "Chromium used a preseeded in-progress legacy attempt with frozen fixture JSON and an embedded synthetic diagram. The stable derived deadline observation kept duration unchanged. Manual OTP was required. Legacy receipt and deadline contracts are separate."
+  }
+}
