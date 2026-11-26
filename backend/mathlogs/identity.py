@@ -37,9 +37,10 @@ def contact(value: str) -> str:
 
 
 class Identity:
-    def __init__(self, auth: Auth, sink: OtpSink | None) -> None:
+    def __init__(self, auth: Auth, sink: OtpSink | None, *, durable_otp: bool = False) -> None:
         self.auth = auth
         self.sink = sink
+        self.durable_otp = durable_otp
 
     def mac(self, value: str) -> str:
         return hmac.digest(self.auth.key.encode(), value.encode(), "sha256").hex()
@@ -91,7 +92,8 @@ class Identity:
 
     async def consume_otp(self, db: AsyncSession, purpose: str, subject: str, code: str) -> None:
         ident = self.identifier(purpose, subject)
-        self.auth.limiter.check("otp_subject", ident, 6, 300)
+        if not self.durable_otp:
+            self.auth.limiter.check("otp_subject", ident, 6, 300)
         consumed = await first(
             db,
             """
@@ -148,7 +150,7 @@ class Identity:
         if not consumed:
             raise AuthError(401, BAD_PROOF)
 
-    async def _staff_contacts(self, db: AsyncSession, recipient: str) -> list[dict[str, Any]]:
+    async def staff_contacts(self, db: AsyncSession, recipient: str) -> list[dict[str, Any]]:
         # Nonprivileged staff may authenticate only through an institute-bound contact.
         return await rows(
             db,
@@ -168,7 +170,7 @@ class Identity:
         self.require_sink()
         recipient = contact(value)
         async with self.auth.sessions.session() as db:
-            eligible = await self._staff_contacts(db, recipient)
+            eligible = await self.staff_contacts(db, recipient)
         if eligible:
             await self.start("staff_login", recipient, recipient)
 
@@ -176,7 +178,7 @@ class Identity:
         recipient = contact(value)
         async with self.auth.sessions.transaction() as db:
             await self.consume_otp(db, "staff_login", recipient, code)
-            candidates = await self._staff_contacts(db, recipient)
+            candidates = await self.staff_contacts(db, recipient)
             if not candidates or len(candidates) > 20:
                 raise AuthError(400, BAD_PROOF)
             if len(candidates) > 1:
@@ -207,7 +209,7 @@ class Identity:
                     "message": "Multiple accounts found. Please select one.",
                 }
             row = active_account(await self.auth._account(db, candidates[0]["id"], lock=True))
-            if row["id"] not in {r["id"] for r in await self._staff_contacts(db, recipient)}:
+            if row["id"] not in {r["id"] for r in await self.staff_contacts(db, recipient)}:
                 raise AuthError(403, "Forbidden", bearer=True)
             return self.auth.login_response(row, await self.auth.new_pair(db, row))
 
@@ -215,13 +217,13 @@ class Identity:
         claims = self.proof_claims(token, "staff_selection", 300)
         async with self.auth.sessions.transaction() as db:
             row = active_account(await self.auth._account(db, admin, lock=True))
-            eligible = {r["id"] for r in await self._staff_contacts(db, claims["contact"])}
+            eligible = {r["id"] for r in await self.staff_contacts(db, claims["contact"])}
             if admin not in claims["accounts"] or admin not in eligible:
                 raise AuthError(403, "Forbidden", bearer=True)
             await self.consume_proof(db, token, claims)
             return self.auth.login_response(row, await self.auth.new_pair(db, row))
 
-    async def _student_contacts(
+    async def student_contacts(
         self,
         db: AsyncSession,
         slug: str,
@@ -257,7 +259,7 @@ class Identity:
         self.require_sink()
         recipient = phone(value)
         async with self.auth.sessions.session() as db:
-            institute, candidates = await self._student_contacts(db, slug, recipient)
+            institute, candidates = await self.student_contacts(db, slug, recipient)
         if institute and candidates:
             await self.start("student_login", f"{institute['id']}:{recipient}", recipient)
 
@@ -293,7 +295,7 @@ class Identity:
     async def student_verify(self, slug: str, value: str, code: str) -> dict[str, Any]:
         recipient = phone(value)
         async with self.auth.sessions.transaction() as db:
-            institute, candidates = await self._student_contacts(db, slug, recipient)
+            institute, candidates = await self.student_contacts(db, slug, recipient)
             if not institute or not candidates or len(candidates) > 20:
                 raise AuthError(400, BAD_PROOF)
             await self.consume_otp(db, "student_login", f"{institute['id']}:{recipient}", code)
@@ -327,7 +329,7 @@ class Identity:
     async def student_select(self, student_id: str, token: str) -> dict[str, Any]:
         claims = self.proof_claims(token, "STUDENT_ACCOUNT_SELECTION", 300)
         async with self.auth.sessions.transaction() as db:
-            institute, candidates = await self._student_contacts(
+            institute, candidates = await self.student_contacts(
                 db, claims["slug"], claims["recipient"]
             )
             candidate = next((row for row in candidates if row["id"] == student_id), None)

@@ -1,3 +1,4 @@
+from functools import partial
 from typing import Annotated, Any, Literal, cast
 from urllib.parse import urlsplit
 
@@ -6,7 +7,8 @@ from pydantic import Field
 
 from .auth import AuthError, audit
 from .auth_routes import AuthDep, Input, limit
-from .identity import OTP_MESSAGE, Identity, phone
+from .fixture_otp import FixtureOtp
+from .identity import OTP_MESSAGE, Identity, contact, phone
 
 router = APIRouter()
 
@@ -63,6 +65,10 @@ def identity_for(request: Request) -> Identity:
     return cast(Identity, request.app.state.identity)
 
 
+def fixture_otp_for(request: Request) -> FixtureOtp | None:
+    return cast(FixtureOtp | None, getattr(request.app.state, "fixture_otp", None))
+
+
 IdentityDep = Annotated[Identity, Depends(identity_for)]
 
 
@@ -71,8 +77,13 @@ IdentityDep = Annotated[Identity, Depends(identity_for)]
 async def staff_start(
     request: Request, body: Contact, auth: AuthDep, flow: IdentityDep
 ) -> dict[str, Any]:
-    limit(request, auth, "otp_start")
-    await flow.staff_start(body.phone)
+    fixture = fixture_otp_for(request)
+    if fixture is None:
+        limit(request, auth, "otp_start")
+        await flow.staff_start(body.phone)
+    else:
+        recipient = contact(body.phone)
+        await fixture.send(request, "staff_login", recipient, partial(flow.staff_start, recipient))
     return {"success": True, "message": OTP_MESSAGE}
 
 
@@ -81,8 +92,15 @@ async def staff_start(
 async def staff_verify(
     request: Request, body: Verify, auth: AuthDep, flow: IdentityDep
 ) -> dict[str, Any]:
-    limit(request, auth, "otp_verify")
-    result = await flow.staff_verify(body.phone, body.otp)
+    fixture = fixture_otp_for(request)
+    if fixture is None:
+        limit(request, auth, "otp_verify")
+        result = await flow.staff_verify(body.phone, body.otp)
+    else:
+        recipient = contact(body.phone)
+        result = await fixture.verify(
+            request, "staff_login", recipient, partial(flow.staff_verify, recipient, body.otp)
+        )
     audit("otp_verified")
     return result
 
@@ -99,8 +117,19 @@ async def staff_select(
 async def student_start(
     request: Request, body: StudentStart, auth: AuthDep, flow: IdentityDep
 ) -> dict[str, Any]:
-    limit(request, auth, "student_otp_start", 100)
-    await flow.student_start(body.instituteSlug, body.mobileNumber)
+    fixture = fixture_otp_for(request)
+    if fixture is None:
+        limit(request, auth, "student_otp_start", 100)
+        await flow.student_start(body.instituteSlug, body.mobileNumber)
+    else:
+        recipient = phone(body.mobileNumber)
+        await fixture.send(
+            request,
+            "student_login",
+            recipient,
+            partial(flow.student_start, body.instituteSlug, recipient),
+            slug=body.instituteSlug,
+        )
     return {"success": True, "requiresOtp": True, "message": OTP_MESSAGE, "student": None}
 
 
@@ -108,8 +137,19 @@ async def student_start(
 async def student_verify(
     request: Request, body: StudentVerify, auth: AuthDep, flow: IdentityDep
 ) -> dict[str, Any]:
-    limit(request, auth, "student_otp_verify", 100)
-    result = await flow.student_verify(body.instituteSlug, body.mobileNumber, body.otp)
+    fixture = fixture_otp_for(request)
+    if fixture is None:
+        limit(request, auth, "student_otp_verify", 100)
+        result = await flow.student_verify(body.instituteSlug, body.mobileNumber, body.otp)
+    else:
+        recipient = phone(body.mobileNumber)
+        result = await fixture.verify(
+            request,
+            "student_login",
+            recipient,
+            partial(flow.student_verify, body.instituteSlug, recipient, body.otp),
+            slug=body.instituteSlug,
+        )
     audit("student_otp_verified")
     return result
 
@@ -127,9 +167,19 @@ async def student_select(
 async def signup_start(
     request: Request, body: Contact, auth: AuthDep, flow: IdentityDep
 ) -> dict[str, Any]:
-    limit(request, auth, "signup_start")
+    fixture = fixture_otp_for(request)
+    if fixture is None:
+        limit(request, auth, "signup_start")
     recipient = phone(body.phone)
-    await flow.start("signup_otp", recipient, recipient)
+    if fixture is None:
+        await flow.start("signup_otp", recipient, recipient)
+    else:
+        await fixture.send(
+            request,
+            "signup_otp",
+            recipient,
+            partial(flow.start, "signup_otp", recipient, recipient),
+        )
     return {"success": True, "message": OTP_MESSAGE}
 
 
@@ -138,8 +188,16 @@ async def signup_start(
 async def signup_verify(
     request: Request, body: Verify, auth: AuthDep, flow: IdentityDep
 ) -> dict[str, Any]:
-    limit(request, auth, "signup_verify")
-    return {"success": True, "verificationToken": await flow.signup_verify(body.phone, body.otp)}
+    fixture = fixture_otp_for(request)
+    if fixture is None:
+        limit(request, auth, "signup_verify")
+        token = await flow.signup_verify(body.phone, body.otp)
+    else:
+        recipient = phone(body.phone)
+        token = await fixture.verify(
+            request, "signup_otp", recipient, partial(flow.signup_verify, recipient, body.otp)
+        )
+    return {"success": True, "verificationToken": token}
 
 
 @router.post("/api/auth/complete-signup", status_code=201)

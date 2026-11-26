@@ -1,0 +1,88 @@
+{
+  "verifiedOn": "2026-11-26",
+  "scope": "Local private synthetic PostgreSQL 16.10 fixture, two independent loopback FastAPI processes and mocked delivery",
+  "candidateCommit": "34eb674c4007a9899ec206032fe496432991c448",
+  "reviewedAdapterPatchSha256": "df3e53b638fa49525c10e9f72779aac39ba78f732fcbdf00bda2d4f9662dfbd9",
+  "fixtureDdlSha256": "ccbf9a8c84925bff210888029771e43c5c8cf6ff2b4f6d63b493018871d52139",
+  "storageKiB": {
+    "beforeDdl": 10534236,
+    "beforeHttp": 10511356,
+    "afterShutdown": 10491184
+  },
+  "poolSettingsPerProcess": {
+    "readerMax": 2,
+    "writerMax": 2,
+    "overflow": 0
+  },
+  "shutdownVerified": {
+    "fixtureSocketAbsent": true,
+    "postmasterPidAbsent": true,
+    "httpWorkersAbsent": true
+  },
+  "fixtureControls": "The runner ages selected synthetic timestamps to exercise expiry and seeds source buckets for ceiling checks. RSS and CPU are process samples from this short run.",
+  "results": {
+    "sendRace": {
+      "http200": 8,
+      "mockDeliveries": 1,
+      "sourceCommits": 8,
+      "purposeCommits": 3
+    },
+    "verifyRaceHttp": [
+      200,
+      400
+    ],
+    "identityChecks": {
+      "unknownGeneric": true,
+      "sharedGuardianChoices": 2,
+      "uniqueLearnerBudget": true,
+      "selectionReplayHttp": 401
+    },
+    "workerStats": [
+      {
+        "queries": 181,
+        "cpuMicros": {
+          "user": 295228.99999999994,
+          "system": 46306.0
+        },
+        "rssBytes": 88195072
+      },
+      {
+        "queries": 210,
+        "cpuMicros": {
+          "user": 283887.0,
+          "system": 39465.0
+        },
+        "rssBytes": 88260608
+      }
+    ],
+    "writerConnections": 4,
+    "restart": {
+      "sendReservations": 13,
+      "verifyReservations": 10,
+      "resendRetainedLimit": true
+    },
+    "challenge": {
+      "lostSendRetryRedelivered": false,
+      "expiredVerifyHttp": 400,
+      "postWindowVerifyHttp": 200
+    },
+    "sourceCaps": {
+      "send": 500,
+      "verify": 1500,
+      "http": 429
+    },
+    "cleanupRows": [
+      2,
+      1
+    ],
+    "failureHttp": {
+      "lock": 503,
+      "timeout": 504,
+      "databaseStopped": 503,
+      "existingSessionUnderLock": 200,
+      "challengeAfterTimeout": 200
+    },
+    "defaultOff": true,
+    "pytest": "67 passed in 2.10s"
+  }
+}

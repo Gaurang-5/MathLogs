@@ -40,6 +40,7 @@ class Settings(BaseSettings):
     staging_authorized: bool = False
     auth_enabled: bool = False
     auth_signing_key: SecretStr | None = None
+    fixture_otp_budget_key: SecretStr | None = None
 
     @field_validator("db_isolation_id")
     @classmethod
@@ -82,6 +83,15 @@ class Settings(BaseSettings):
             or len(self.auth_signing_key.get_secret_value().encode()) < 32
         ):
             raise ValueError("Auth requires a synthetic local fixture and a separate signing key")
+        if self.fixture_otp_budget_key is not None:
+            budget_key = self.fixture_otp_budget_key.get_secret_value()
+            if (
+                not self.auth_enabled
+                or self.auth_signing_key is None
+                or len(budget_key.encode()) < 32
+                or budget_key == self.auth_signing_key.get_secret_value()
+            ):
+                raise ValueError("Fixture OTP throttling requires isolated auth and a separate key")
         verify_socket_directory(self.db_socket)
         return self
 

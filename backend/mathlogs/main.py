@@ -14,9 +14,11 @@ from .auth_routes import handle_auth_error
 from .auth_routes import router as auth_router
 from .contracts import ErrorBody, WireModel
 from .database import Database
+from .fixture_otp import FixtureOtp
 from .http import FoundationMiddleware, error_response
 from .identity import Identity, OtpSink
 from .identity_routes import router as identity_router
+from .otp_budget import OtpThrottle, PostgresOtpStore
 from .settings import Settings, load_settings
 from .super_auth import router as super_router
 
@@ -42,6 +44,9 @@ def database_for(request: Request) -> Database:
 
 def create_app(settings: Settings | None = None, *, otp_sink: OtpSink | None = None) -> FastAPI:
     configured = settings if settings is not None else load_settings()
+    otp_key = configured.fixture_otp_budget_key
+    if otp_key is not None and otp_sink is None:
+        raise RuntimeError("Fixture OTP throttling requires an injected delivery sink")
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
@@ -59,9 +64,19 @@ def create_app(settings: Settings | None = None, *, otp_sink: OtpSink | None = N
                 app.state.auth = Auth(
                     writer.sessions, configured.auth_signing_key.get_secret_value()
                 )
-                app.state.identity = Identity(app.state.auth, otp_sink)
+                identity = Identity(app.state.auth, otp_sink, durable_otp=otp_key is not None)
+                app.state.identity = identity
+                if otp_key is not None:
+                    app.state.fixture_otp = FixtureOtp(
+                        identity,
+                        OtpThrottle(
+                            PostgresOtpStore(writer.sessions), otp_key.get_secret_value().encode()
+                        ),
+                    )
             yield
         finally:
+            if hasattr(app.state, "fixture_otp"):
+                del app.state.fixture_otp
             del app.state.database
             if writer is not None:
                 await writer.close()
