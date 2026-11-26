@@ -56,8 +56,15 @@ class Identity:
         self.require_sink()
         assert self.sink is not None
         ident = self.identifier(purpose, subject)
-        code = f"{secrets.randbelow(1_000_000):06d}"
+        number = secrets.randbelow(1_000_000)
+        code = f"{number:06d}"
+        alternate = (
+            f"{(number + 1 + secrets.randbelow(999_999)) % 1_000_000:06d}"
+            if self.durable_otp
+            else code
+        )
         code_hash = self.mac(f"{ident}:{code}")
+        alternate_hash = self.mac(f"{ident}:{alternate}")
         at = now()
         async with self.auth.sessions.transaction() as db:
             stored = await first(
@@ -65,27 +72,31 @@ class Identity:
                 """
                 INSERT INTO public."OtpToken" (id, identifier, otp, "expiresAt", "createdAt", verified)
                 VALUES (:id,:identifier,:hash,:expires,:at,false)
-                ON CONFLICT (identifier) DO UPDATE SET otp=EXCLUDED.otp,
+                ON CONFLICT (identifier) DO UPDATE SET
+                    otp=CASE WHEN "OtpToken".otp=EXCLUDED.otp
+                             THEN :alternate_hash ELSE EXCLUDED.otp END,
                     "expiresAt"=EXCLUDED."expiresAt","createdAt"=EXCLUDED."createdAt",verified=false
-                WHERE "OtpToken"."createdAt"<:cutoff RETURNING id, "createdAt"
+                WHERE "OtpToken"."createdAt"<:cutoff RETURNING id, otp, "createdAt"
                 """,
                 id=str(uuid4()),
                 identifier=ident,
                 hash=code_hash,
+                alternate_hash=alternate_hash,
                 expires=at + timedelta(minutes=5),
                 at=at,
                 cutoff=at - timedelta(seconds=30),
             )
         if stored:
             try:
-                self.sink(purpose, recipient, code)
+                sent = alternate if stored["otp"] == alternate_hash else code
+                self.sink(purpose, recipient, sent)
             except Exception:
                 async with self.auth.sessions.transaction() as db:
                     await execute(
                         db,
                         'DELETE FROM public."OtpToken" WHERE id=:id AND otp=:hash AND "createdAt"=:created',
                         id=stored["id"],
-                        hash=code_hash,
+                        hash=stored["otp"],
                         created=stored["createdAt"],
                     )
                 raise AuthError(503, "Fixture delivery is unavailable") from None
@@ -94,12 +105,16 @@ class Identity:
         ident = self.identifier(purpose, subject)
         if not self.durable_otp:
             self.auth.limiter.check("otp_subject", ident, 6, 300)
+        # Keep the spent fixture challenge through the resend cooldown. Concurrent
+        # verification updates it once, in the transaction that issues the credential.
+        consume = (
+            'UPDATE public."OtpToken" SET verified=true WHERE NOT verified'
+            if self.durable_otp
+            else 'DELETE FROM public."OtpToken" WHERE true'
+        )
         consumed = await first(
             db,
-            """
-            DELETE FROM public."OtpToken"
-            WHERE identifier=:identifier AND otp=:hash AND "expiresAt">:at RETURNING id
-            """,
+            consume + ' AND identifier=:identifier AND otp=:hash AND "expiresAt">:at RETURNING id',
             identifier=ident,
             hash=self.mac(f"{ident}:{code}"),
             at=now(),

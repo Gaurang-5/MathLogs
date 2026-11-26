@@ -2,6 +2,7 @@
 
 import argparse
 import asyncio
+import hmac
 import json
 import os
 import secrets
@@ -88,6 +89,85 @@ async def confirm(env: dict[str, str], folder: Path) -> None:
             )
         ).fetchone()
         assert row == (env["MATHLOGS_DB_ISOLATION_ID"], str(folder / "pg"), TABLE)
+
+
+class DropSuccessfulResponse(httpx.AsyncHTTPTransport):
+    async def handle_async_request(self, request: httpx.Request) -> httpx.Response:
+        response = await super().handle_async_request(request)
+        try:
+            assert response.status_code == 200
+            await response.aread()
+        finally:
+            await response.aclose()
+        raise httpx.RemoteProtocolError("Synthetic lost verification response", request=request)
+
+
+async def lost_verification(env: dict[str, str]) -> dict[str, object]:
+    env = env | {"MATHLOGS_FIXTURE_OTP_BUDGET_KEY": "fixture-only-" + secrets.token_hex(32)}
+    prefix = "lost-otp-" + secrets.token_hex(6) + "-"
+    phones = ["8" + str(secrets.randbelow(10**9)).zfill(9) for _ in range(5)]
+    await seed(env, prefix, phones, "synthetic-password-unused")
+    staff = {"phone": phones[0]}
+    async with worker(env) as (first, a), worker(env) as (second, b):
+        start = await request(a, AUTH + "send-otp", staff)
+        assert start.status_code == 200
+        delivery = await capture(first)
+        assert delivery
+        proof = staff | {"otp": delivery["value"]}
+        async with httpx.AsyncClient(
+            base_url=a.base_url, transport=DropSuccessfulResponse(trust_env=False), trust_env=False
+        ) as lost:
+            try:
+                await request(lost, AUTH + "verify-otp", proof)
+            except httpx.RemoteProtocolError as err:
+                assert str(err) == "Synthetic lost verification response"
+            else:
+                raise AssertionError("The client received the discarded verification response")
+
+        retries = await asyncio.gather(
+            request(a, AUTH + "verify-mobile-otp", proof),
+            request(b, AUTH + "verify-otp", proof),
+        )
+        assert all(r.status_code == 400 and r.json() == {"error": BAD_PROOF} for r in retries)
+        cooldown = await request(b, AUTH + "send-mobile-otp", staff)
+        assert cooldown.status_code == 200 and cooldown.json() == start.json()
+        assert await capture(second) is None
+
+        row = (
+            'SELECT (SELECT count(*) FROM "AdminSession" WHERE "adminId"=%s),'
+            '(SELECT count(*) FROM "RefreshToken" WHERE "adminId"=%s)'
+        )
+        admin = (prefix + "staff",) * 2
+        async with await connect(env) as db:
+            counts = await (await db.execute(row, admin)).fetchone()
+            assert counts == (1, 1)
+            revised = await db.execute(
+                "UPDATE \"OtpToken\" SET \"createdAt\"=(now() AT TIME ZONE 'UTC')-interval '31 seconds' "
+                "WHERE verified AND otp=%s",
+                (otp_digest(env, "staff_login", phones[0], proof["otp"]),),
+            )
+            assert revised.rowcount == 1
+
+        assert (await request(b, AUTH + "send-mobile-otp", staff)).status_code == 200
+        fresh = await capture(second)
+        assert fresh and fresh["value"] != delivery["value"]
+        old = await request(a, AUTH + "verify-otp", proof)
+        assert old.status_code == 400 and old.json() == {"error": BAD_PROOF}
+        valid = await request(a, AUTH + "verify-otp", staff | {"otp": fresh["value"]})
+        assert valid.status_code == 200 and valid.json()["adminId"] == admin[0]
+        async with await connect(env) as db:
+            counts = await (await db.execute(row, admin)).fetchone()
+            assert counts == (2, 2)
+
+    return {
+        "transportDroppedCommittedSuccess": True,
+        "concurrentRetryHttp": [400, 400],
+        "sessionsAndRefreshTokensAfterRetry": [1, 1],
+        "cooldownRedelivered": False,
+        "oldCodeAfterReissueHttp": 400,
+        "freshProofHttp": 200,
+        "sessionsAndRefreshTokensAfterFreshProof": [2, 2],
+    }
 
 
 async def run(folder: Path, binary: Path, log: Path) -> dict[str, object]:
@@ -235,7 +315,7 @@ async def run(folder: Path, binary: Path, log: Path) -> dict[str, object]:
             async with await connect(env) as db:
                 await db.execute(
                     "UPDATE \"OtpToken\" SET \"createdAt\"=(now() AT TIME ZONE 'UTC')-interval '31 seconds' WHERE otp=%s",
-                    (signup_digest(env, phones[3], challenge["value"]),),
+                    (otp_digest(env, "signup_otp", phones[3], challenge["value"]),),
                 )
             assert (await request(c, ONBOARDING + "send-phone-otp", signup)).status_code == 200
             resend = await capture(third)
@@ -255,7 +335,7 @@ async def run(folder: Path, binary: Path, log: Path) -> dict[str, object]:
                 )
                 await db.execute(
                     "UPDATE \"OtpToken\" SET \"expiresAt\"=(now() AT TIME ZONE 'UTC')-interval '1 second' WHERE otp=%s",
-                    (signup_digest(env, phones[3], resend["value"]),),
+                    (otp_digest(env, "signup_otp", phones[3], resend["value"]),),
                 )
             expired = await request(
                 c, AUTH + "verify-signup-otp", signup | {"otp": resend["value"]}
@@ -264,7 +344,7 @@ async def run(folder: Path, binary: Path, log: Path) -> dict[str, object]:
             async with await connect(env) as db:
                 await db.execute(
                     "UPDATE \"OtpToken\" SET \"expiresAt\"=(now() AT TIME ZONE 'UTC')+interval '1 minute' WHERE otp=%s",
-                    (signup_digest(env, phones[3], resend["value"]),),
+                    (otp_digest(env, "signup_otp", phones[3], resend["value"]),),
                 )
             accepted = await request(
                 c, ONBOARDING + "verify-phone-otp", signup | {"otp": resend["value"]}
@@ -351,6 +431,7 @@ async def run(folder: Path, binary: Path, log: Path) -> dict[str, object]:
 
         control(folder, binary, "start", log)
         await confirm(env, folder)
+        status["lostVerification"] = await lost_verification(env)
         env.pop("MATHLOGS_FIXTURE_OTP_BUDGET_KEY")
         source_before = await count(env, send_peer)
         async with worker(env) as (default, e):
@@ -392,12 +473,10 @@ async def run(folder: Path, binary: Path, log: Path) -> dict[str, object]:
     return status
 
 
-def signup_digest(env: dict[str, str], destination: str, code: str) -> str:
-    from hmac import digest
-
+def otp_digest(env: dict[str, str], purpose: str, destination: str, code: str) -> str:
     key = env["MATHLOGS_AUTH_SIGNING_KEY"].encode()
-    subject = digest(key, f"identity\x00signup_otp\x00{destination}".encode(), "sha256").hex()
-    return digest(key, f"m2:signup_otp:{subject}:{code}".encode(), "sha256").hex()
+    subject = hmac.digest(key, f"identity\x00{purpose}\x00{destination}".encode(), "sha256").hex()
+    return hmac.digest(key, f"m2:{purpose}:{subject}:{code}".encode(), "sha256").hex()
 
 
 def main() -> None:
