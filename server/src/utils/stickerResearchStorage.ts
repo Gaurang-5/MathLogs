@@ -34,7 +34,9 @@ export async function storeStickerResearchImage(input: { body: Buffer; contentTy
 
 export async function deleteStickerResearchImage(storageKey: string) {
   if (storageKey.startsWith('LOCAL:')) {
-    await fs.unlink(path.join(LOCAL_DIR, storageKey.slice(6))).catch(() => undefined);
+    await fs.unlink(path.join(LOCAL_DIR, storageKey.slice(6))).catch((error: NodeJS.ErrnoException) => {
+      if (error.code !== 'ENOENT') throw error;
+    });
     return;
   }
   await getR2ObjectStorage().deleteObject(BUCKET, storageKey);

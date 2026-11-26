@@ -47,11 +47,13 @@
     "jsonwebtoken": "^9.0.3",
     "multer": "^2.1.1",
     "nodemailer": "^7.0.12",
+    "pdfjs-dist": "6.5.438",
     "pdfkit": "^0.17.2",
     "pg": "^8.21.0",
     "prisma": "5.22.0",
     "rate-limit-redis": "^5.0.0",
     "razorpay": "^2.9.6",
+    "sharp": "0.34.5",
     "ts-node": "^10.9.2",
     "typescript": "^5.9.3",
     "zod": "^4.3.6"

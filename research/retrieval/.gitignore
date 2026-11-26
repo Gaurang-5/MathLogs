@@ -1,0 +1,6 @@
+__pycache__/
+.venv/
+runs/
+data/corpus.json
+data/queries.json
+data/model-input.json

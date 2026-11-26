@@ -1,0 +1,237 @@
+proname,pg_get_function_identity_arguments,pg_get_function_result,pg_get_functiondef
+calculate_legacy_student_balance,p_student_id text,void,"CREATE OR REPLACE FUNCTION public.calculate_legacy_student_balance(p_student_id text)
+ RETURNS void
+ LANGUAGE plpgsql
+AS $function$
+DECLARE
+    v_total_fee DOUBLE PRECISION;
+    v_total_paid DOUBLE PRECISION;
+    v_balance DOUBLE PRECISION;
+    v_last_payment TIMESTAMP;
+    v_batch_id TEXT;
+BEGIN
+    -- ATOMIC LOCK: Lock the student row to prevent concurrent recalcs stomping each other
+    PERFORM 1 FROM ""Student"" WHERE id = p_student_id FOR NO KEY UPDATE;
+
+    -- Get batch ID (may be null)
+    SELECT s.""batchId"" INTO v_batch_id
+    FROM ""Student"" s
+    WHERE s.id = p_student_id;
+
+    -- If no batch, set defaults and exit
+    IF v_batch_id IS NULL THEN
+        INSERT INTO ""StudentBalance"" (""studentId"", ""totalFee"", ""totalPaid"", ""balance"", ""lastPaymentDate"", ""updatedAt"")
+        VALUES (p_student_id, 0, 0, 0, NULL, NOW())
+        ON CONFLICT (""studentId"") DO UPDATE SET
+            ""totalFee"" = 0,
+            ""totalPaid"" = 0,
+            ""balance"" = 0,
+            ""updatedAt"" = NOW();
+        RETURN;
+    END IF;
+
+    -- Calculate total fee based on assignments, fallback to flat fee
+    SELECT 
+        COALESCE(
+            CASE 
+                -- If this batch uses installments at all (sum > 0)
+                WHEN COALESCE((SELECT SUM(fi.amount) FROM ""FeeInstallment"" fi WHERE fi.""batchId"" = b.id), 0) > 0
+                THEN (
+                    COALESCE((
+                        SELECT SUM(fi.amount) 
+                        FROM ""FeeInstallmentAssignment"" fia
+                        JOIN ""FeeInstallment"" fi ON fia.""installmentId"" = fi.id
+                        WHERE fia.""studentId"" = p_student_id
+                    ), 0)
+                )
+                -- Otherwise, rely on flat fee amount
+                ELSE b.""feeAmount""
+            END,
+            0
+        ) INTO v_total_fee
+    FROM ""Student"" s
+    JOIN ""Batch"" b ON b.id = s.""batchId""
+    WHERE s.id = p_student_id;
+
+    v_total_fee := COALESCE(v_total_fee, 0);
+
+    -- Calculate total paid
+    SELECT 
+        COALESCE((SELECT SUM(fr.amount) FROM ""FeeRecord"" fr WHERE fr.""studentId"" = p_student_id AND fr.status = 'PAID'), 0) +
+        COALESCE((SELECT SUM(fp.""amountPaid"") FROM ""FeePayment"" fp WHERE fp.""studentId"" = p_student_id), 0)
+    INTO v_total_paid;
+
+    v_total_paid := COALESCE(v_total_paid, 0);
+
+    -- Calculate balance (allow negative balances for overpayments)
+    v_balance := v_total_fee - v_total_paid;
+
+    -- Get last payment date
+    SELECT MAX(latest_date) INTO v_last_payment
+    FROM (
+        SELECT MAX(fr.date) as latest_date FROM ""FeeRecord"" fr WHERE fr.""studentId"" = p_student_id
+        UNION ALL
+        SELECT MAX(fp.date) as latest_date FROM ""FeePayment"" fp WHERE fp.""studentId"" = p_student_id
+    ) dates;
+
+    -- Upsert balance
+    INSERT INTO ""StudentBalance"" (""studentId"", ""totalFee"", ""totalPaid"", ""balance"", ""lastPaymentDate"", ""updatedAt"")
+    VALUES (p_student_id, v_total_fee, v_total_paid, v_balance, v_last_payment, NOW())
+    ON CONFLICT (""studentId"") DO UPDATE SET
+        ""totalFee"" = EXCLUDED.""totalFee"",
+        ""totalPaid"" = EXCLUDED.""totalPaid"",
+        ""balance"" = EXCLUDED.""balance"",
+        ""lastPaymentDate"" = EXCLUDED.""lastPaymentDate"",
+        ""updatedAt"" = NOW();
+END;
+$function$
+"
+calculate_student_balance,p_student_id text,void,"CREATE OR REPLACE FUNCTION public.calculate_student_balance(p_student_id text)
+ RETURNS void
+ LANGUAGE plpgsql
+AS $function$
+DECLARE
+  v_fee DOUBLE PRECISION;
+  v_paid DOUBLE PRECISION;
+  v_last TIMESTAMP;
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM ""Student"" WHERE id = p_student_id) THEN RETURN; END IF;
+  IF NOT EXISTS (SELECT 1 FROM ""Enrollment"" WHERE ""studentId"" = p_student_id AND ""feeDecision"" <> 'LEGACY') THEN
+    PERFORM calculate_legacy_student_balance(p_student_id);
+    RETURN;
+  END IF;
+  PERFORM 1 FROM ""Student"" WHERE id = p_student_id FOR NO KEY UPDATE;
+  WITH applicable AS (
+    SELECT DISTINCT fi.id, fi.amount FROM ""Enrollment"" e
+    JOIN ""FeeInstallment"" fi ON fi.""batchId"" = e.""batchId""
+    WHERE e.""studentId"" = p_student_id AND e.status = 'ACTIVE' AND (
+      fi.""studentId"" = p_student_id OR (fi.""studentId"" IS NULL AND (
+        (e.""feeDecision"" = 'LEGACY' AND fi.""createdAt"" >= e.""startedAt"")
+        OR EXISTS (SELECT 1 FROM ""FeeInstallmentAssignment"" fa WHERE fa.""studentId"" = p_student_id AND fa.""installmentId"" = fi.id)
+        OR EXISTS (SELECT 1 FROM ""FeePayment"" fp WHERE fp.""studentId"" = p_student_id AND fp.""installmentId"" = fi.id)
+      ))
+    )
+  )
+  SELECT COALESCE((SELECT SUM(amount) FROM applicable), 0)
+    + COALESCE((SELECT SUM(b.""feeAmount"") FROM ""Enrollment"" e JOIN ""Batch"" b ON b.id = e.""batchId""
+      WHERE e.""studentId"" = p_student_id AND e.status = 'ACTIVE' AND e.""feeDecision"" = 'LEGACY'
+      AND NOT EXISTS (SELECT 1 FROM ""FeeInstallment"" fi WHERE fi.""batchId"" = b.id AND fi.""studentId"" IS NULL)), 0),
+    COALESCE((SELECT SUM(fp.""amountPaid"") FROM ""FeePayment"" fp JOIN applicable a ON a.id = fp.""installmentId"" WHERE fp.""studentId"" = p_student_id), 0)
+    + COALESCE((SELECT SUM(amount) FROM ""FeeRecord"" WHERE ""studentId"" = p_student_id AND status = 'PAID'), 0)
+  INTO v_fee, v_paid;
+  SELECT MAX(d) INTO v_last FROM (
+    SELECT date AS d FROM ""FeePayment"" WHERE ""studentId"" = p_student_id
+    UNION ALL SELECT date FROM ""FeeRecord"" WHERE ""studentId"" = p_student_id AND status = 'PAID'
+  ) payments;
+  INSERT INTO ""StudentBalance"" (""studentId"", ""totalFee"", ""totalPaid"", balance, ""lastPaymentDate"", ""updatedAt"")
+  VALUES (p_student_id, v_fee, v_paid, v_fee - v_paid, v_last, NOW())
+  ON CONFLICT (""studentId"") DO UPDATE SET ""totalFee"" = EXCLUDED.""totalFee"", ""totalPaid"" = EXCLUDED.""totalPaid"",
+    balance = EXCLUDED.balance, ""lastPaymentDate"" = EXCLUDED.""lastPaymentDate"", ""updatedAt"" = NOW();
+END;
+$function$
+"
+learning_queue_storage_deletion,,trigger,"CREATE OR REPLACE FUNCTION public.learning_queue_storage_deletion()
+ RETURNS trigger
+ LANGUAGE plpgsql
+AS $function$
+BEGIN
+  INSERT INTO ""LearningStorageDeletion"" (""objectKey"") VALUES (OLD.""objectKey"") ON CONFLICT DO NOTHING;
+  RETURN OLD;
+END;
+$function$
+"
+notify_whatsapp_job,,trigger,"CREATE OR REPLACE FUNCTION public.notify_whatsapp_job()
+ RETURNS trigger
+ LANGUAGE plpgsql
+AS $function$
+BEGIN
+  PERFORM pg_notify('whatsapp_job_insert', row_to_json(NEW)::text);
+  RETURN NEW;
+END;
+$function$
+"
+prevent_superadmin_audit_mutation,,trigger,"CREATE OR REPLACE FUNCTION public.prevent_superadmin_audit_mutation()
+ RETURNS trigger
+ LANGUAGE plpgsql
+AS $function$
+BEGIN
+    RAISE EXCEPTION 'SuperAdminAuditLog is immutable';
+END;
+$function$
+"
+protect_invited_installment,,trigger,"CREATE OR REPLACE FUNCTION public.protect_invited_installment()
+ RETURNS trigger
+ LANGUAGE plpgsql
+AS $function$
+BEGIN
+  IF OLD.""lockedAt"" IS NOT NULL THEN
+    IF TG_OP = 'DELETE' THEN RAISE EXCEPTION 'INVITED_INSTALLMENT_LOCKED'; END IF;
+    IF NEW.amount IS DISTINCT FROM OLD.amount OR NEW.""lockedAt"" IS NULL THEN
+      RAISE EXCEPTION 'INVITED_INSTALLMENT_LOCKED';
+    END IF;
+  END IF;
+  IF TG_OP = 'DELETE' THEN RETURN OLD; END IF;
+  RETURN NEW;
+END;
+$function$
+"
+refresh_enrollment_fee_balance,,trigger,"CREATE OR REPLACE FUNCTION public.refresh_enrollment_fee_balance()
+ RETURNS trigger
+ LANGUAGE plpgsql
+AS $function$
+BEGIN
+  IF TG_OP <> 'INSERT' THEN PERFORM calculate_student_balance(OLD.""studentId""); END IF;
+  IF TG_OP <> 'DELETE' THEN PERFORM calculate_student_balance(NEW.""studentId""); END IF;
+  RETURN NULL;
+END;
+$function$
+"
+trigger_update_balance_assignment,,trigger,"CREATE OR REPLACE FUNCTION public.trigger_update_balance_assignment()
+ RETURNS trigger
+ LANGUAGE plpgsql
+AS $function$
+BEGIN
+    IF (TG_OP = 'INSERT' OR TG_OP = 'UPDATE') THEN
+        PERFORM calculate_student_balance(NEW.""studentId"");
+    ELSIF (TG_OP = 'DELETE') THEN
+        PERFORM calculate_student_balance(OLD.""studentId"");
+    END IF;
+    RETURN NULL;
+END;
+$function$
+"
+trigger_update_balance_fee_payment,,trigger,"CREATE OR REPLACE FUNCTION public.trigger_update_balance_fee_payment()
+ RETURNS trigger
+ LANGUAGE plpgsql
+AS $function$
+BEGIN
+  IF TG_OP = 'INSERT' OR TG_OP = 'UPDATE' THEN
+    PERFORM calculate_student_balance(NEW.""studentId"");
+  ELSIF TG_OP = 'DELETE' THEN
+    PERFORM calculate_student_balance(OLD.""studentId"");
+  END IF;
+  RETURN NULL;
+END;
+$function$
+"
+trigger_update_balance_installment,,trigger,"CREATE OR REPLACE FUNCTION public.trigger_update_balance_installment()
+ RETURNS trigger
+ LANGUAGE plpgsql
+AS $function$
+DECLARE
+  v_batch TEXT;
+  v_student TEXT;
+  affected RECORD;
+BEGIN
+  v_batch := CASE WHEN TG_OP = 'DELETE' THEN OLD.""batchId"" ELSE NEW.""batchId"" END;
+  v_student := CASE WHEN TG_OP = 'DELETE' THEN OLD.""studentId"" ELSE NEW.""studentId"" END;
+  FOR affected IN
+    SELECT ""studentId"" AS id FROM ""Enrollment"" WHERE ""batchId"" = v_batch
+    UNION SELECT id FROM ""Student"" WHERE ""batchId"" = v_batch OR id = v_student
+  LOOP
+    PERFORM calculate_student_balance(affected.id);
+  END LOOP;
+  RETURN NULL;
+END;
+$function$
+"

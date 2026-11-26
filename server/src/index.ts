@@ -5,6 +5,9 @@ import express from 'express';
 import cors from 'cors';
 import compression from 'compression';
 import apiRoutes from './routes/api';
+import { startYouTubeFixtureWorker } from './services/youtube/sync';
+import { startLibraryRetention } from './services/learning/retention';
+import { teacherLearningRoutes } from './routes/learningLibraryRoutes';
 import { prisma } from './prisma';
 import { configureSecurityHeaders, apiLimiter } from './middleware/security';
 import { authenticateToken } from './middleware/auth';
@@ -111,8 +114,8 @@ export function createApp() {
         },
         credentials: true,
         methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
-        allowedHeaders: ['Content-Type', 'Authorization', 'X-Correlation-Id', 'X-Superadmin-Challenge', 'Idempotency-Key'],
-        exposedHeaders: ['Content-Disposition', 'X-Correlation-Id'],
+        allowedHeaders: ['Content-Type', 'Authorization', 'X-Correlation-Id', 'X-Superadmin-Challenge', 'Idempotency-Key', 'If-Match'],
+        exposedHeaders: ['Content-Disposition', 'X-Correlation-Id', 'ETag'],
         maxAge: 86400
     }));
 
@@ -220,6 +223,7 @@ export function createApp() {
     app.get('/coaching-in/:citySlug', (_req, res) => res.redirect(301, '/coaching'));
 
     app.use(express.static(path.join(__dirname, '../../client/dist')));
+    app.use('/api/intelligence/v1', teacherLearningRoutes);
     app.use('/api', apiRoutes);
     app.use('/api/student-portal', require('./routes/studentPortalRoutes').default);
     app.use('/api/marketplace', require('./routes/marketplaceRoutes').default);
@@ -408,6 +412,8 @@ function startServer() {
     });
 
     app.listen(PORT, () => {
+        startLibraryRetention();
+        startYouTubeFixtureWorker();
         // Initialize background workers
         emailWorker.start();
         startSuperAdminSessionWorker();

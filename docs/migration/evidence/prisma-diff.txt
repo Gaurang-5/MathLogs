@@ -1,0 +1,19 @@
+
+[*] Changed the `FeeRecord` table
+  [-] Removed foreign key on columns (studentId)
+  [+] Added foreign key on columns (studentId)
+
+[*] Changed the `LearningRevision` table
+  [-] Removed index on columns (searchVector)
+  [-] Removed column `searchVector`
+
+[*] Changed the `LearningSegment` table
+  [-] Removed index on columns (searchVector)
+  [-] Removed column `searchVector`
+
+[*] Changed the `PlanSubscription` table
+  [*] Altered column `updatedAt` (default changed from `Some(Now)` to `None`)
+
+[*] Changed the `PlanSubscriptionCharge` table
+  [*] Altered column `updatedAt` (default changed from `Some(Now)` to `None`)
+  [*] Renamed index `PlanSubscriptionCharge_one_period` to `PlanSubscriptionCharge_planSubscriptionId_periodStart_key`

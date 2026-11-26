@@ -209,7 +209,7 @@ export default function Billing() {
             <div>
               <p className="text-xs font-black uppercase tracking-widest text-neutral-400">Current subscription</p>
               <h1 className="mt-1 text-3xl font-black flex items-center gap-3">
-                <span>{institute?.plan || 'MARKETPLACE'}</span>
+                <span className='text-white'>{institute?.plan || 'MARKETPLACE'}</span>
                 {institute?.plan === 'ENTERPRISE' && (
                   <span className="text-xs font-bold uppercase tracking-wider bg-amber-400/20 text-amber-300 border border-amber-400/30 px-3 py-1 rounded-full">
                     ★ Highest Tier

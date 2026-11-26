@@ -1,0 +1,6220 @@
+{
+  "run": {
+    "model": "paddle",
+    "device": "cpu",
+    "beams": 3,
+    "batch": 4,
+    "dataset_sha256": "16336d5b7e128e70d4284c0ad02a2008f35e5caf091b7eff7cc38627fa2f7400",
+    "seed": 31027,
+    "platform": "macOS-27.2-arm64-arm-64bit",
+    "cpu": 11,
+    "base_git_commit": "a86a36bcacbdfdad46b32560401f720453da3a40",
+    "python": "3.12.7",
+    "revision": "3fafbc3b5dcf93dd72add9f48368be8a3a2cd33b",
+    "assets_sha256": {
+      "README.md": "98b45ea81164d1e1a1dd82255207053b15cd6c69d922a1c5cf3387ce604d4b74",
+      "inference.onnx": "b5f833dfc5d0eb71da397b4efa06ebeee9b431b690a47d6af40d77d8eabc557f",
+      "inference.yml": "27e91d0582f40168aa218303c76e184bc78fa7a5d105aad0cfbad8458b441067"
+    },
+    "checkpoint": null,
+    "packages": {
+      "torch": "2.10.0",
+      "transformers": "4.57.6",
+      "onnxruntime": "1.24.2",
+      "pillow": "12.1.1",
+      "numpy": "2.4.2"
+    },
+    "init_ms": 480.5648750043474,
+    "remote_calls": 0,
+    "hosted_cost_usd": 0
+  },
+  "raw": {
+    "records": 152,
+    "first_batch_ms": 59.44979103514925,
+    "median_warm_ms_per_crop": 12.60243749129586,
+    "p95_warm_ms_per_crop": 13.142560402047819,
+    "total_s": 1.9523689571069553,
+    "cumulative_process_rss_mib": 142.84375,
+    "test": {
+      "cer": {
+        "n": 16,
+        "d": 219,
+        "rate": 0.0730593607305936
+      },
+      "wer": {
+        "n": 16,
+        "d": 48,
+        "rate": 0.3333333333333333
+      },
+      "exact_name": {
+        "n": 12,
+        "d": 24,
+        "rate": 0.5
+      },
+      "raw_exact_name": {
+        "n": 5,
+        "d": 24,
+        "rate": 0.20833333333333334
+      },
+      "exact_marks_raw_all": {
+        "n": 25,
+        "d": 48,
+        "rate": 0.5208333333333334
+      },
+      "exact_marks_raw_valid": {
+        "n": 24,
+        "d": 45,
+        "rate": 0.5333333333333333
+      },
+      "exact_marks_constrained_valid": {
+        "n": 31,
+        "d": 45,
+        "rate": 0.6888888888888889
+      },
+      "invalid_mark_accepted": {
+        "n": 2,
+        "d": 3,
+        "rate": 0.6666666666666666
+      },
+      "marks_rescued": 7,
+      "marks_degraded": 0
+    },
+    "validation": {
+      "cer": {
+        "n": 7,
+        "d": 146,
+        "rate": 0.04794520547945205
+      },
+      "wer": {
+        "n": 8,
+        "d": 32,
+        "rate": 0.25
+      },
+      "exact_name": {
+        "n": 11,
+        "d": 16,
+        "rate": 0.6875
+      },
+      "raw_exact_name": {
+        "n": 7,
+        "d": 16,
+        "rate": 0.4375
+      },
+      "exact_marks_raw_all": {
+        "n": 45,
+        "d": 64,
+        "rate": 0.703125
+      },
+      "exact_marks_raw_valid": {
+        "n": 40,
+        "d": 58,
+        "rate": 0.6896551724137931
+      },
+      "exact_marks_constrained_valid": {
+        "n": 46,
+        "d": 58,
+        "rate": 0.7931034482758621
+      },
+      "invalid_mark_accepted": {
+        "n": 1,
+        "d": 6,
+        "rate": 0.16666666666666666
+      },
+      "marks_rescued": 6,
+      "marks_degraded": 0
+    },
+    "by_distortion": {
+      "clean": {
+        "cer": {
+          "n": 1,
+          "d": 25,
+          "rate": 0.04
+        },
+        "wer": {
+          "n": 1,
+          "d": 6,
+          "rate": 0.16666666666666666
+        },
+        "exact_name": {
+          "n": 2,
+          "d": 3,
+          "rate": 0.6666666666666666
+        },
+        "raw_exact_name": {
+          "n": 0,
+          "d": 3,
+          "rate": 0.0
+        },
+        "exact_marks_raw_all": {
+          "n": 2,
+          "d": 6,
+          "rate": 0.3333333333333333
+        },
+        "exact_marks_raw_valid": {
+          "n": 2,
+          "d": 5,
+          "rate": 0.4
+        },
+        "exact_marks_constrained_valid": {
+          "n": 4,
+          "d": 5,
+          "rate": 0.8
+        },
+        "invalid_mark_accepted": {
+          "n": 1,
+          "d": 1,
+          "rate": 1.0
+        },
+        "marks_rescued": 2,
+        "marks_degraded": 0
+      },
+      "shadow": {
+        "cer": {
+          "n": 2,
+          "d": 28,
+          "rate": 0.07142857142857142
+        },
+        "wer": {
+          "n": 3,
+          "d": 6,
+          "rate": 0.5
+        },
+        "exact_name": {
+          "n": 1,
+          "d": 3,
+          "rate": 0.3333333333333333
+        },
+        "raw_exact_name": {
+          "n": 1,
+          "d": 3,
+          "rate": 0.3333333333333333
+        },
+        "exact_marks_raw_all": {
+          "n": 2,
+          "d": 6,
+          "rate": 0.3333333333333333
+        },
+        "exact_marks_raw_valid": {
+          "n": 2,
+          "d": 6,
+          "rate": 0.3333333333333333
+        },
+        "exact_marks_constrained_valid": {
+          "n": 3,
+          "d": 6,
+          "rate": 0.5
+        },
+        "invalid_mark_accepted": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        },
+        "marks_rescued": 1,
+        "marks_degraded": 0
+      },
+      "blur": {
+        "cer": {
+          "n": 0,
+          "d": 28,
+          "rate": 0.0
+        },
+        "wer": {
+          "n": 0,
+          "d": 6,
+          "rate": 0.0
+        },
+        "exact_name": {
+          "n": 3,
+          "d": 3,
+          "rate": 1.0
+        },
+        "raw_exact_name": {
+          "n": 1,
+          "d": 3,
+          "rate": 0.3333333333333333
+        },
+        "exact_marks_raw_all": {
+          "n": 4,
+          "d": 6,
+          "rate": 0.6666666666666666
+        },
+        "exact_marks_raw_valid": {
+          "n": 4,
+          "d": 6,
+          "rate": 0.6666666666666666
+        },
+        "exact_marks_constrained_valid": {
+          "n": 6,
+          "d": 6,
+          "rate": 1.0
+        },
+        "invalid_mark_accepted": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        },
+        "marks_rescued": 2,
+        "marks_degraded": 0
+      },
+      "rotation": {
+        "cer": {
+          "n": 1,
+          "d": 29,
+          "rate": 0.034482758620689655
+        },
+        "wer": {
+          "n": 2,
+          "d": 6,
+          "rate": 0.3333333333333333
+        },
+        "exact_name": {
+          "n": 2,
+          "d": 3,
+          "rate": 0.6666666666666666
+        },
+        "raw_exact_name": {
+          "n": 1,
+          "d": 3,
+          "rate": 0.3333333333333333
+        },
+        "exact_marks_raw_all": {
+          "n": 4,
+          "d": 6,
+          "rate": 0.6666666666666666
+        },
+        "exact_marks_raw_valid": {
+          "n": 4,
+          "d": 6,
+          "rate": 0.6666666666666666
+        },
+        "exact_marks_constrained_valid": {
+          "n": 5,
+          "d": 6,
+          "rate": 0.8333333333333334
+        },
+        "invalid_mark_accepted": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        },
+        "marks_rescued": 1,
+        "marks_degraded": 0
+      },
+      "perspective": {
+        "cer": {
+          "n": 2,
+          "d": 27,
+          "rate": 0.07407407407407407
+        },
+        "wer": {
+          "n": 3,
+          "d": 6,
+          "rate": 0.5
+        },
+        "exact_name": {
+          "n": 1,
+          "d": 3,
+          "rate": 0.3333333333333333
+        },
+        "raw_exact_name": {
+          "n": 0,
+          "d": 3,
+          "rate": 0.0
+        },
+        "exact_marks_raw_all": {
+          "n": 4,
+          "d": 6,
+          "rate": 0.6666666666666666
+        },
+        "exact_marks_raw_valid": {
+          "n": 4,
+          "d": 6,
+          "rate": 0.6666666666666666
+        },
+        "exact_marks_constrained_valid": {
+          "n": 4,
+          "d": 6,
+          "rate": 0.6666666666666666
+        },
+        "invalid_mark_accepted": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        },
+        "marks_rescued": 0,
+        "marks_degraded": 0
+      },
+      "noise": {
+        "cer": {
+          "n": 2,
+          "d": 29,
+          "rate": 0.06896551724137931
+        },
+        "wer": {
+          "n": 1,
+          "d": 6,
+          "rate": 0.16666666666666666
+        },
+        "exact_name": {
+          "n": 2,
+          "d": 3,
+          "rate": 0.6666666666666666
+        },
+        "raw_exact_name": {
+          "n": 2,
+          "d": 3,
+          "rate": 0.6666666666666666
+        },
+        "exact_marks_raw_all": {
+          "n": 4,
+          "d": 6,
+          "rate": 0.6666666666666666
+        },
+        "exact_marks_raw_valid": {
+          "n": 4,
+          "d": 6,
+          "rate": 0.6666666666666666
+        },
+        "exact_marks_constrained_valid": {
+          "n": 5,
+          "d": 6,
+          "rate": 0.8333333333333334
+        },
+        "invalid_mark_accepted": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        },
+        "marks_rescued": 1,
+        "marks_degraded": 0
+      },
+      "distance": {
+        "cer": {
+          "n": 2,
+          "d": 26,
+          "rate": 0.07692307692307693
+        },
+        "wer": {
+          "n": 3,
+          "d": 6,
+          "rate": 0.5
+        },
+        "exact_name": {
+          "n": 1,
+          "d": 3,
+          "rate": 0.3333333333333333
+        },
+        "raw_exact_name": {
+          "n": 0,
+          "d": 3,
+          "rate": 0.0
+        },
+        "exact_marks_raw_all": {
+          "n": 3,
+          "d": 6,
+          "rate": 0.5
+        },
+        "exact_marks_raw_valid": {
+          "n": 3,
+          "d": 5,
+          "rate": 0.6
+        },
+        "exact_marks_constrained_valid": {
+          "n": 3,
+          "d": 5,
+          "rate": 0.6
+        },
+        "invalid_mark_accepted": {
+          "n": 0,
+          "d": 1,
+          "rate": 0.0
+        },
+        "marks_rescued": 0,
+        "marks_degraded": 0
+      },
+      "combined": {
+        "cer": {
+          "n": 6,
+          "d": 27,
+          "rate": 0.2222222222222222
+        },
+        "wer": {
+          "n": 3,
+          "d": 6,
+          "rate": 0.5
+        },
+        "exact_name": {
+          "n": 0,
+          "d": 3,
+          "rate": 0.0
+        },
+        "raw_exact_name": {
+          "n": 0,
+          "d": 3,
+          "rate": 0.0
+        },
+        "exact_marks_raw_all": {
+          "n": 2,
+          "d": 6,
+          "rate": 0.3333333333333333
+        },
+        "exact_marks_raw_valid": {
+          "n": 1,
+          "d": 5,
+          "rate": 0.2
+        },
+        "exact_marks_constrained_valid": {
+          "n": 1,
+          "d": 5,
+          "rate": 0.2
+        },
+        "invalid_mark_accepted": {
+          "n": 1,
+          "d": 1,
+          "rate": 1.0
+        },
+        "marks_rescued": 0,
+        "marks_degraded": 0
+      }
+    },
+    "roster": {
+      "edit_token_top1": {
+        "threshold_from_validation": 0.5,
+        "calibration_weights": [
+          -1.161075412553397,
+          1.7548743895814376,
+          1.455331865627453,
+          -1.3095815880154493
+        ],
+        "unique_exact_top1": {
+          "n": 7,
+          "d": 15,
+          "rate": 0.4666666666666667
+        },
+        "top1_present": {
+          "n": 15,
+          "d": 15,
+          "rate": 1.0
+        },
+        "top3_present": {
+          "n": 15,
+          "d": 15,
+          "rate": 1.0
+        },
+        "identification_all_cases": {
+          "n": 14,
+          "d": 24,
+          "rate": 0.5833333333333334
+        },
+        "false_matches_per_accepted": {
+          "n": 2,
+          "d": 16,
+          "rate": 0.125
+        },
+        "coverage": {
+          "n": 16,
+          "d": 24,
+          "rate": 0.6666666666666666
+        },
+        "absent_false_accept": {
+          "n": 2,
+          "d": 6,
+          "rate": 0.3333333333333333
+        },
+        "duplicate_abstention": {
+          "n": 3,
+          "d": 3,
+          "rate": 1.0
+        },
+        "calibration": {
+          "brier": 0.14587891741379314,
+          "ece_5bins": 0.1710015776953228,
+          "bins": [
+            {
+              "lower": 0.2,
+              "count": 6,
+              "confidence": 0.2799777209704801,
+              "accuracy": 0.0
+            },
+            {
+              "lower": 0.4,
+              "count": 4,
+              "confidence": 0.5890170895443633,
+              "accuracy": 1.0
+            },
+            {
+              "lower": 0.6000000000000001,
+              "count": 13,
+              "confidence": 0.7203674292596177,
+              "accuracy": 0.7692307692307693
+            },
+            {
+              "lower": 0.8,
+              "count": 1,
+              "confidence": 0.8549835225826506,
+              "accuracy": 1.0
+            }
+          ]
+        }
+      },
+      "edit_token_nbest": {
+        "threshold_from_validation": 0.5,
+        "calibration_weights": [
+          -1.325202259385597,
+          1.8454536990434522,
+          1.5390025168584025,
+          -1.266612197738322
+        ],
+        "unique_exact_top1": {
+          "n": 7,
+          "d": 15,
+          "rate": 0.4666666666666667
+        },
+        "top1_present": {
+          "n": 15,
+          "d": 15,
+          "rate": 1.0
+        },
+        "top3_present": {
+          "n": 15,
+          "d": 15,
+          "rate": 1.0
+        },
+        "identification_all_cases": {
+          "n": 14,
+          "d": 24,
+          "rate": 0.5833333333333334
+        },
+        "false_matches_per_accepted": {
+          "n": 2,
+          "d": 16,
+          "rate": 0.125
+        },
+        "coverage": {
+          "n": 16,
+          "d": 24,
+          "rate": 0.6666666666666666
+        },
+        "absent_false_accept": {
+          "n": 2,
+          "d": 6,
+          "rate": 0.3333333333333333
+        },
+        "duplicate_abstention": {
+          "n": 3,
+          "d": 3,
+          "rate": 1.0
+        },
+        "calibration": {
+          "brier": 0.13987563268065015,
+          "ece_5bins": 0.16503013281018855,
+          "bins": [
+            {
+              "lower": 0.2,
+              "count": 6,
+              "confidence": 0.2608474326288095,
+              "accuracy": 0.0
+            },
+            {
+              "lower": 0.4,
+              "count": 2,
+              "confidence": 0.5747345679018592,
+              "accuracy": 1.0
+            },
+            {
+              "lower": 0.6000000000000001,
+              "count": 15,
+              "confidence": 0.7067076388302003,
+              "accuracy": 0.8
+            },
+            {
+              "lower": 0.8,
+              "count": 1,
+              "confidence": 0.8542776900716104,
+              "accuracy": 1.0
+            }
+          ]
+        }
+      },
+      "with_phonetic": {
+        "threshold_from_validation": 0.5,
+        "calibration_weights": [
+          -1.4293657753940168,
+          1.838060214567763,
+          1.6231974882041482,
+          -1.2488422348317916
+        ],
+        "unique_exact_top1": {
+          "n": 7,
+          "d": 15,
+          "rate": 0.4666666666666667
+        },
+        "top1_present": {
+          "n": 15,
+          "d": 15,
+          "rate": 1.0
+        },
+        "top3_present": {
+          "n": 15,
+          "d": 15,
+          "rate": 1.0
+        },
+        "identification_all_cases": {
+          "n": 14,
+          "d": 24,
+          "rate": 0.5833333333333334
+        },
+        "false_matches_per_accepted": {
+          "n": 2,
+          "d": 16,
+          "rate": 0.125
+        },
+        "coverage": {
+          "n": 16,
+          "d": 24,
+          "rate": 0.6666666666666666
+        },
+        "absent_false_accept": {
+          "n": 2,
+          "d": 6,
+          "rate": 0.3333333333333333
+        },
+        "duplicate_abstention": {
+          "n": 3,
+          "d": 3,
+          "rate": 1.0
+        },
+        "calibration": {
+          "brier": 0.14025620581685302,
+          "ece_5bins": 0.161629961695857,
+          "bins": [
+            {
+              "lower": 0.2,
+              "count": 6,
+              "confidence": 0.24517514387409808,
+              "accuracy": 0.0
+            },
+            {
+              "lower": 0.4,
+              "count": 2,
+              "confidence": 0.5527230032273605,
+              "accuracy": 1.0
+            },
+            {
+              "lower": 0.6000000000000001,
+              "count": 15,
+              "confidence": 0.7080502464986933,
+              "accuracy": 0.8
+            },
+            {
+              "lower": 0.8,
+              "count": 1,
+              "confidence": 0.8657320786089008,
+              "accuracy": 1.0
+            }
+          ]
+        }
+      }
+    }
+  },
+  "crop": {
+    "records": 152,
+    "first_batch_ms": 53.03562502376735,
+    "median_warm_ms_per_crop": 12.634468759642914,
+    "p95_warm_ms_per_crop": 13.244395799119957,
+    "total_s": 1.9509454561630264,
+    "cumulative_process_rss_mib": 143.234375,
+    "test": {
+      "cer": {
+        "n": 10,
+        "d": 219,
+        "rate": 0.045662100456621
+      },
+      "wer": {
+        "n": 6,
+        "d": 48,
+        "rate": 0.125
+      },
+      "exact_name": {
+        "n": 19,
+        "d": 24,
+        "rate": 0.7916666666666666
+      },
+      "raw_exact_name": {
+        "n": 18,
+        "d": 24,
+        "rate": 0.75
+      },
+      "exact_marks_raw_all": {
+        "n": 35,
+        "d": 48,
+        "rate": 0.7291666666666666
+      },
+      "exact_marks_raw_valid": {
+        "n": 32,
+        "d": 45,
+        "rate": 0.7111111111111111
+      },
+      "exact_marks_constrained_valid": {
+        "n": 36,
+        "d": 45,
+        "rate": 0.8
+      },
+      "invalid_mark_accepted": {
+        "n": 2,
+        "d": 3,
+        "rate": 0.6666666666666666
+      },
+      "marks_rescued": 4,
+      "marks_degraded": 0
+    },
+    "validation": {
+      "cer": {
+        "n": 9,
+        "d": 146,
+        "rate": 0.06164383561643835
+      },
+      "wer": {
+        "n": 5,
+        "d": 32,
+        "rate": 0.15625
+      },
+      "exact_name": {
+        "n": 13,
+        "d": 16,
+        "rate": 0.8125
+      },
+      "raw_exact_name": {
+        "n": 13,
+        "d": 16,
+        "rate": 0.8125
+      },
+      "exact_marks_raw_all": {
+        "n": 50,
+        "d": 64,
+        "rate": 0.78125
+      },
+      "exact_marks_raw_valid": {
+        "n": 45,
+        "d": 58,
+        "rate": 0.7758620689655172
+      },
+      "exact_marks_constrained_valid": {
+        "n": 51,
+        "d": 58,
+        "rate": 0.8793103448275862
+      },
+      "invalid_mark_accepted": {
+        "n": 3,
+        "d": 6,
+        "rate": 0.5
+      },
+      "marks_rescued": 6,
+      "marks_degraded": 0
+    },
+    "by_distortion": {
+      "clean": {
+        "cer": {
+          "n": 0,
+          "d": 25,
+          "rate": 0.0
+        },
+        "wer": {
+          "n": 0,
+          "d": 6,
+          "rate": 0.0
+        },
+        "exact_name": {
+          "n": 3,
+          "d": 3,
+          "rate": 1.0
+        },
+        "raw_exact_name": {
+          "n": 3,
+          "d": 3,
+          "rate": 1.0
+        },
+        "exact_marks_raw_all": {
+          "n": 5,
+          "d": 6,
+          "rate": 0.8333333333333334
+        },
+        "exact_marks_raw_valid": {
+          "n": 4,
+          "d": 5,
+          "rate": 0.8
+        },
+        "exact_marks_constrained_valid": {
+          "n": 5,
+          "d": 5,
+          "rate": 1.0
+        },
+        "invalid_mark_accepted": {
+          "n": 1,
+          "d": 1,
+          "rate": 1.0
+        },
+        "marks_rescued": 1,
+        "marks_degraded": 0
+      },
+      "shadow": {
+        "cer": {
+          "n": 1,
+          "d": 28,
+          "rate": 0.03571428571428571
+        },
+        "wer": {
+          "n": 2,
+          "d": 6,
+          "rate": 0.3333333333333333
+        },
+        "exact_name": {
+          "n": 2,
+          "d": 3,
+          "rate": 0.6666666666666666
+        },
+        "raw_exact_name": {
+          "n": 2,
+          "d": 3,
+          "rate": 0.6666666666666666
+        },
+        "exact_marks_raw_all": {
+          "n": 3,
+          "d": 6,
+          "rate": 0.5
+        },
+        "exact_marks_raw_valid": {
+          "n": 3,
+          "d": 6,
+          "rate": 0.5
+        },
+        "exact_marks_constrained_valid": {
+          "n": 4,
+          "d": 6,
+          "rate": 0.6666666666666666
+        },
+        "invalid_mark_accepted": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        },
+        "marks_rescued": 1,
+        "marks_degraded": 0
+      },
+      "blur": {
+        "cer": {
+          "n": 0,
+          "d": 28,
+          "rate": 0.0
+        },
+        "wer": {
+          "n": 0,
+          "d": 6,
+          "rate": 0.0
+        },
+        "exact_name": {
+          "n": 3,
+          "d": 3,
+          "rate": 1.0
+        },
+        "raw_exact_name": {
+          "n": 3,
+          "d": 3,
+          "rate": 1.0
+        },
+        "exact_marks_raw_all": {
+          "n": 6,
+          "d": 6,
+          "rate": 1.0
+        },
+        "exact_marks_raw_valid": {
+          "n": 6,
+          "d": 6,
+          "rate": 1.0
+        },
+        "exact_marks_constrained_valid": {
+          "n": 6,
+          "d": 6,
+          "rate": 1.0
+        },
+        "invalid_mark_accepted": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        },
+        "marks_rescued": 0,
+        "marks_degraded": 0
+      },
+      "rotation": {
+        "cer": {
+          "n": 0,
+          "d": 29,
+          "rate": 0.0
+        },
+        "wer": {
+          "n": 0,
+          "d": 6,
+          "rate": 0.0
+        },
+        "exact_name": {
+          "n": 3,
+          "d": 3,
+          "rate": 1.0
+        },
+        "raw_exact_name": {
+          "n": 3,
+          "d": 3,
+          "rate": 1.0
+        },
+        "exact_marks_raw_all": {
+          "n": 3,
+          "d": 6,
+          "rate": 0.5
+        },
+        "exact_marks_raw_valid": {
+          "n": 3,
+          "d": 6,
+          "rate": 0.5
+        },
+        "exact_marks_constrained_valid": {
+          "n": 5,
+          "d": 6,
+          "rate": 0.8333333333333334
+        },
+        "invalid_mark_accepted": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        },
+        "marks_rescued": 2,
+        "marks_degraded": 0
+      },
+      "perspective": {
+        "cer": {
+          "n": 0,
+          "d": 27,
+          "rate": 0.0
+        },
+        "wer": {
+          "n": 0,
+          "d": 6,
+          "rate": 0.0
+        },
+        "exact_name": {
+          "n": 3,
+          "d": 3,
+          "rate": 1.0
+        },
+        "raw_exact_name": {
+          "n": 2,
+          "d": 3,
+          "rate": 0.6666666666666666
+        },
+        "exact_marks_raw_all": {
+          "n": 6,
+          "d": 6,
+          "rate": 1.0
+        },
+        "exact_marks_raw_valid": {
+          "n": 6,
+          "d": 6,
+          "rate": 1.0
+        },
+        "exact_marks_constrained_valid": {
+          "n": 6,
+          "d": 6,
+          "rate": 1.0
+        },
+        "invalid_mark_accepted": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        },
+        "marks_rescued": 0,
+        "marks_degraded": 0
+      },
+      "noise": {
+        "cer": {
+          "n": 2,
+          "d": 29,
+          "rate": 0.06896551724137931
+        },
+        "wer": {
+          "n": 1,
+          "d": 6,
+          "rate": 0.16666666666666666
+        },
+        "exact_name": {
+          "n": 2,
+          "d": 3,
+          "rate": 0.6666666666666666
+        },
+        "raw_exact_name": {
+          "n": 2,
+          "d": 3,
+          "rate": 0.6666666666666666
+        },
+        "exact_marks_raw_all": {
+          "n": 6,
+          "d": 6,
+          "rate": 1.0
+        },
+        "exact_marks_raw_valid": {
+          "n": 6,
+          "d": 6,
+          "rate": 1.0
+        },
+        "exact_marks_constrained_valid": {
+          "n": 6,
+          "d": 6,
+          "rate": 1.0
+        },
+        "invalid_mark_accepted": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        },
+        "marks_rescued": 0,
+        "marks_degraded": 0
+      },
+      "distance": {
+        "cer": {
+          "n": 0,
+          "d": 26,
+          "rate": 0.0
+        },
+        "wer": {
+          "n": 0,
+          "d": 6,
+          "rate": 0.0
+        },
+        "exact_name": {
+          "n": 3,
+          "d": 3,
+          "rate": 1.0
+        },
+        "raw_exact_name": {
+          "n": 3,
+          "d": 3,
+          "rate": 1.0
+        },
+        "exact_marks_raw_all": {
+          "n": 5,
+          "d": 6,
+          "rate": 0.8333333333333334
+        },
+        "exact_marks_raw_valid": {
+          "n": 4,
+          "d": 5,
+          "rate": 0.8
+        },
+        "exact_marks_constrained_valid": {
+          "n": 4,
+          "d": 5,
+          "rate": 0.8
+        },
+        "invalid_mark_accepted": {
+          "n": 0,
+          "d": 1,
+          "rate": 0.0
+        },
+        "marks_rescued": 0,
+        "marks_degraded": 0
+      },
+      "combined": {
+        "cer": {
+          "n": 7,
+          "d": 27,
+          "rate": 0.25925925925925924
+        },
+        "wer": {
+          "n": 3,
+          "d": 6,
+          "rate": 0.5
+        },
+        "exact_name": {
+          "n": 0,
+          "d": 3,
+          "rate": 0.0
+        },
+        "raw_exact_name": {
+          "n": 0,
+          "d": 3,
+          "rate": 0.0
+        },
+        "exact_marks_raw_all": {
+          "n": 1,
+          "d": 6,
+          "rate": 0.16666666666666666
+        },
+        "exact_marks_raw_valid": {
+          "n": 0,
+          "d": 5,
+          "rate": 0.0
+        },
+        "exact_marks_constrained_valid": {
+          "n": 0,
+          "d": 5,
+          "rate": 0.0
+        },
+        "invalid_mark_accepted": {
+          "n": 1,
+          "d": 1,
+          "rate": 1.0
+        },
+        "marks_rescued": 0,
+        "marks_degraded": 0
+      }
+    },
+    "roster": {
+      "edit_token_top1": {
+        "threshold_from_validation": 0.5,
+        "calibration_weights": [
+          -1.0132995120997281,
+          1.5284273873437406,
+          1.3823438276895432,
+          -1.4284279340176798
+        ],
+        "unique_exact_top1": {
+          "n": 11,
+          "d": 15,
+          "rate": 0.7333333333333333
+        },
+        "top1_present": {
+          "n": 15,
+          "d": 15,
+          "rate": 1.0
+        },
+        "top3_present": {
+          "n": 15,
+          "d": 15,
+          "rate": 1.0
+        },
+        "identification_all_cases": {
+          "n": 14,
+          "d": 24,
+          "rate": 0.5833333333333334
+        },
+        "false_matches_per_accepted": {
+          "n": 3,
+          "d": 17,
+          "rate": 0.17647058823529413
+        },
+        "coverage": {
+          "n": 17,
+          "d": 24,
+          "rate": 0.7083333333333334
+        },
+        "absent_false_accept": {
+          "n": 3,
+          "d": 6,
+          "rate": 0.5
+        },
+        "duplicate_abstention": {
+          "n": 3,
+          "d": 3,
+          "rate": 1.0
+        },
+        "calibration": {
+          "brier": 0.14661076441849294,
+          "ece_5bins": 0.16596837609263493,
+          "bins": [
+            {
+              "lower": 0.2,
+              "count": 6,
+              "confidence": 0.2988552081913224,
+              "accuracy": 0.0
+            },
+            {
+              "lower": 0.4,
+              "count": 2,
+              "confidence": 0.5628418873256764,
+              "accuracy": 1.0
+            },
+            {
+              "lower": 0.6000000000000001,
+              "count": 13,
+              "confidence": 0.7074645919279902,
+              "accuracy": 0.7692307692307693
+            },
+            {
+              "lower": 0.8,
+              "count": 3,
+              "confidence": 0.8290555844031572,
+              "accuracy": 1.0
+            }
+          ]
+        }
+      },
+      "edit_token_nbest": {
+        "threshold_from_validation": 0.5,
+        "calibration_weights": [
+          -1.1070214807203234,
+          1.5826143234842454,
+          1.4451887936881542,
+          -1.409096200383543
+        ],
+        "unique_exact_top1": {
+          "n": 11,
+          "d": 15,
+          "rate": 0.7333333333333333
+        },
+        "top1_present": {
+          "n": 15,
+          "d": 15,
+          "rate": 1.0
+        },
+        "top3_present": {
+          "n": 15,
+          "d": 15,
+          "rate": 1.0
+        },
+        "identification_all_cases": {
+          "n": 14,
+          "d": 24,
+          "rate": 0.5833333333333334
+        },
+        "false_matches_per_accepted": {
+          "n": 3,
+          "d": 17,
+          "rate": 0.17647058823529413
+        },
+        "coverage": {
+          "n": 17,
+          "d": 24,
+          "rate": 0.7083333333333334
+        },
+        "absent_false_accept": {
+          "n": 3,
+          "d": 6,
+          "rate": 0.5
+        },
+        "duplicate_abstention": {
+          "n": 3,
+          "d": 3,
+          "rate": 1.0
+        },
+        "calibration": {
+          "brier": 0.14337823760412582,
+          "ece_5bins": 0.16257795953887685,
+          "bins": [
+            {
+              "lower": 0.2,
+              "count": 6,
+              "confidence": 0.2878069920188972,
+              "accuracy": 0.0
+            },
+            {
+              "lower": 0.4,
+              "count": 1,
+              "confidence": 0.5533371829051572,
+              "accuracy": 1.0
+            },
+            {
+              "lower": 0.6000000000000001,
+              "count": 14,
+              "confidence": 0.6986263255807995,
+              "accuracy": 0.7857142857142857
+            },
+            {
+              "lower": 0.8,
+              "count": 3,
+              "confidence": 0.8302883940479959,
+              "accuracy": 1.0
+            }
+          ]
+        }
+      },
+      "with_phonetic": {
+        "threshold_from_validation": 0.5,
+        "calibration_weights": [
+          -1.2077784910956508,
+          1.5816426655585902,
+          1.5307122476880657,
+          -1.3897259011667031
+        ],
+        "unique_exact_top1": {
+          "n": 11,
+          "d": 15,
+          "rate": 0.7333333333333333
+        },
+        "top1_present": {
+          "n": 15,
+          "d": 15,
+          "rate": 1.0
+        },
+        "top3_present": {
+          "n": 15,
+          "d": 15,
+          "rate": 1.0
+        },
+        "identification_all_cases": {
+          "n": 14,
+          "d": 24,
+          "rate": 0.5833333333333334
+        },
+        "false_matches_per_accepted": {
+          "n": 3,
+          "d": 17,
+          "rate": 0.17647058823529413
+        },
+        "coverage": {
+          "n": 17,
+          "d": 24,
+          "rate": 0.7083333333333334
+        },
+        "absent_false_accept": {
+          "n": 3,
+          "d": 6,
+          "rate": 0.5
+        },
+        "duplicate_abstention": {
+          "n": 3,
+          "d": 3,
+          "rate": 1.0
+        },
+        "calibration": {
+          "brier": 0.14609729219345013,
+          "ece_5bins": 0.15973470886437427,
+          "bins": [
+            {
+              "lower": 0.2,
+              "count": 6,
+              "confidence": 0.2758990906787758,
+              "accuracy": 0.0
+            },
+            {
+              "lower": 0.4,
+              "count": 1,
+              "confidence": 0.5332603023392001,
+              "accuracy": 1.0
+            },
+            {
+              "lower": 0.6000000000000001,
+              "count": 14,
+              "confidence": 0.6972409385788543,
+              "accuracy": 0.7857142857142857
+            },
+            {
+              "lower": 0.8,
+              "count": 3,
+              "confidence": 0.8423760296281708,
+              "accuracy": 1.0
+            }
+          ]
+        }
+      }
+    }
+  },
+  "gray": {
+    "records": 152,
+    "first_batch_ms": 85.7371250167489,
+    "median_warm_ms_per_crop": 13.293822994455695,
+    "p95_warm_ms_per_crop": 14.176954093272798,
+    "total_s": 2.059810121078044,
+    "cumulative_process_rss_mib": 146.546875,
+    "test": {
+      "cer": {
+        "n": 17,
+        "d": 219,
+        "rate": 0.0776255707762557
+      },
+      "wer": {
+        "n": 17,
+        "d": 48,
+        "rate": 0.3541666666666667
+      },
+      "exact_name": {
+        "n": 12,
+        "d": 24,
+        "rate": 0.5
+      },
+      "raw_exact_name": {
+        "n": 3,
+        "d": 24,
+        "rate": 0.125
+      },
+      "exact_marks_raw_all": {
+        "n": 22,
+        "d": 48,
+        "rate": 0.4583333333333333
+      },
+      "exact_marks_raw_valid": {
+        "n": 22,
+        "d": 45,
+        "rate": 0.4888888888888889
+      },
+      "exact_marks_constrained_valid": {
+        "n": 29,
+        "d": 45,
+        "rate": 0.6444444444444445
+      },
+      "invalid_mark_accepted": {
+        "n": 2,
+        "d": 3,
+        "rate": 0.6666666666666666
+      },
+      "marks_rescued": 7,
+      "marks_degraded": 0
+    },
+    "validation": {
+      "cer": {
+        "n": 14,
+        "d": 146,
+        "rate": 0.0958904109589041
+      },
+      "wer": {
+        "n": 10,
+        "d": 32,
+        "rate": 0.3125
+      },
+      "exact_name": {
+        "n": 9,
+        "d": 16,
+        "rate": 0.5625
+      },
+      "raw_exact_name": {
+        "n": 5,
+        "d": 16,
+        "rate": 0.3125
+      },
+      "exact_marks_raw_all": {
+        "n": 37,
+        "d": 64,
+        "rate": 0.578125
+      },
+      "exact_marks_raw_valid": {
+        "n": 32,
+        "d": 58,
+        "rate": 0.5517241379310345
+      },
+      "exact_marks_constrained_valid": {
+        "n": 38,
+        "d": 58,
+        "rate": 0.6551724137931034
+      },
+      "invalid_mark_accepted": {
+        "n": 1,
+        "d": 6,
+        "rate": 0.16666666666666666
+      },
+      "marks_rescued": 6,
+      "marks_degraded": 0
+    },
+    "by_distortion": {
+      "clean": {
+        "cer": {
+          "n": 1,
+          "d": 25,
+          "rate": 0.04
+        },
+        "wer": {
+          "n": 1,
+          "d": 6,
+          "rate": 0.16666666666666666
+        },
+        "exact_name": {
+          "n": 2,
+          "d": 3,
+          "rate": 0.6666666666666666
+        },
+        "raw_exact_name": {
+          "n": 0,
+          "d": 3,
+          "rate": 0.0
+        },
+        "exact_marks_raw_all": {
+          "n": 2,
+          "d": 6,
+          "rate": 0.3333333333333333
+        },
+        "exact_marks_raw_valid": {
+          "n": 2,
+          "d": 5,
+          "rate": 0.4
+        },
+        "exact_marks_constrained_valid": {
+          "n": 4,
+          "d": 5,
+          "rate": 0.8
+        },
+        "invalid_mark_accepted": {
+          "n": 1,
+          "d": 1,
+          "rate": 1.0
+        },
+        "marks_rescued": 2,
+        "marks_degraded": 0
+      },
+      "shadow": {
+        "cer": {
+          "n": 2,
+          "d": 28,
+          "rate": 0.07142857142857142
+        },
+        "wer": {
+          "n": 3,
+          "d": 6,
+          "rate": 0.5
+        },
+        "exact_name": {
+          "n": 1,
+          "d": 3,
+          "rate": 0.3333333333333333
+        },
+        "raw_exact_name": {
+          "n": 1,
+          "d": 3,
+          "rate": 0.3333333333333333
+        },
+        "exact_marks_raw_all": {
+          "n": 2,
+          "d": 6,
+          "rate": 0.3333333333333333
+        },
+        "exact_marks_raw_valid": {
+          "n": 2,
+          "d": 6,
+          "rate": 0.3333333333333333
+        },
+        "exact_marks_constrained_valid": {
+          "n": 3,
+          "d": 6,
+          "rate": 0.5
+        },
+        "invalid_mark_accepted": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        },
+        "marks_rescued": 1,
+        "marks_degraded": 0
+      },
+      "blur": {
+        "cer": {
+          "n": 0,
+          "d": 28,
+          "rate": 0.0
+        },
+        "wer": {
+          "n": 0,
+          "d": 6,
+          "rate": 0.0
+        },
+        "exact_name": {
+          "n": 3,
+          "d": 3,
+          "rate": 1.0
+        },
+        "raw_exact_name": {
+          "n": 0,
+          "d": 3,
+          "rate": 0.0
+        },
+        "exact_marks_raw_all": {
+          "n": 4,
+          "d": 6,
+          "rate": 0.6666666666666666
+        },
+        "exact_marks_raw_valid": {
+          "n": 4,
+          "d": 6,
+          "rate": 0.6666666666666666
+        },
+        "exact_marks_constrained_valid": {
+          "n": 5,
+          "d": 6,
+          "rate": 0.8333333333333334
+        },
+        "invalid_mark_accepted": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        },
+        "marks_rescued": 1,
+        "marks_degraded": 0
+      },
+      "rotation": {
+        "cer": {
+          "n": 1,
+          "d": 29,
+          "rate": 0.034482758620689655
+        },
+        "wer": {
+          "n": 2,
+          "d": 6,
+          "rate": 0.3333333333333333
+        },
+        "exact_name": {
+          "n": 2,
+          "d": 3,
+          "rate": 0.6666666666666666
+        },
+        "raw_exact_name": {
+          "n": 1,
+          "d": 3,
+          "rate": 0.3333333333333333
+        },
+        "exact_marks_raw_all": {
+          "n": 4,
+          "d": 6,
+          "rate": 0.6666666666666666
+        },
+        "exact_marks_raw_valid": {
+          "n": 4,
+          "d": 6,
+          "rate": 0.6666666666666666
+        },
+        "exact_marks_constrained_valid": {
+          "n": 5,
+          "d": 6,
+          "rate": 0.8333333333333334
+        },
+        "invalid_mark_accepted": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        },
+        "marks_rescued": 1,
+        "marks_degraded": 0
+      },
+      "perspective": {
+        "cer": {
+          "n": 2,
+          "d": 27,
+          "rate": 0.07407407407407407
+        },
+        "wer": {
+          "n": 3,
+          "d": 6,
+          "rate": 0.5
+        },
+        "exact_name": {
+          "n": 1,
+          "d": 3,
+          "rate": 0.3333333333333333
+        },
+        "raw_exact_name": {
+          "n": 0,
+          "d": 3,
+          "rate": 0.0
+        },
+        "exact_marks_raw_all": {
+          "n": 4,
+          "d": 6,
+          "rate": 0.6666666666666666
+        },
+        "exact_marks_raw_valid": {
+          "n": 4,
+          "d": 6,
+          "rate": 0.6666666666666666
+        },
+        "exact_marks_constrained_valid": {
+          "n": 4,
+          "d": 6,
+          "rate": 0.6666666666666666
+        },
+        "invalid_mark_accepted": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        },
+        "marks_rescued": 0,
+        "marks_degraded": 0
+      },
+      "noise": {
+        "cer": {
+          "n": 2,
+          "d": 29,
+          "rate": 0.06896551724137931
+        },
+        "wer": {
+          "n": 1,
+          "d": 6,
+          "rate": 0.16666666666666666
+        },
+        "exact_name": {
+          "n": 2,
+          "d": 3,
+          "rate": 0.6666666666666666
+        },
+        "raw_exact_name": {
+          "n": 1,
+          "d": 3,
+          "rate": 0.3333333333333333
+        },
+        "exact_marks_raw_all": {
+          "n": 4,
+          "d": 6,
+          "rate": 0.6666666666666666
+        },
+        "exact_marks_raw_valid": {
+          "n": 4,
+          "d": 6,
+          "rate": 0.6666666666666666
+        },
+        "exact_marks_constrained_valid": {
+          "n": 5,
+          "d": 6,
+          "rate": 0.8333333333333334
+        },
+        "invalid_mark_accepted": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        },
+        "marks_rescued": 1,
+        "marks_degraded": 0
+      },
+      "distance": {
+        "cer": {
+          "n": 2,
+          "d": 26,
+          "rate": 0.07692307692307693
+        },
+        "wer": {
+          "n": 3,
+          "d": 6,
+          "rate": 0.5
+        },
+        "exact_name": {
+          "n": 1,
+          "d": 3,
+          "rate": 0.3333333333333333
+        },
+        "raw_exact_name": {
+          "n": 0,
+          "d": 3,
+          "rate": 0.0
+        },
+        "exact_marks_raw_all": {
+          "n": 2,
+          "d": 6,
+          "rate": 0.3333333333333333
+        },
+        "exact_marks_raw_valid": {
+          "n": 2,
+          "d": 5,
+          "rate": 0.4
+        },
+        "exact_marks_constrained_valid": {
+          "n": 3,
+          "d": 5,
+          "rate": 0.6
+        },
+        "invalid_mark_accepted": {
+          "n": 0,
+          "d": 1,
+          "rate": 0.0
+        },
+        "marks_rescued": 1,
+        "marks_degraded": 0
+      },
+      "combined": {
+        "cer": {
+          "n": 7,
+          "d": 27,
+          "rate": 0.25925925925925924
+        },
+        "wer": {
+          "n": 4,
+          "d": 6,
+          "rate": 0.6666666666666666
+        },
+        "exact_name": {
+          "n": 0,
+          "d": 3,
+          "rate": 0.0
+        },
+        "raw_exact_name": {
+          "n": 0,
+          "d": 3,
+          "rate": 0.0
+        },
+        "exact_marks_raw_all": {
+          "n": 0,
+          "d": 6,
+          "rate": 0.0
+        },
+        "exact_marks_raw_valid": {
+          "n": 0,
+          "d": 5,
+          "rate": 0.0
+        },
+        "exact_marks_constrained_valid": {
+          "n": 0,
+          "d": 5,
+          "rate": 0.0
+        },
+        "invalid_mark_accepted": {
+          "n": 1,
+          "d": 1,
+          "rate": 1.0
+        },
+        "marks_rescued": 0,
+        "marks_degraded": 0
+      }
+    },
+    "roster": {
+      "edit_token_top1": {
+        "threshold_from_validation": 0.5,
+        "calibration_weights": [
+          -0.9875870839503744,
+          1.633137932154873,
+          1.3210514744978028,
+          -1.3180025547490546
+        ],
+        "unique_exact_top1": {
+          "n": 7,
+          "d": 15,
+          "rate": 0.4666666666666667
+        },
+        "top1_present": {
+          "n": 15,
+          "d": 15,
+          "rate": 1.0
+        },
+        "top3_present": {
+          "n": 15,
+          "d": 15,
+          "rate": 1.0
+        },
+        "identification_all_cases": {
+          "n": 14,
+          "d": 24,
+          "rate": 0.5833333333333334
+        },
+        "false_matches_per_accepted": {
+          "n": 2,
+          "d": 16,
+          "rate": 0.125
+        },
+        "coverage": {
+          "n": 16,
+          "d": 24,
+          "rate": 0.6666666666666666
+        },
+        "absent_false_accept": {
+          "n": 2,
+          "d": 6,
+          "rate": 0.3333333333333333
+        },
+        "duplicate_abstention": {
+          "n": 3,
+          "d": 3,
+          "rate": 1.0
+        },
+        "calibration": {
+          "brier": 0.1485953527433914,
+          "ece_5bins": 0.17525834968921364,
+          "bins": [
+            {
+              "lower": 0.2,
+              "count": 6,
+              "confidence": 0.30240188795767753,
+              "accuracy": 0.0
+            },
+            {
+              "lower": 0.4,
+              "count": 2,
+              "confidence": 0.581547758666114,
+              "accuracy": 1.0
+            },
+            {
+              "lower": 0.6000000000000001,
+              "count": 15,
+              "confidence": 0.70649095469206,
+              "accuracy": 0.8
+            },
+            {
+              "lower": 0.8,
+              "count": 1,
+              "confidence": 0.8477510974918102,
+              "accuracy": 1.0
+            }
+          ]
+        }
+      },
+      "edit_token_nbest": {
+        "threshold_from_validation": 0.5,
+        "calibration_weights": [
+          -1.1448136573855179,
+          1.7151986593736792,
+          1.4375898311984234,
+          -1.273400488320851
+        ],
+        "unique_exact_top1": {
+          "n": 7,
+          "d": 15,
+          "rate": 0.4666666666666667
+        },
+        "top1_present": {
+          "n": 15,
+          "d": 15,
+          "rate": 1.0
+        },
+        "top3_present": {
+          "n": 15,
+          "d": 15,
+          "rate": 1.0
+        },
+        "identification_all_cases": {
+          "n": 14,
+          "d": 24,
+          "rate": 0.5833333333333334
+        },
+        "false_matches_per_accepted": {
+          "n": 2,
+          "d": 16,
+          "rate": 0.125
+        },
+        "coverage": {
+          "n": 16,
+          "d": 24,
+          "rate": 0.6666666666666666
+        },
+        "absent_false_accept": {
+          "n": 2,
+          "d": 6,
+          "rate": 0.3333333333333333
+        },
+        "duplicate_abstention": {
+          "n": 3,
+          "d": 3,
+          "rate": 1.0
+        },
+        "calibration": {
+          "brier": 0.14385188624849624,
+          "ece_5bins": 0.17033184509676458,
+          "bins": [
+            {
+              "lower": 0.2,
+              "count": 6,
+              "confidence": 0.28293099710469627,
+              "accuracy": 0.0
+            },
+            {
+              "lower": 0.4,
+              "count": 2,
+              "confidence": 0.5763415909805079,
+              "accuracy": 1.0
+            },
+            {
+              "lower": 0.6000000000000001,
+              "count": 15,
+              "confidence": 0.7071136977355252,
+              "accuracy": 0.8
+            },
+            {
+              "lower": 0.8,
+              "count": 1,
+              "confidence": 0.8502330523119338,
+              "accuracy": 1.0
+            }
+          ]
+        }
+      },
+      "with_phonetic": {
+        "threshold_from_validation": 0.5,
+        "calibration_weights": [
+          -1.2503665376418744,
+          1.7173314055350277,
+          1.5240145244156642,
+          -1.2562271382638162
+        ],
+        "unique_exact_top1": {
+          "n": 7,
+          "d": 15,
+          "rate": 0.4666666666666667
+        },
+        "top1_present": {
+          "n": 15,
+          "d": 15,
+          "rate": 1.0
+        },
+        "top3_present": {
+          "n": 15,
+          "d": 15,
+          "rate": 1.0
+        },
+        "identification_all_cases": {
+          "n": 14,
+          "d": 24,
+          "rate": 0.5833333333333334
+        },
+        "false_matches_per_accepted": {
+          "n": 2,
+          "d": 16,
+          "rate": 0.125
+        },
+        "coverage": {
+          "n": 16,
+          "d": 24,
+          "rate": 0.6666666666666666
+        },
+        "absent_false_accept": {
+          "n": 2,
+          "d": 6,
+          "rate": 0.3333333333333333
+        },
+        "duplicate_abstention": {
+          "n": 3,
+          "d": 3,
+          "rate": 1.0
+        },
+        "calibration": {
+          "brier": 0.1440235242945684,
+          "ece_5bins": 0.16698453670396637,
+          "bins": [
+            {
+              "lower": 0.2,
+              "count": 6,
+              "confidence": 0.26667042326512275,
+              "accuracy": 0.0
+            },
+            {
+              "lower": 0.4,
+              "count": 2,
+              "confidence": 0.5555115408435873,
+              "accuracy": 1.0
+            },
+            {
+              "lower": 0.6000000000000001,
+              "count": 15,
+              "confidence": 0.707951995315807,
+              "accuracy": 0.8
+            },
+            {
+              "lower": 0.8,
+              "count": 1,
+              "confidence": 0.862090647271265,
+              "accuracy": 1.0
+            }
+          ]
+        }
+      }
+    }
+  },
+  "contrast": {
+    "records": 152,
+    "first_batch_ms": 52.04266699729487,
+    "median_warm_ms_per_crop": 12.817166760214604,
+    "p95_warm_ms_per_crop": 13.172929192660376,
+    "total_s": 1.953885255032219,
+    "cumulative_process_rss_mib": 146.5625,
+    "test": {
+      "cer": {
+        "n": 19,
+        "d": 219,
+        "rate": 0.0867579908675799
+      },
+      "wer": {
+        "n": 18,
+        "d": 48,
+        "rate": 0.375
+      },
+      "exact_name": {
+        "n": 12,
+        "d": 24,
+        "rate": 0.5
+      },
+      "raw_exact_name": {
+        "n": 6,
+        "d": 24,
+        "rate": 0.25
+      },
+      "exact_marks_raw_all": {
+        "n": 18,
+        "d": 48,
+        "rate": 0.375
+      },
+      "exact_marks_raw_valid": {
+        "n": 17,
+        "d": 45,
+        "rate": 0.37777777777777777
+      },
+      "exact_marks_constrained_valid": {
+        "n": 25,
+        "d": 45,
+        "rate": 0.5555555555555556
+      },
+      "invalid_mark_accepted": {
+        "n": 2,
+        "d": 3,
+        "rate": 0.6666666666666666
+      },
+      "marks_rescued": 8,
+      "marks_degraded": 0
+    },
+    "validation": {
+      "cer": {
+        "n": 7,
+        "d": 146,
+        "rate": 0.04794520547945205
+      },
+      "wer": {
+        "n": 7,
+        "d": 32,
+        "rate": 0.21875
+      },
+      "exact_name": {
+        "n": 11,
+        "d": 16,
+        "rate": 0.6875
+      },
+      "raw_exact_name": {
+        "n": 6,
+        "d": 16,
+        "rate": 0.375
+      },
+      "exact_marks_raw_all": {
+        "n": 40,
+        "d": 64,
+        "rate": 0.625
+      },
+      "exact_marks_raw_valid": {
+        "n": 35,
+        "d": 58,
+        "rate": 0.603448275862069
+      },
+      "exact_marks_constrained_valid": {
+        "n": 41,
+        "d": 58,
+        "rate": 0.7068965517241379
+      },
+      "invalid_mark_accepted": {
+        "n": 0,
+        "d": 6,
+        "rate": 0.0
+      },
+      "marks_rescued": 6,
+      "marks_degraded": 0
+    },
+    "by_distortion": {
+      "clean": {
+        "cer": {
+          "n": 1,
+          "d": 25,
+          "rate": 0.04
+        },
+        "wer": {
+          "n": 1,
+          "d": 6,
+          "rate": 0.16666666666666666
+        },
+        "exact_name": {
+          "n": 2,
+          "d": 3,
+          "rate": 0.6666666666666666
+        },
+        "raw_exact_name": {
+          "n": 0,
+          "d": 3,
+          "rate": 0.0
+        },
+        "exact_marks_raw_all": {
+          "n": 2,
+          "d": 6,
+          "rate": 0.3333333333333333
+        },
+        "exact_marks_raw_valid": {
+          "n": 2,
+          "d": 5,
+          "rate": 0.4
+        },
+        "exact_marks_constrained_valid": {
+          "n": 4,
+          "d": 5,
+          "rate": 0.8
+        },
+        "invalid_mark_accepted": {
+          "n": 1,
+          "d": 1,
+          "rate": 1.0
+        },
+        "marks_rescued": 2,
+        "marks_degraded": 0
+      },
+      "shadow": {
+        "cer": {
+          "n": 1,
+          "d": 28,
+          "rate": 0.03571428571428571
+        },
+        "wer": {
+          "n": 1,
+          "d": 6,
+          "rate": 0.16666666666666666
+        },
+        "exact_name": {
+          "n": 2,
+          "d": 3,
+          "rate": 0.6666666666666666
+        },
+        "raw_exact_name": {
+          "n": 2,
+          "d": 3,
+          "rate": 0.6666666666666666
+        },
+        "exact_marks_raw_all": {
+          "n": 0,
+          "d": 6,
+          "rate": 0.0
+        },
+        "exact_marks_raw_valid": {
+          "n": 0,
+          "d": 6,
+          "rate": 0.0
+        },
+        "exact_marks_constrained_valid": {
+          "n": 3,
+          "d": 6,
+          "rate": 0.5
+        },
+        "invalid_mark_accepted": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        },
+        "marks_rescued": 3,
+        "marks_degraded": 0
+      },
+      "blur": {
+        "cer": {
+          "n": 3,
+          "d": 28,
+          "rate": 0.10714285714285714
+        },
+        "wer": {
+          "n": 4,
+          "d": 6,
+          "rate": 0.6666666666666666
+        },
+        "exact_name": {
+          "n": 1,
+          "d": 3,
+          "rate": 0.3333333333333333
+        },
+        "raw_exact_name": {
+          "n": 0,
+          "d": 3,
+          "rate": 0.0
+        },
+        "exact_marks_raw_all": {
+          "n": 2,
+          "d": 6,
+          "rate": 0.3333333333333333
+        },
+        "exact_marks_raw_valid": {
+          "n": 2,
+          "d": 6,
+          "rate": 0.3333333333333333
+        },
+        "exact_marks_constrained_valid": {
+          "n": 4,
+          "d": 6,
+          "rate": 0.6666666666666666
+        },
+        "invalid_mark_accepted": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        },
+        "marks_rescued": 2,
+        "marks_degraded": 0
+      },
+      "rotation": {
+        "cer": {
+          "n": 1,
+          "d": 29,
+          "rate": 0.034482758620689655
+        },
+        "wer": {
+          "n": 2,
+          "d": 6,
+          "rate": 0.3333333333333333
+        },
+        "exact_name": {
+          "n": 2,
+          "d": 3,
+          "rate": 0.6666666666666666
+        },
+        "raw_exact_name": {
+          "n": 1,
+          "d": 3,
+          "rate": 0.3333333333333333
+        },
+        "exact_marks_raw_all": {
+          "n": 4,
+          "d": 6,
+          "rate": 0.6666666666666666
+        },
+        "exact_marks_raw_valid": {
+          "n": 4,
+          "d": 6,
+          "rate": 0.6666666666666666
+        },
+        "exact_marks_constrained_valid": {
+          "n": 5,
+          "d": 6,
+          "rate": 0.8333333333333334
+        },
+        "invalid_mark_accepted": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        },
+        "marks_rescued": 1,
+        "marks_degraded": 0
+      },
+      "perspective": {
+        "cer": {
+          "n": 2,
+          "d": 27,
+          "rate": 0.07407407407407407
+        },
+        "wer": {
+          "n": 3,
+          "d": 6,
+          "rate": 0.5
+        },
+        "exact_name": {
+          "n": 1,
+          "d": 3,
+          "rate": 0.3333333333333333
+        },
+        "raw_exact_name": {
+          "n": 0,
+          "d": 3,
+          "rate": 0.0
+        },
+        "exact_marks_raw_all": {
+          "n": 3,
+          "d": 6,
+          "rate": 0.5
+        },
+        "exact_marks_raw_valid": {
+          "n": 3,
+          "d": 6,
+          "rate": 0.5
+        },
+        "exact_marks_constrained_valid": {
+          "n": 3,
+          "d": 6,
+          "rate": 0.5
+        },
+        "invalid_mark_accepted": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        },
+        "marks_rescued": 0,
+        "marks_degraded": 0
+      },
+      "noise": {
+        "cer": {
+          "n": 2,
+          "d": 29,
+          "rate": 0.06896551724137931
+        },
+        "wer": {
+          "n": 1,
+          "d": 6,
+          "rate": 0.16666666666666666
+        },
+        "exact_name": {
+          "n": 2,
+          "d": 3,
+          "rate": 0.6666666666666666
+        },
+        "raw_exact_name": {
+          "n": 2,
+          "d": 3,
+          "rate": 0.6666666666666666
+        },
+        "exact_marks_raw_all": {
+          "n": 2,
+          "d": 6,
+          "rate": 0.3333333333333333
+        },
+        "exact_marks_raw_valid": {
+          "n": 2,
+          "d": 6,
+          "rate": 0.3333333333333333
+        },
+        "exact_marks_constrained_valid": {
+          "n": 2,
+          "d": 6,
+          "rate": 0.3333333333333333
+        },
+        "invalid_mark_accepted": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        },
+        "marks_rescued": 0,
+        "marks_degraded": 0
+      },
+      "distance": {
+        "cer": {
+          "n": 3,
+          "d": 26,
+          "rate": 0.11538461538461539
+        },
+        "wer": {
+          "n": 4,
+          "d": 6,
+          "rate": 0.6666666666666666
+        },
+        "exact_name": {
+          "n": 1,
+          "d": 3,
+          "rate": 0.3333333333333333
+        },
+        "raw_exact_name": {
+          "n": 0,
+          "d": 3,
+          "rate": 0.0
+        },
+        "exact_marks_raw_all": {
+          "n": 3,
+          "d": 6,
+          "rate": 0.5
+        },
+        "exact_marks_raw_valid": {
+          "n": 3,
+          "d": 5,
+          "rate": 0.6
+        },
+        "exact_marks_constrained_valid": {
+          "n": 3,
+          "d": 5,
+          "rate": 0.6
+        },
+        "invalid_mark_accepted": {
+          "n": 0,
+          "d": 1,
+          "rate": 0.0
+        },
+        "marks_rescued": 0,
+        "marks_degraded": 0
+      },
+      "combined": {
+        "cer": {
+          "n": 6,
+          "d": 27,
+          "rate": 0.2222222222222222
+        },
+        "wer": {
+          "n": 2,
+          "d": 6,
+          "rate": 0.3333333333333333
+        },
+        "exact_name": {
+          "n": 1,
+          "d": 3,
+          "rate": 0.3333333333333333
+        },
+        "raw_exact_name": {
+          "n": 1,
+          "d": 3,
+          "rate": 0.3333333333333333
+        },
+        "exact_marks_raw_all": {
+          "n": 2,
+          "d": 6,
+          "rate": 0.3333333333333333
+        },
+        "exact_marks_raw_valid": {
+          "n": 1,
+          "d": 5,
+          "rate": 0.2
+        },
+        "exact_marks_constrained_valid": {
+          "n": 1,
+          "d": 5,
+          "rate": 0.2
+        },
+        "invalid_mark_accepted": {
+          "n": 1,
+          "d": 1,
+          "rate": 1.0
+        },
+        "marks_rescued": 0,
+        "marks_degraded": 0
+      }
+    },
+    "roster": {
+      "edit_token_top1": {
+        "threshold_from_validation": 0.5,
+        "calibration_weights": [
+          -1.1909031634007394,
+          1.7698061009338295,
+          1.4613544318522422,
+          -1.3008011855463841
+        ],
+        "unique_exact_top1": {
+          "n": 7,
+          "d": 15,
+          "rate": 0.4666666666666667
+        },
+        "top1_present": {
+          "n": 15,
+          "d": 15,
+          "rate": 1.0
+        },
+        "top3_present": {
+          "n": 15,
+          "d": 15,
+          "rate": 1.0
+        },
+        "identification_all_cases": {
+          "n": 12,
+          "d": 24,
+          "rate": 0.5
+        },
+        "false_matches_per_accepted": {
+          "n": 2,
+          "d": 14,
+          "rate": 0.14285714285714285
+        },
+        "coverage": {
+          "n": 14,
+          "d": 24,
+          "rate": 0.5833333333333334
+        },
+        "absent_false_accept": {
+          "n": 2,
+          "d": 6,
+          "rate": 0.3333333333333333
+        },
+        "duplicate_abstention": {
+          "n": 3,
+          "d": 3,
+          "rate": 1.0
+        },
+        "calibration": {
+          "brier": 0.15540113314248863,
+          "ece_5bins": 0.18284658376153515,
+          "bins": [
+            {
+              "lower": 0.2,
+              "count": 6,
+              "confidence": 0.2763410835176397,
+              "accuracy": 0.0
+            },
+            {
+              "lower": 0.4,
+              "count": 5,
+              "confidence": 0.5575883975620828,
+              "accuracy": 1.0
+            },
+            {
+              "lower": 0.6000000000000001,
+              "count": 11,
+              "confidence": 0.7088758529656668,
+              "accuracy": 0.7272727272727273
+            },
+            {
+              "lower": 0.8,
+              "count": 2,
+              "confidence": 0.8420760601981232,
+              "accuracy": 1.0
+            }
+          ]
+        }
+      },
+      "edit_token_nbest": {
+        "threshold_from_validation": 0.5,
+        "calibration_weights": [
+          -1.331003194997025,
+          1.8361691188732658,
+          1.5634199319299706,
+          -1.260245600225701
+        ],
+        "unique_exact_top1": {
+          "n": 7,
+          "d": 15,
+          "rate": 0.4666666666666667
+        },
+        "top1_present": {
+          "n": 15,
+          "d": 15,
+          "rate": 1.0
+        },
+        "top3_present": {
+          "n": 15,
+          "d": 15,
+          "rate": 1.0
+        },
+        "identification_all_cases": {
+          "n": 12,
+          "d": 24,
+          "rate": 0.5
+        },
+        "false_matches_per_accepted": {
+          "n": 2,
+          "d": 14,
+          "rate": 0.14285714285714285
+        },
+        "coverage": {
+          "n": 14,
+          "d": 24,
+          "rate": 0.5833333333333334
+        },
+        "absent_false_accept": {
+          "n": 2,
+          "d": 6,
+          "rate": 0.3333333333333333
+        },
+        "duplicate_abstention": {
+          "n": 3,
+          "d": 3,
+          "rate": 1.0
+        },
+        "calibration": {
+          "brier": 0.15150520834763284,
+          "ece_5bins": 0.17920074745479966,
+          "bins": [
+            {
+              "lower": 0.2,
+              "count": 6,
+              "confidence": 0.2658240938234315,
+              "accuracy": 0.0
+            },
+            {
+              "lower": 0.4,
+              "count": 3,
+              "confidence": 0.5311348244800441,
+              "accuracy": 1.0
+            },
+            {
+              "lower": 0.6000000000000001,
+              "count": 13,
+              "confidence": 0.693530573108917,
+              "accuracy": 0.7692307692307693
+            },
+            {
+              "lower": 0.8,
+              "count": 2,
+              "confidence": 0.8424123500846719,
+              "accuracy": 1.0
+            }
+          ]
+        }
+      },
+      "with_phonetic": {
+        "threshold_from_validation": 0.5,
+        "calibration_weights": [
+          -1.436947107125181,
+          1.828976086734527,
+          1.6502850389674462,
+          -1.2416026236733846
+        ],
+        "unique_exact_top1": {
+          "n": 7,
+          "d": 15,
+          "rate": 0.4666666666666667
+        },
+        "top1_present": {
+          "n": 15,
+          "d": 15,
+          "rate": 1.0
+        },
+        "top3_present": {
+          "n": 15,
+          "d": 15,
+          "rate": 1.0
+        },
+        "identification_all_cases": {
+          "n": 13,
+          "d": 24,
+          "rate": 0.5416666666666666
+        },
+        "false_matches_per_accepted": {
+          "n": 2,
+          "d": 15,
+          "rate": 0.13333333333333333
+        },
+        "coverage": {
+          "n": 15,
+          "d": 24,
+          "rate": 0.625
+        },
+        "absent_false_accept": {
+          "n": 2,
+          "d": 6,
+          "rate": 0.3333333333333333
+        },
+        "duplicate_abstention": {
+          "n": 3,
+          "d": 3,
+          "rate": 1.0
+        },
+        "calibration": {
+          "brier": 0.1533523019888575,
+          "ece_5bins": 0.1774190691314019,
+          "bins": [
+            {
+              "lower": 0.2,
+              "count": 6,
+              "confidence": 0.2520663585558512,
+              "accuracy": 0.0
+            },
+            {
+              "lower": 0.4,
+              "count": 3,
+              "confidence": 0.5071013976199752,
+              "accuracy": 1.0
+            },
+            {
+              "lower": 0.6000000000000001,
+              "count": 13,
+              "confidence": 0.6942187256118306,
+              "accuracy": 0.7692307692307693
+            },
+            {
+              "lower": 0.8,
+              "count": 2,
+              "confidence": 0.8540964331838694,
+              "accuracy": 1.0
+            }
+          ]
+        }
+      }
+    }
+  },
+  "denoise": {
+    "records": 152,
+    "first_batch_ms": 58.64341597771272,
+    "median_warm_ms_per_crop": 15.439291761140339,
+    "p95_warm_ms_per_crop": 16.384960303548723,
+    "total_s": 2.3329058740637265,
+    "cumulative_process_rss_mib": 147.359375,
+    "test": {
+      "cer": {
+        "n": 23,
+        "d": 219,
+        "rate": 0.1050228310502283
+      },
+      "wer": {
+        "n": 22,
+        "d": 48,
+        "rate": 0.4583333333333333
+      },
+      "exact_name": {
+        "n": 8,
+        "d": 24,
+        "rate": 0.3333333333333333
+      },
+      "raw_exact_name": {
+        "n": 4,
+        "d": 24,
+        "rate": 0.16666666666666666
+      },
+      "exact_marks_raw_all": {
+        "n": 25,
+        "d": 48,
+        "rate": 0.5208333333333334
+      },
+      "exact_marks_raw_valid": {
+        "n": 23,
+        "d": 45,
+        "rate": 0.5111111111111111
+      },
+      "exact_marks_constrained_valid": {
+        "n": 31,
+        "d": 45,
+        "rate": 0.6888888888888889
+      },
+      "invalid_mark_accepted": {
+        "n": 2,
+        "d": 3,
+        "rate": 0.6666666666666666
+      },
+      "marks_rescued": 8,
+      "marks_degraded": 0
+    },
+    "validation": {
+      "cer": {
+        "n": 6,
+        "d": 146,
+        "rate": 0.0410958904109589
+      },
+      "wer": {
+        "n": 6,
+        "d": 32,
+        "rate": 0.1875
+      },
+      "exact_name": {
+        "n": 12,
+        "d": 16,
+        "rate": 0.75
+      },
+      "raw_exact_name": {
+        "n": 6,
+        "d": 16,
+        "rate": 0.375
+      },
+      "exact_marks_raw_all": {
+        "n": 41,
+        "d": 64,
+        "rate": 0.640625
+      },
+      "exact_marks_raw_valid": {
+        "n": 36,
+        "d": 58,
+        "rate": 0.6206896551724138
+      },
+      "exact_marks_constrained_valid": {
+        "n": 44,
+        "d": 58,
+        "rate": 0.7586206896551724
+      },
+      "invalid_mark_accepted": {
+        "n": 2,
+        "d": 6,
+        "rate": 0.3333333333333333
+      },
+      "marks_rescued": 8,
+      "marks_degraded": 0
+    },
+    "by_distortion": {
+      "clean": {
+        "cer": {
+          "n": 2,
+          "d": 25,
+          "rate": 0.08
+        },
+        "wer": {
+          "n": 3,
+          "d": 6,
+          "rate": 0.5
+        },
+        "exact_name": {
+          "n": 1,
+          "d": 3,
+          "rate": 0.3333333333333333
+        },
+        "raw_exact_name": {
+          "n": 0,
+          "d": 3,
+          "rate": 0.0
+        },
+        "exact_marks_raw_all": {
+          "n": 3,
+          "d": 6,
+          "rate": 0.5
+        },
+        "exact_marks_raw_valid": {
+          "n": 2,
+          "d": 5,
+          "rate": 0.4
+        },
+        "exact_marks_constrained_valid": {
+          "n": 4,
+          "d": 5,
+          "rate": 0.8
+        },
+        "invalid_mark_accepted": {
+          "n": 1,
+          "d": 1,
+          "rate": 1.0
+        },
+        "marks_rescued": 2,
+        "marks_degraded": 0
+      },
+      "shadow": {
+        "cer": {
+          "n": 2,
+          "d": 28,
+          "rate": 0.07142857142857142
+        },
+        "wer": {
+          "n": 3,
+          "d": 6,
+          "rate": 0.5
+        },
+        "exact_name": {
+          "n": 1,
+          "d": 3,
+          "rate": 0.3333333333333333
+        },
+        "raw_exact_name": {
+          "n": 1,
+          "d": 3,
+          "rate": 0.3333333333333333
+        },
+        "exact_marks_raw_all": {
+          "n": 2,
+          "d": 6,
+          "rate": 0.3333333333333333
+        },
+        "exact_marks_raw_valid": {
+          "n": 2,
+          "d": 6,
+          "rate": 0.3333333333333333
+        },
+        "exact_marks_constrained_valid": {
+          "n": 3,
+          "d": 6,
+          "rate": 0.5
+        },
+        "invalid_mark_accepted": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        },
+        "marks_rescued": 1,
+        "marks_degraded": 0
+      },
+      "blur": {
+        "cer": {
+          "n": 1,
+          "d": 28,
+          "rate": 0.03571428571428571
+        },
+        "wer": {
+          "n": 1,
+          "d": 6,
+          "rate": 0.16666666666666666
+        },
+        "exact_name": {
+          "n": 2,
+          "d": 3,
+          "rate": 0.6666666666666666
+        },
+        "raw_exact_name": {
+          "n": 1,
+          "d": 3,
+          "rate": 0.3333333333333333
+        },
+        "exact_marks_raw_all": {
+          "n": 4,
+          "d": 6,
+          "rate": 0.6666666666666666
+        },
+        "exact_marks_raw_valid": {
+          "n": 4,
+          "d": 6,
+          "rate": 0.6666666666666666
+        },
+        "exact_marks_constrained_valid": {
+          "n": 6,
+          "d": 6,
+          "rate": 1.0
+        },
+        "invalid_mark_accepted": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        },
+        "marks_rescued": 2,
+        "marks_degraded": 0
+      },
+      "rotation": {
+        "cer": {
+          "n": 3,
+          "d": 29,
+          "rate": 0.10344827586206896
+        },
+        "wer": {
+          "n": 3,
+          "d": 6,
+          "rate": 0.5
+        },
+        "exact_name": {
+          "n": 1,
+          "d": 3,
+          "rate": 0.3333333333333333
+        },
+        "raw_exact_name": {
+          "n": 0,
+          "d": 3,
+          "rate": 0.0
+        },
+        "exact_marks_raw_all": {
+          "n": 4,
+          "d": 6,
+          "rate": 0.6666666666666666
+        },
+        "exact_marks_raw_valid": {
+          "n": 4,
+          "d": 6,
+          "rate": 0.6666666666666666
+        },
+        "exact_marks_constrained_valid": {
+          "n": 5,
+          "d": 6,
+          "rate": 0.8333333333333334
+        },
+        "invalid_mark_accepted": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        },
+        "marks_rescued": 1,
+        "marks_degraded": 0
+      },
+      "perspective": {
+        "cer": {
+          "n": 3,
+          "d": 27,
+          "rate": 0.1111111111111111
+        },
+        "wer": {
+          "n": 5,
+          "d": 6,
+          "rate": 0.8333333333333334
+        },
+        "exact_name": {
+          "n": 0,
+          "d": 3,
+          "rate": 0.0
+        },
+        "raw_exact_name": {
+          "n": 0,
+          "d": 3,
+          "rate": 0.0
+        },
+        "exact_marks_raw_all": {
+          "n": 4,
+          "d": 6,
+          "rate": 0.6666666666666666
+        },
+        "exact_marks_raw_valid": {
+          "n": 4,
+          "d": 6,
+          "rate": 0.6666666666666666
+        },
+        "exact_marks_constrained_valid": {
+          "n": 4,
+          "d": 6,
+          "rate": 0.6666666666666666
+        },
+        "invalid_mark_accepted": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        },
+        "marks_rescued": 0,
+        "marks_degraded": 0
+      },
+      "noise": {
+        "cer": {
+          "n": 3,
+          "d": 29,
+          "rate": 0.10344827586206896
+        },
+        "wer": {
+          "n": 1,
+          "d": 6,
+          "rate": 0.16666666666666666
+        },
+        "exact_name": {
+          "n": 2,
+          "d": 3,
+          "rate": 0.6666666666666666
+        },
+        "raw_exact_name": {
+          "n": 2,
+          "d": 3,
+          "rate": 0.6666666666666666
+        },
+        "exact_marks_raw_all": {
+          "n": 4,
+          "d": 6,
+          "rate": 0.6666666666666666
+        },
+        "exact_marks_raw_valid": {
+          "n": 4,
+          "d": 6,
+          "rate": 0.6666666666666666
+        },
+        "exact_marks_constrained_valid": {
+          "n": 5,
+          "d": 6,
+          "rate": 0.8333333333333334
+        },
+        "invalid_mark_accepted": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        },
+        "marks_rescued": 1,
+        "marks_degraded": 0
+      },
+      "distance": {
+        "cer": {
+          "n": 2,
+          "d": 26,
+          "rate": 0.07692307692307693
+        },
+        "wer": {
+          "n": 3,
+          "d": 6,
+          "rate": 0.5
+        },
+        "exact_name": {
+          "n": 1,
+          "d": 3,
+          "rate": 0.3333333333333333
+        },
+        "raw_exact_name": {
+          "n": 0,
+          "d": 3,
+          "rate": 0.0
+        },
+        "exact_marks_raw_all": {
+          "n": 2,
+          "d": 6,
+          "rate": 0.3333333333333333
+        },
+        "exact_marks_raw_valid": {
+          "n": 2,
+          "d": 5,
+          "rate": 0.4
+        },
+        "exact_marks_constrained_valid": {
+          "n": 3,
+          "d": 5,
+          "rate": 0.6
+        },
+        "invalid_mark_accepted": {
+          "n": 0,
+          "d": 1,
+          "rate": 0.0
+        },
+        "marks_rescued": 1,
+        "marks_degraded": 0
+      },
+      "combined": {
+        "cer": {
+          "n": 7,
+          "d": 27,
+          "rate": 0.25925925925925924
+        },
+        "wer": {
+          "n": 3,
+          "d": 6,
+          "rate": 0.5
+        },
+        "exact_name": {
+          "n": 0,
+          "d": 3,
+          "rate": 0.0
+        },
+        "raw_exact_name": {
+          "n": 0,
+          "d": 3,
+          "rate": 0.0
+        },
+        "exact_marks_raw_all": {
+          "n": 2,
+          "d": 6,
+          "rate": 0.3333333333333333
+        },
+        "exact_marks_raw_valid": {
+          "n": 1,
+          "d": 5,
+          "rate": 0.2
+        },
+        "exact_marks_constrained_valid": {
+          "n": 1,
+          "d": 5,
+          "rate": 0.2
+        },
+        "invalid_mark_accepted": {
+          "n": 1,
+          "d": 1,
+          "rate": 1.0
+        },
+        "marks_rescued": 0,
+        "marks_degraded": 0
+      }
+    },
+    "roster": {
+      "edit_token_top1": {
+        "threshold_from_validation": 0.5,
+        "calibration_weights": [
+          -1.2872949813211536,
+          1.8342075777073383,
+          1.5164748916818713,
+          -1.2806237094009294
+        ],
+        "unique_exact_top1": {
+          "n": 4,
+          "d": 15,
+          "rate": 0.26666666666666666
+        },
+        "top1_present": {
+          "n": 15,
+          "d": 15,
+          "rate": 1.0
+        },
+        "top3_present": {
+          "n": 15,
+          "d": 15,
+          "rate": 1.0
+        },
+        "identification_all_cases": {
+          "n": 13,
+          "d": 24,
+          "rate": 0.5416666666666666
+        },
+        "false_matches_per_accepted": {
+          "n": 2,
+          "d": 15,
+          "rate": 0.13333333333333333
+        },
+        "coverage": {
+          "n": 15,
+          "d": 24,
+          "rate": 0.625
+        },
+        "absent_false_accept": {
+          "n": 2,
+          "d": 6,
+          "rate": 0.3333333333333333
+        },
+        "duplicate_abstention": {
+          "n": 3,
+          "d": 3,
+          "rate": 1.0
+        },
+        "calibration": {
+          "brier": 0.16135427796967095,
+          "ece_5bins": 0.19456941435907782,
+          "bins": [
+            {
+              "lower": 0.2,
+              "count": 6,
+              "confidence": 0.27401748675150384,
+              "accuracy": 0.0
+            },
+            {
+              "lower": 0.4,
+              "count": 4,
+              "confidence": 0.5487199936742757,
+              "accuracy": 1.0
+            },
+            {
+              "lower": 0.6000000000000001,
+              "count": 13,
+              "confidence": 0.6864800091269334,
+              "accuracy": 0.7692307692307693
+            },
+            {
+              "lower": 0.8,
+              "count": 1,
+              "confidence": 0.8553188825439184,
+              "accuracy": 1.0
+            }
+          ]
+        }
+      },
+      "edit_token_nbest": {
+        "threshold_from_validation": 0.5,
+        "calibration_weights": [
+          -1.3609573961602959,
+          1.8782955039079043,
+          1.53334885018219,
+          -1.2625332628357153
+        ],
+        "unique_exact_top1": {
+          "n": 4,
+          "d": 15,
+          "rate": 0.26666666666666666
+        },
+        "top1_present": {
+          "n": 15,
+          "d": 15,
+          "rate": 1.0
+        },
+        "top3_present": {
+          "n": 15,
+          "d": 15,
+          "rate": 1.0
+        },
+        "identification_all_cases": {
+          "n": 13,
+          "d": 24,
+          "rate": 0.5416666666666666
+        },
+        "false_matches_per_accepted": {
+          "n": 2,
+          "d": 15,
+          "rate": 0.13333333333333333
+        },
+        "coverage": {
+          "n": 15,
+          "d": 24,
+          "rate": 0.625
+        },
+        "absent_false_accept": {
+          "n": 2,
+          "d": 6,
+          "rate": 0.3333333333333333
+        },
+        "duplicate_abstention": {
+          "n": 3,
+          "d": 3,
+          "rate": 1.0
+        },
+        "calibration": {
+          "brier": 0.15560351590177646,
+          "ece_5bins": 0.184251038930021,
+          "bins": [
+            {
+              "lower": 0.2,
+              "count": 6,
+              "confidence": 0.26571913265260155,
+              "accuracy": 0.0
+            },
+            {
+              "lower": 0.4,
+              "count": 4,
+              "confidence": 0.5528661701845305,
+              "accuracy": 1.0
+            },
+            {
+              "lower": 0.6000000000000001,
+              "count": 13,
+              "confidence": 0.7005756549241892,
+              "accuracy": 0.7692307692307693
+            },
+            {
+              "lower": 0.8,
+              "count": 1,
+              "confidence": 0.8533416668425244,
+              "accuracy": 1.0
+            }
+          ]
+        }
+      },
+      "with_phonetic": {
+        "threshold_from_validation": 0.5,
+        "calibration_weights": [
+          -1.4628761860152455,
+          1.8680434226877376,
+          1.6161698254937165,
+          -1.245305267118031
+        ],
+        "unique_exact_top1": {
+          "n": 4,
+          "d": 15,
+          "rate": 0.26666666666666666
+        },
+        "top1_present": {
+          "n": 15,
+          "d": 15,
+          "rate": 1.0
+        },
+        "top3_present": {
+          "n": 15,
+          "d": 15,
+          "rate": 1.0
+        },
+        "identification_all_cases": {
+          "n": 13,
+          "d": 24,
+          "rate": 0.5416666666666666
+        },
+        "false_matches_per_accepted": {
+          "n": 3,
+          "d": 16,
+          "rate": 0.1875
+        },
+        "coverage": {
+          "n": 16,
+          "d": 24,
+          "rate": 0.6666666666666666
+        },
+        "absent_false_accept": {
+          "n": 3,
+          "d": 6,
+          "rate": 0.5
+        },
+        "duplicate_abstention": {
+          "n": 3,
+          "d": 3,
+          "rate": 1.0
+        },
+        "calibration": {
+          "brier": 0.1606424089276461,
+          "ece_5bins": 0.1826823378212541,
+          "bins": [
+            {
+              "lower": 0.2,
+              "count": 6,
+              "confidence": 0.2501222131772967,
+              "accuracy": 0.0
+            },
+            {
+              "lower": 0.4,
+              "count": 5,
+              "confidence": 0.5427209000101259,
+              "accuracy": 1.0
+            },
+            {
+              "lower": 0.6000000000000001,
+              "count": 12,
+              "confidence": 0.7114991160478827,
+              "accuracy": 0.75
+            },
+            {
+              "lower": 0.8,
+              "count": 1,
+              "confidence": 0.86476327872846,
+              "accuracy": 1.0
+            }
+          ]
+        }
+      }
+    }
+  },
+  "rectify": {
+    "records": 152,
+    "first_batch_ms": 58.037832961417735,
+    "median_warm_ms_per_crop": 14.301864503067918,
+    "p95_warm_ms_per_crop": 16.219483403256163,
+    "total_s": 2.2049966689082794,
+    "cumulative_process_rss_mib": 148.109375,
+    "test": {
+      "cer": {
+        "n": 16,
+        "d": 219,
+        "rate": 0.0730593607305936
+      },
+      "wer": {
+        "n": 17,
+        "d": 48,
+        "rate": 0.3541666666666667
+      },
+      "exact_name": {
+        "n": 13,
+        "d": 24,
+        "rate": 0.5416666666666666
+      },
+      "raw_exact_name": {
+        "n": 6,
+        "d": 24,
+        "rate": 0.25
+      },
+      "exact_marks_raw_all": {
+        "n": 26,
+        "d": 48,
+        "rate": 0.5416666666666666
+      },
+      "exact_marks_raw_valid": {
+        "n": 25,
+        "d": 45,
+        "rate": 0.5555555555555556
+      },
+      "exact_marks_constrained_valid": {
+        "n": 31,
+        "d": 45,
+        "rate": 0.6888888888888889
+      },
+      "invalid_mark_accepted": {
+        "n": 2,
+        "d": 3,
+        "rate": 0.6666666666666666
+      },
+      "marks_rescued": 6,
+      "marks_degraded": 0
+    },
+    "validation": {
+      "cer": {
+        "n": 6,
+        "d": 146,
+        "rate": 0.0410958904109589
+      },
+      "wer": {
+        "n": 7,
+        "d": 32,
+        "rate": 0.21875
+      },
+      "exact_name": {
+        "n": 12,
+        "d": 16,
+        "rate": 0.75
+      },
+      "raw_exact_name": {
+        "n": 7,
+        "d": 16,
+        "rate": 0.4375
+      },
+      "exact_marks_raw_all": {
+        "n": 46,
+        "d": 64,
+        "rate": 0.71875
+      },
+      "exact_marks_raw_valid": {
+        "n": 41,
+        "d": 58,
+        "rate": 0.7068965517241379
+      },
+      "exact_marks_constrained_valid": {
+        "n": 48,
+        "d": 58,
+        "rate": 0.8275862068965517
+      },
+      "invalid_mark_accepted": {
+        "n": 2,
+        "d": 6,
+        "rate": 0.3333333333333333
+      },
+      "marks_rescued": 7,
+      "marks_degraded": 0
+    },
+    "by_distortion": {
+      "clean": {
+        "cer": {
+          "n": 1,
+          "d": 25,
+          "rate": 0.04
+        },
+        "wer": {
+          "n": 1,
+          "d": 6,
+          "rate": 0.16666666666666666
+        },
+        "exact_name": {
+          "n": 2,
+          "d": 3,
+          "rate": 0.6666666666666666
+        },
+        "raw_exact_name": {
+          "n": 0,
+          "d": 3,
+          "rate": 0.0
+        },
+        "exact_marks_raw_all": {
+          "n": 2,
+          "d": 6,
+          "rate": 0.3333333333333333
+        },
+        "exact_marks_raw_valid": {
+          "n": 2,
+          "d": 5,
+          "rate": 0.4
+        },
+        "exact_marks_constrained_valid": {
+          "n": 4,
+          "d": 5,
+          "rate": 0.8
+        },
+        "invalid_mark_accepted": {
+          "n": 1,
+          "d": 1,
+          "rate": 1.0
+        },
+        "marks_rescued": 2,
+        "marks_degraded": 0
+      },
+      "shadow": {
+        "cer": {
+          "n": 2,
+          "d": 28,
+          "rate": 0.07142857142857142
+        },
+        "wer": {
+          "n": 3,
+          "d": 6,
+          "rate": 0.5
+        },
+        "exact_name": {
+          "n": 1,
+          "d": 3,
+          "rate": 0.3333333333333333
+        },
+        "raw_exact_name": {
+          "n": 1,
+          "d": 3,
+          "rate": 0.3333333333333333
+        },
+        "exact_marks_raw_all": {
+          "n": 2,
+          "d": 6,
+          "rate": 0.3333333333333333
+        },
+        "exact_marks_raw_valid": {
+          "n": 2,
+          "d": 6,
+          "rate": 0.3333333333333333
+        },
+        "exact_marks_constrained_valid": {
+          "n": 3,
+          "d": 6,
+          "rate": 0.5
+        },
+        "invalid_mark_accepted": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        },
+        "marks_rescued": 1,
+        "marks_degraded": 0
+      },
+      "blur": {
+        "cer": {
+          "n": 0,
+          "d": 28,
+          "rate": 0.0
+        },
+        "wer": {
+          "n": 0,
+          "d": 6,
+          "rate": 0.0
+        },
+        "exact_name": {
+          "n": 3,
+          "d": 3,
+          "rate": 1.0
+        },
+        "raw_exact_name": {
+          "n": 1,
+          "d": 3,
+          "rate": 0.3333333333333333
+        },
+        "exact_marks_raw_all": {
+          "n": 4,
+          "d": 6,
+          "rate": 0.6666666666666666
+        },
+        "exact_marks_raw_valid": {
+          "n": 4,
+          "d": 6,
+          "rate": 0.6666666666666666
+        },
+        "exact_marks_constrained_valid": {
+          "n": 6,
+          "d": 6,
+          "rate": 1.0
+        },
+        "invalid_mark_accepted": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        },
+        "marks_rescued": 2,
+        "marks_degraded": 0
+      },
+      "rotation": {
+        "cer": {
+          "n": 1,
+          "d": 29,
+          "rate": 0.034482758620689655
+        },
+        "wer": {
+          "n": 2,
+          "d": 6,
+          "rate": 0.3333333333333333
+        },
+        "exact_name": {
+          "n": 2,
+          "d": 3,
+          "rate": 0.6666666666666666
+        },
+        "raw_exact_name": {
+          "n": 1,
+          "d": 3,
+          "rate": 0.3333333333333333
+        },
+        "exact_marks_raw_all": {
+          "n": 3,
+          "d": 6,
+          "rate": 0.5
+        },
+        "exact_marks_raw_valid": {
+          "n": 3,
+          "d": 6,
+          "rate": 0.5
+        },
+        "exact_marks_constrained_valid": {
+          "n": 3,
+          "d": 6,
+          "rate": 0.5
+        },
+        "invalid_mark_accepted": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        },
+        "marks_rescued": 0,
+        "marks_degraded": 0
+      },
+      "perspective": {
+        "cer": {
+          "n": 2,
+          "d": 27,
+          "rate": 0.07407407407407407
+        },
+        "wer": {
+          "n": 3,
+          "d": 6,
+          "rate": 0.5
+        },
+        "exact_name": {
+          "n": 1,
+          "d": 3,
+          "rate": 0.3333333333333333
+        },
+        "raw_exact_name": {
+          "n": 0,
+          "d": 3,
+          "rate": 0.0
+        },
+        "exact_marks_raw_all": {
+          "n": 4,
+          "d": 6,
+          "rate": 0.6666666666666666
+        },
+        "exact_marks_raw_valid": {
+          "n": 4,
+          "d": 6,
+          "rate": 0.6666666666666666
+        },
+        "exact_marks_constrained_valid": {
+          "n": 4,
+          "d": 6,
+          "rate": 0.6666666666666666
+        },
+        "invalid_mark_accepted": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        },
+        "marks_rescued": 0,
+        "marks_degraded": 0
+      },
+      "noise": {
+        "cer": {
+          "n": 2,
+          "d": 29,
+          "rate": 0.06896551724137931
+        },
+        "wer": {
+          "n": 1,
+          "d": 6,
+          "rate": 0.16666666666666666
+        },
+        "exact_name": {
+          "n": 2,
+          "d": 3,
+          "rate": 0.6666666666666666
+        },
+        "raw_exact_name": {
+          "n": 2,
+          "d": 3,
+          "rate": 0.6666666666666666
+        },
+        "exact_marks_raw_all": {
+          "n": 4,
+          "d": 6,
+          "rate": 0.6666666666666666
+        },
+        "exact_marks_raw_valid": {
+          "n": 4,
+          "d": 6,
+          "rate": 0.6666666666666666
+        },
+        "exact_marks_constrained_valid": {
+          "n": 5,
+          "d": 6,
+          "rate": 0.8333333333333334
+        },
+        "invalid_mark_accepted": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        },
+        "marks_rescued": 1,
+        "marks_degraded": 0
+      },
+      "distance": {
+        "cer": {
+          "n": 2,
+          "d": 26,
+          "rate": 0.07692307692307693
+        },
+        "wer": {
+          "n": 3,
+          "d": 6,
+          "rate": 0.5
+        },
+        "exact_name": {
+          "n": 1,
+          "d": 3,
+          "rate": 0.3333333333333333
+        },
+        "raw_exact_name": {
+          "n": 0,
+          "d": 3,
+          "rate": 0.0
+        },
+        "exact_marks_raw_all": {
+          "n": 3,
+          "d": 6,
+          "rate": 0.5
+        },
+        "exact_marks_raw_valid": {
+          "n": 3,
+          "d": 5,
+          "rate": 0.6
+        },
+        "exact_marks_constrained_valid": {
+          "n": 3,
+          "d": 5,
+          "rate": 0.6
+        },
+        "invalid_mark_accepted": {
+          "n": 0,
+          "d": 1,
+          "rate": 0.0
+        },
+        "marks_rescued": 0,
+        "marks_degraded": 0
+      },
+      "combined": {
+        "cer": {
+          "n": 6,
+          "d": 27,
+          "rate": 0.2222222222222222
+        },
+        "wer": {
+          "n": 4,
+          "d": 6,
+          "rate": 0.6666666666666666
+        },
+        "exact_name": {
+          "n": 1,
+          "d": 3,
+          "rate": 0.3333333333333333
+        },
+        "raw_exact_name": {
+          "n": 1,
+          "d": 3,
+          "rate": 0.3333333333333333
+        },
+        "exact_marks_raw_all": {
+          "n": 4,
+          "d": 6,
+          "rate": 0.6666666666666666
+        },
+        "exact_marks_raw_valid": {
+          "n": 3,
+          "d": 5,
+          "rate": 0.6
+        },
+        "exact_marks_constrained_valid": {
+          "n": 3,
+          "d": 5,
+          "rate": 0.6
+        },
+        "invalid_mark_accepted": {
+          "n": 1,
+          "d": 1,
+          "rate": 1.0
+        },
+        "marks_rescued": 0,
+        "marks_degraded": 0
+      }
+    },
+    "roster": {
+      "edit_token_top1": {
+        "threshold_from_validation": 0.5,
+        "calibration_weights": [
+          -1.1031870486439388,
+          1.6542400296409716,
+          1.4763182360960485,
+          -1.3743669356054042
+        ],
+        "unique_exact_top1": {
+          "n": 8,
+          "d": 15,
+          "rate": 0.5333333333333333
+        },
+        "top1_present": {
+          "n": 15,
+          "d": 15,
+          "rate": 1.0
+        },
+        "top3_present": {
+          "n": 15,
+          "d": 15,
+          "rate": 1.0
+        },
+        "identification_all_cases": {
+          "n": 14,
+          "d": 24,
+          "rate": 0.5833333333333334
+        },
+        "false_matches_per_accepted": {
+          "n": 2,
+          "d": 16,
+          "rate": 0.125
+        },
+        "coverage": {
+          "n": 16,
+          "d": 24,
+          "rate": 0.6666666666666666
+        },
+        "absent_false_accept": {
+          "n": 2,
+          "d": 6,
+          "rate": 0.3333333333333333
+        },
+        "duplicate_abstention": {
+          "n": 3,
+          "d": 3,
+          "rate": 1.0
+        },
+        "calibration": {
+          "brier": 0.15211179088664192,
+          "ece_5bins": 0.17610499028340532,
+          "bins": [
+            {
+              "lower": 0.2,
+              "count": 6,
+              "confidence": 0.2757659138918218,
+              "accuracy": 0.0
+            },
+            {
+              "lower": 0.4,
+              "count": 4,
+              "confidence": 0.5424583520706066,
+              "accuracy": 1.0
+            },
+            {
+              "lower": 0.6000000000000001,
+              "count": 12,
+              "confidence": 0.7148786241460533,
+              "accuracy": 0.75
+            },
+            {
+              "lower": 0.8,
+              "count": 2,
+              "confidence": 0.8398494092570687,
+              "accuracy": 1.0
+            }
+          ]
+        }
+      },
+      "edit_token_nbest": {
+        "threshold_from_validation": 0.5,
+        "calibration_weights": [
+          -1.2682294786170232,
+          1.747699350779834,
+          1.5606850794807614,
+          -1.3358444646713972
+        ],
+        "unique_exact_top1": {
+          "n": 8,
+          "d": 15,
+          "rate": 0.5333333333333333
+        },
+        "top1_present": {
+          "n": 15,
+          "d": 15,
+          "rate": 1.0
+        },
+        "top3_present": {
+          "n": 15,
+          "d": 15,
+          "rate": 1.0
+        },
+        "identification_all_cases": {
+          "n": 14,
+          "d": 24,
+          "rate": 0.5833333333333334
+        },
+        "false_matches_per_accepted": {
+          "n": 2,
+          "d": 16,
+          "rate": 0.125
+        },
+        "coverage": {
+          "n": 16,
+          "d": 24,
+          "rate": 0.6666666666666666
+        },
+        "absent_false_accept": {
+          "n": 2,
+          "d": 6,
+          "rate": 0.3333333333333333
+        },
+        "duplicate_abstention": {
+          "n": 3,
+          "d": 3,
+          "rate": 1.0
+        },
+        "calibration": {
+          "brier": 0.14583498003774487,
+          "ece_5bins": 0.11838551777278232,
+          "bins": [
+            {
+              "lower": 0.2,
+              "count": 7,
+              "confidence": 0.2748495400219134,
+              "accuracy": 0.14285714285714285
+            },
+            {
+              "lower": 0.4,
+              "count": 1,
+              "confidence": 0.5751344650695234,
+              "accuracy": 1.0
+            },
+            {
+              "lower": 0.6000000000000001,
+              "count": 14,
+              "confidence": 0.702154395207583,
+              "accuracy": 0.7857142857142857
+            },
+            {
+              "lower": 0.8,
+              "count": 2,
+              "confidence": 0.8386991778154662,
+              "accuracy": 1.0
+            }
+          ]
+        }
+      },
+      "with_phonetic": {
+        "threshold_from_validation": 0.5,
+        "calibration_weights": [
+          -1.3724829338824192,
+          1.7423318851988536,
+          1.6456687264064964,
+          -1.3164334798218973
+        ],
+        "unique_exact_top1": {
+          "n": 8,
+          "d": 15,
+          "rate": 0.5333333333333333
+        },
+        "top1_present": {
+          "n": 15,
+          "d": 15,
+          "rate": 1.0
+        },
+        "top3_present": {
+          "n": 15,
+          "d": 15,
+          "rate": 1.0
+        },
+        "identification_all_cases": {
+          "n": 14,
+          "d": 24,
+          "rate": 0.5833333333333334
+        },
+        "false_matches_per_accepted": {
+          "n": 2,
+          "d": 16,
+          "rate": 0.125
+        },
+        "coverage": {
+          "n": 16,
+          "d": 24,
+          "rate": 0.6666666666666666
+        },
+        "absent_false_accept": {
+          "n": 2,
+          "d": 6,
+          "rate": 0.3333333333333333
+        },
+        "duplicate_abstention": {
+          "n": 3,
+          "d": 3,
+          "rate": 1.0
+        },
+        "calibration": {
+          "brier": 0.14729079242898846,
+          "ece_5bins": 0.11397112352567544,
+          "bins": [
+            {
+              "lower": 0.0,
+              "count": 1,
+              "confidence": 0.1989201608333258,
+              "accuracy": 0.0
+            },
+            {
+              "lower": 0.2,
+              "count": 6,
+              "confidence": 0.2682388173062321,
+              "accuracy": 0.16666666666666666
+            },
+            {
+              "lower": 0.4,
+              "count": 1,
+              "confidence": 0.551854596482608,
+              "accuracy": 1.0
+            },
+            {
+              "lower": 0.6000000000000001,
+              "count": 14,
+              "confidence": 0.7014544558676861,
+              "accuracy": 0.7857142857142857
+            },
+            {
+              "lower": 0.8,
+              "count": 2,
+              "confidence": 0.8504145607121474,
+              "accuracy": 1.0
+            }
+          ]
+        }
+      }
+    }
+  },
+  "rotation": {
+    "records": 152,
+    "first_batch_ms": 52.66887502511963,
+    "median_warm_ms_per_crop": 13.376583243370987,
+    "p95_warm_ms_per_crop": 17.971610408858393,
+    "total_s": 2.209858082118444,
+    "cumulative_process_rss_mib": 150.1875,
+    "test": {
+      "cer": {
+        "n": 16,
+        "d": 219,
+        "rate": 0.0730593607305936
+      },
+      "wer": {
+        "n": 16,
+        "d": 48,
+        "rate": 0.3333333333333333
+      },
+      "exact_name": {
+        "n": 12,
+        "d": 24,
+        "rate": 0.5
+      },
+      "raw_exact_name": {
+        "n": 5,
+        "d": 24,
+        "rate": 0.20833333333333334
+      },
+      "exact_marks_raw_all": {
+        "n": 24,
+        "d": 48,
+        "rate": 0.5
+      },
+      "exact_marks_raw_valid": {
+        "n": 23,
+        "d": 45,
+        "rate": 0.5111111111111111
+      },
+      "exact_marks_constrained_valid": {
+        "n": 29,
+        "d": 45,
+        "rate": 0.6444444444444445
+      },
+      "invalid_mark_accepted": {
+        "n": 2,
+        "d": 3,
+        "rate": 0.6666666666666666
+      },
+      "marks_rescued": 6,
+      "marks_degraded": 0
+    },
+    "validation": {
+      "cer": {
+        "n": 7,
+        "d": 146,
+        "rate": 0.04794520547945205
+      },
+      "wer": {
+        "n": 8,
+        "d": 32,
+        "rate": 0.25
+      },
+      "exact_name": {
+        "n": 11,
+        "d": 16,
+        "rate": 0.6875
+      },
+      "raw_exact_name": {
+        "n": 6,
+        "d": 16,
+        "rate": 0.375
+      },
+      "exact_marks_raw_all": {
+        "n": 45,
+        "d": 64,
+        "rate": 0.703125
+      },
+      "exact_marks_raw_valid": {
+        "n": 40,
+        "d": 58,
+        "rate": 0.6896551724137931
+      },
+      "exact_marks_constrained_valid": {
+        "n": 46,
+        "d": 58,
+        "rate": 0.7931034482758621
+      },
+      "invalid_mark_accepted": {
+        "n": 1,
+        "d": 6,
+        "rate": 0.16666666666666666
+      },
+      "marks_rescued": 6,
+      "marks_degraded": 0
+    },
+    "by_distortion": {
+      "clean": {
+        "cer": {
+          "n": 1,
+          "d": 25,
+          "rate": 0.04
+        },
+        "wer": {
+          "n": 1,
+          "d": 6,
+          "rate": 0.16666666666666666
+        },
+        "exact_name": {
+          "n": 2,
+          "d": 3,
+          "rate": 0.6666666666666666
+        },
+        "raw_exact_name": {
+          "n": 0,
+          "d": 3,
+          "rate": 0.0
+        },
+        "exact_marks_raw_all": {
+          "n": 2,
+          "d": 6,
+          "rate": 0.3333333333333333
+        },
+        "exact_marks_raw_valid": {
+          "n": 2,
+          "d": 5,
+          "rate": 0.4
+        },
+        "exact_marks_constrained_valid": {
+          "n": 4,
+          "d": 5,
+          "rate": 0.8
+        },
+        "invalid_mark_accepted": {
+          "n": 1,
+          "d": 1,
+          "rate": 1.0
+        },
+        "marks_rescued": 2,
+        "marks_degraded": 0
+      },
+      "shadow": {
+        "cer": {
+          "n": 2,
+          "d": 28,
+          "rate": 0.07142857142857142
+        },
+        "wer": {
+          "n": 3,
+          "d": 6,
+          "rate": 0.5
+        },
+        "exact_name": {
+          "n": 1,
+          "d": 3,
+          "rate": 0.3333333333333333
+        },
+        "raw_exact_name": {
+          "n": 1,
+          "d": 3,
+          "rate": 0.3333333333333333
+        },
+        "exact_marks_raw_all": {
+          "n": 2,
+          "d": 6,
+          "rate": 0.3333333333333333
+        },
+        "exact_marks_raw_valid": {
+          "n": 2,
+          "d": 6,
+          "rate": 0.3333333333333333
+        },
+        "exact_marks_constrained_valid": {
+          "n": 3,
+          "d": 6,
+          "rate": 0.5
+        },
+        "invalid_mark_accepted": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        },
+        "marks_rescued": 1,
+        "marks_degraded": 0
+      },
+      "blur": {
+        "cer": {
+          "n": 0,
+          "d": 28,
+          "rate": 0.0
+        },
+        "wer": {
+          "n": 0,
+          "d": 6,
+          "rate": 0.0
+        },
+        "exact_name": {
+          "n": 3,
+          "d": 3,
+          "rate": 1.0
+        },
+        "raw_exact_name": {
+          "n": 1,
+          "d": 3,
+          "rate": 0.3333333333333333
+        },
+        "exact_marks_raw_all": {
+          "n": 4,
+          "d": 6,
+          "rate": 0.6666666666666666
+        },
+        "exact_marks_raw_valid": {
+          "n": 4,
+          "d": 6,
+          "rate": 0.6666666666666666
+        },
+        "exact_marks_constrained_valid": {
+          "n": 6,
+          "d": 6,
+          "rate": 1.0
+        },
+        "invalid_mark_accepted": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        },
+        "marks_rescued": 2,
+        "marks_degraded": 0
+      },
+      "rotation": {
+        "cer": {
+          "n": 1,
+          "d": 29,
+          "rate": 0.034482758620689655
+        },
+        "wer": {
+          "n": 2,
+          "d": 6,
+          "rate": 0.3333333333333333
+        },
+        "exact_name": {
+          "n": 2,
+          "d": 3,
+          "rate": 0.6666666666666666
+        },
+        "raw_exact_name": {
+          "n": 1,
+          "d": 3,
+          "rate": 0.3333333333333333
+        },
+        "exact_marks_raw_all": {
+          "n": 3,
+          "d": 6,
+          "rate": 0.5
+        },
+        "exact_marks_raw_valid": {
+          "n": 3,
+          "d": 6,
+          "rate": 0.5
+        },
+        "exact_marks_constrained_valid": {
+          "n": 3,
+          "d": 6,
+          "rate": 0.5
+        },
+        "invalid_mark_accepted": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        },
+        "marks_rescued": 0,
+        "marks_degraded": 0
+      },
+      "perspective": {
+        "cer": {
+          "n": 2,
+          "d": 27,
+          "rate": 0.07407407407407407
+        },
+        "wer": {
+          "n": 3,
+          "d": 6,
+          "rate": 0.5
+        },
+        "exact_name": {
+          "n": 1,
+          "d": 3,
+          "rate": 0.3333333333333333
+        },
+        "raw_exact_name": {
+          "n": 0,
+          "d": 3,
+          "rate": 0.0
+        },
+        "exact_marks_raw_all": {
+          "n": 4,
+          "d": 6,
+          "rate": 0.6666666666666666
+        },
+        "exact_marks_raw_valid": {
+          "n": 4,
+          "d": 6,
+          "rate": 0.6666666666666666
+        },
+        "exact_marks_constrained_valid": {
+          "n": 4,
+          "d": 6,
+          "rate": 0.6666666666666666
+        },
+        "invalid_mark_accepted": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        },
+        "marks_rescued": 0,
+        "marks_degraded": 0
+      },
+      "noise": {
+        "cer": {
+          "n": 2,
+          "d": 29,
+          "rate": 0.06896551724137931
+        },
+        "wer": {
+          "n": 1,
+          "d": 6,
+          "rate": 0.16666666666666666
+        },
+        "exact_name": {
+          "n": 2,
+          "d": 3,
+          "rate": 0.6666666666666666
+        },
+        "raw_exact_name": {
+          "n": 2,
+          "d": 3,
+          "rate": 0.6666666666666666
+        },
+        "exact_marks_raw_all": {
+          "n": 4,
+          "d": 6,
+          "rate": 0.6666666666666666
+        },
+        "exact_marks_raw_valid": {
+          "n": 4,
+          "d": 6,
+          "rate": 0.6666666666666666
+        },
+        "exact_marks_constrained_valid": {
+          "n": 5,
+          "d": 6,
+          "rate": 0.8333333333333334
+        },
+        "invalid_mark_accepted": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        },
+        "marks_rescued": 1,
+        "marks_degraded": 0
+      },
+      "distance": {
+        "cer": {
+          "n": 2,
+          "d": 26,
+          "rate": 0.07692307692307693
+        },
+        "wer": {
+          "n": 3,
+          "d": 6,
+          "rate": 0.5
+        },
+        "exact_name": {
+          "n": 1,
+          "d": 3,
+          "rate": 0.3333333333333333
+        },
+        "raw_exact_name": {
+          "n": 0,
+          "d": 3,
+          "rate": 0.0
+        },
+        "exact_marks_raw_all": {
+          "n": 3,
+          "d": 6,
+          "rate": 0.5
+        },
+        "exact_marks_raw_valid": {
+          "n": 3,
+          "d": 5,
+          "rate": 0.6
+        },
+        "exact_marks_constrained_valid": {
+          "n": 3,
+          "d": 5,
+          "rate": 0.6
+        },
+        "invalid_mark_accepted": {
+          "n": 0,
+          "d": 1,
+          "rate": 0.0
+        },
+        "marks_rescued": 0,
+        "marks_degraded": 0
+      },
+      "combined": {
+        "cer": {
+          "n": 6,
+          "d": 27,
+          "rate": 0.2222222222222222
+        },
+        "wer": {
+          "n": 3,
+          "d": 6,
+          "rate": 0.5
+        },
+        "exact_name": {
+          "n": 0,
+          "d": 3,
+          "rate": 0.0
+        },
+        "raw_exact_name": {
+          "n": 0,
+          "d": 3,
+          "rate": 0.0
+        },
+        "exact_marks_raw_all": {
+          "n": 2,
+          "d": 6,
+          "rate": 0.3333333333333333
+        },
+        "exact_marks_raw_valid": {
+          "n": 1,
+          "d": 5,
+          "rate": 0.2
+        },
+        "exact_marks_constrained_valid": {
+          "n": 1,
+          "d": 5,
+          "rate": 0.2
+        },
+        "invalid_mark_accepted": {
+          "n": 1,
+          "d": 1,
+          "rate": 1.0
+        },
+        "marks_rescued": 0,
+        "marks_degraded": 0
+      }
+    },
+    "roster": {
+      "edit_token_top1": {
+        "threshold_from_validation": 0.5,
+        "calibration_weights": [
+          -1.161075412553397,
+          1.7548743895814376,
+          1.455331865627453,
+          -1.3095815880154493
+        ],
+        "unique_exact_top1": {
+          "n": 7,
+          "d": 15,
+          "rate": 0.4666666666666667
+        },
+        "top1_present": {
+          "n": 15,
+          "d": 15,
+          "rate": 1.0
+        },
+        "top3_present": {
+          "n": 15,
+          "d": 15,
+          "rate": 1.0
+        },
+        "identification_all_cases": {
+          "n": 14,
+          "d": 24,
+          "rate": 0.5833333333333334
+        },
+        "false_matches_per_accepted": {
+          "n": 2,
+          "d": 16,
+          "rate": 0.125
+        },
+        "coverage": {
+          "n": 16,
+          "d": 24,
+          "rate": 0.6666666666666666
+        },
+        "absent_false_accept": {
+          "n": 2,
+          "d": 6,
+          "rate": 0.3333333333333333
+        },
+        "duplicate_abstention": {
+          "n": 3,
+          "d": 3,
+          "rate": 1.0
+        },
+        "calibration": {
+          "brier": 0.14587891741379314,
+          "ece_5bins": 0.1710015776953228,
+          "bins": [
+            {
+              "lower": 0.2,
+              "count": 6,
+              "confidence": 0.2799777209704801,
+              "accuracy": 0.0
+            },
+            {
+              "lower": 0.4,
+              "count": 4,
+              "confidence": 0.5890170895443633,
+              "accuracy": 1.0
+            },
+            {
+              "lower": 0.6000000000000001,
+              "count": 13,
+              "confidence": 0.7203674292596177,
+              "accuracy": 0.7692307692307693
+            },
+            {
+              "lower": 0.8,
+              "count": 1,
+              "confidence": 0.8549835225826506,
+              "accuracy": 1.0
+            }
+          ]
+        }
+      },
+      "edit_token_nbest": {
+        "threshold_from_validation": 0.5,
+        "calibration_weights": [
+          -1.325202259385597,
+          1.8454536990434522,
+          1.5390025168584025,
+          -1.266612197738322
+        ],
+        "unique_exact_top1": {
+          "n": 7,
+          "d": 15,
+          "rate": 0.4666666666666667
+        },
+        "top1_present": {
+          "n": 15,
+          "d": 15,
+          "rate": 1.0
+        },
+        "top3_present": {
+          "n": 15,
+          "d": 15,
+          "rate": 1.0
+        },
+        "identification_all_cases": {
+          "n": 14,
+          "d": 24,
+          "rate": 0.5833333333333334
+        },
+        "false_matches_per_accepted": {
+          "n": 2,
+          "d": 16,
+          "rate": 0.125
+        },
+        "coverage": {
+          "n": 16,
+          "d": 24,
+          "rate": 0.6666666666666666
+        },
+        "absent_false_accept": {
+          "n": 2,
+          "d": 6,
+          "rate": 0.3333333333333333
+        },
+        "duplicate_abstention": {
+          "n": 3,
+          "d": 3,
+          "rate": 1.0
+        },
+        "calibration": {
+          "brier": 0.1410923678812504,
+          "ece_5bins": 0.16653785672324542,
+          "bins": [
+            {
+              "lower": 0.2,
+              "count": 6,
+              "confidence": 0.2608474326288095,
+              "accuracy": 0.0
+            },
+            {
+              "lower": 0.4,
+              "count": 3,
+              "confidence": 0.575958594893072,
+              "accuracy": 1.0
+            },
+            {
+              "lower": 0.6000000000000001,
+              "count": 14,
+              "confidence": 0.7132873256902957,
+              "accuracy": 0.7857142857142857
+            },
+            {
+              "lower": 0.8,
+              "count": 1,
+              "confidence": 0.8542776900716104,
+              "accuracy": 1.0
+            }
+          ]
+        }
+      },
+      "with_phonetic": {
+        "threshold_from_validation": 0.5,
+        "calibration_weights": [
+          -1.4293657753940168,
+          1.838060214567763,
+          1.6231974882041482,
+          -1.2488422348317916
+        ],
+        "unique_exact_top1": {
+          "n": 7,
+          "d": 15,
+          "rate": 0.4666666666666667
+        },
+        "top1_present": {
+          "n": 15,
+          "d": 15,
+          "rate": 1.0
+        },
+        "top3_present": {
+          "n": 15,
+          "d": 15,
+          "rate": 1.0
+        },
+        "identification_all_cases": {
+          "n": 14,
+          "d": 24,
+          "rate": 0.5833333333333334
+        },
+        "false_matches_per_accepted": {
+          "n": 2,
+          "d": 16,
+          "rate": 0.125
+        },
+        "coverage": {
+          "n": 16,
+          "d": 24,
+          "rate": 0.6666666666666666
+        },
+        "absent_false_accept": {
+          "n": 2,
+          "d": 6,
+          "rate": 0.3333333333333333
+        },
+        "duplicate_abstention": {
+          "n": 3,
+          "d": 3,
+          "rate": 1.0
+        },
+        "calibration": {
+          "brier": 0.14266672796813729,
+          "ece_5bins": 0.16457006387134682,
+          "bins": [
+            {
+              "lower": 0.2,
+              "count": 6,
+              "confidence": 0.24517514387409808,
+              "accuracy": 0.0
+            },
+            {
+              "lower": 0.4,
+              "count": 3,
+              "confidence": 0.5534087601191047,
+              "accuracy": 1.0
+            },
+            {
+              "lower": 0.6000000000000001,
+              "count": 14,
+              "confidence": 0.7139579265261464,
+              "accuracy": 0.7857142857142857
+            },
+            {
+              "lower": 0.8,
+              "count": 1,
+              "confidence": 0.8657320786089008,
+              "accuracy": 1.0
+            }
+          ]
+        }
+      }
+    }
+  },
+  "low-resolution": {
+    "records": 152,
+    "first_batch_ms": 55.539791006594896,
+    "median_warm_ms_per_crop": 13.7386249989504,
+    "p95_warm_ms_per_crop": 15.555681195110079,
+    "total_s": 2.1237939150305465,
+    "cumulative_process_rss_mib": 150.234375,
+    "test": {
+      "cer": {
+        "n": 14,
+        "d": 219,
+        "rate": 0.0639269406392694
+      },
+      "wer": {
+        "n": 15,
+        "d": 48,
+        "rate": 0.3125
+      },
+      "exact_name": {
+        "n": 13,
+        "d": 24,
+        "rate": 0.5416666666666666
+      },
+      "raw_exact_name": {
+        "n": 6,
+        "d": 24,
+        "rate": 0.25
+      },
+      "exact_marks_raw_all": {
+        "n": 25,
+        "d": 48,
+        "rate": 0.5208333333333334
+      },
+      "exact_marks_raw_valid": {
+        "n": 24,
+        "d": 45,
+        "rate": 0.5333333333333333
+      },
+      "exact_marks_constrained_valid": {
+        "n": 31,
+        "d": 45,
+        "rate": 0.6888888888888889
+      },
+      "invalid_mark_accepted": {
+        "n": 1,
+        "d": 3,
+        "rate": 0.3333333333333333
+      },
+      "marks_rescued": 7,
+      "marks_degraded": 0
+    },
+    "validation": {
+      "cer": {
+        "n": 6,
+        "d": 146,
+        "rate": 0.0410958904109589
+      },
+      "wer": {
+        "n": 6,
+        "d": 32,
+        "rate": 0.1875
+      },
+      "exact_name": {
+        "n": 12,
+        "d": 16,
+        "rate": 0.75
+      },
+      "raw_exact_name": {
+        "n": 8,
+        "d": 16,
+        "rate": 0.5
+      },
+      "exact_marks_raw_all": {
+        "n": 45,
+        "d": 64,
+        "rate": 0.703125
+      },
+      "exact_marks_raw_valid": {
+        "n": 40,
+        "d": 58,
+        "rate": 0.6896551724137931
+      },
+      "exact_marks_constrained_valid": {
+        "n": 46,
+        "d": 58,
+        "rate": 0.7931034482758621
+      },
+      "invalid_mark_accepted": {
+        "n": 3,
+        "d": 6,
+        "rate": 0.5
+      },
+      "marks_rescued": 6,
+      "marks_degraded": 0
+    },
+    "by_distortion": {
+      "clean": {
+        "cer": {
+          "n": 1,
+          "d": 25,
+          "rate": 0.04
+        },
+        "wer": {
+          "n": 1,
+          "d": 6,
+          "rate": 0.16666666666666666
+        },
+        "exact_name": {
+          "n": 2,
+          "d": 3,
+          "rate": 0.6666666666666666
+        },
+        "raw_exact_name": {
+          "n": 0,
+          "d": 3,
+          "rate": 0.0
+        },
+        "exact_marks_raw_all": {
+          "n": 2,
+          "d": 6,
+          "rate": 0.3333333333333333
+        },
+        "exact_marks_raw_valid": {
+          "n": 2,
+          "d": 5,
+          "rate": 0.4
+        },
+        "exact_marks_constrained_valid": {
+          "n": 4,
+          "d": 5,
+          "rate": 0.8
+        },
+        "invalid_mark_accepted": {
+          "n": 0,
+          "d": 1,
+          "rate": 0.0
+        },
+        "marks_rescued": 2,
+        "marks_degraded": 0
+      },
+      "shadow": {
+        "cer": {
+          "n": 1,
+          "d": 28,
+          "rate": 0.03571428571428571
+        },
+        "wer": {
+          "n": 2,
+          "d": 6,
+          "rate": 0.3333333333333333
+        },
+        "exact_name": {
+          "n": 2,
+          "d": 3,
+          "rate": 0.6666666666666666
+        },
+        "raw_exact_name": {
+          "n": 2,
+          "d": 3,
+          "rate": 0.6666666666666666
+        },
+        "exact_marks_raw_all": {
+          "n": 2,
+          "d": 6,
+          "rate": 0.3333333333333333
+        },
+        "exact_marks_raw_valid": {
+          "n": 2,
+          "d": 6,
+          "rate": 0.3333333333333333
+        },
+        "exact_marks_constrained_valid": {
+          "n": 3,
+          "d": 6,
+          "rate": 0.5
+        },
+        "invalid_mark_accepted": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        },
+        "marks_rescued": 1,
+        "marks_degraded": 0
+      },
+      "blur": {
+        "cer": {
+          "n": 0,
+          "d": 28,
+          "rate": 0.0
+        },
+        "wer": {
+          "n": 0,
+          "d": 6,
+          "rate": 0.0
+        },
+        "exact_name": {
+          "n": 3,
+          "d": 3,
+          "rate": 1.0
+        },
+        "raw_exact_name": {
+          "n": 1,
+          "d": 3,
+          "rate": 0.3333333333333333
+        },
+        "exact_marks_raw_all": {
+          "n": 4,
+          "d": 6,
+          "rate": 0.6666666666666666
+        },
+        "exact_marks_raw_valid": {
+          "n": 4,
+          "d": 6,
+          "rate": 0.6666666666666666
+        },
+        "exact_marks_constrained_valid": {
+          "n": 6,
+          "d": 6,
+          "rate": 1.0
+        },
+        "invalid_mark_accepted": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        },
+        "marks_rescued": 2,
+        "marks_degraded": 0
+      },
+      "rotation": {
+        "cer": {
+          "n": 1,
+          "d": 29,
+          "rate": 0.034482758620689655
+        },
+        "wer": {
+          "n": 2,
+          "d": 6,
+          "rate": 0.3333333333333333
+        },
+        "exact_name": {
+          "n": 2,
+          "d": 3,
+          "rate": 0.6666666666666666
+        },
+        "raw_exact_name": {
+          "n": 1,
+          "d": 3,
+          "rate": 0.3333333333333333
+        },
+        "exact_marks_raw_all": {
+          "n": 4,
+          "d": 6,
+          "rate": 0.6666666666666666
+        },
+        "exact_marks_raw_valid": {
+          "n": 4,
+          "d": 6,
+          "rate": 0.6666666666666666
+        },
+        "exact_marks_constrained_valid": {
+          "n": 5,
+          "d": 6,
+          "rate": 0.8333333333333334
+        },
+        "invalid_mark_accepted": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        },
+        "marks_rescued": 1,
+        "marks_degraded": 0
+      },
+      "perspective": {
+        "cer": {
+          "n": 2,
+          "d": 27,
+          "rate": 0.07407407407407407
+        },
+        "wer": {
+          "n": 3,
+          "d": 6,
+          "rate": 0.5
+        },
+        "exact_name": {
+          "n": 1,
+          "d": 3,
+          "rate": 0.3333333333333333
+        },
+        "raw_exact_name": {
+          "n": 0,
+          "d": 3,
+          "rate": 0.0
+        },
+        "exact_marks_raw_all": {
+          "n": 3,
+          "d": 6,
+          "rate": 0.5
+        },
+        "exact_marks_raw_valid": {
+          "n": 3,
+          "d": 6,
+          "rate": 0.5
+        },
+        "exact_marks_constrained_valid": {
+          "n": 4,
+          "d": 6,
+          "rate": 0.6666666666666666
+        },
+        "invalid_mark_accepted": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        },
+        "marks_rescued": 1,
+        "marks_degraded": 0
+      },
+      "noise": {
+        "cer": {
+          "n": 2,
+          "d": 29,
+          "rate": 0.06896551724137931
+        },
+        "wer": {
+          "n": 1,
+          "d": 6,
+          "rate": 0.16666666666666666
+        },
+        "exact_name": {
+          "n": 2,
+          "d": 3,
+          "rate": 0.6666666666666666
+        },
+        "raw_exact_name": {
+          "n": 2,
+          "d": 3,
+          "rate": 0.6666666666666666
+        },
+        "exact_marks_raw_all": {
+          "n": 5,
+          "d": 6,
+          "rate": 0.8333333333333334
+        },
+        "exact_marks_raw_valid": {
+          "n": 5,
+          "d": 6,
+          "rate": 0.8333333333333334
+        },
+        "exact_marks_constrained_valid": {
+          "n": 5,
+          "d": 6,
+          "rate": 0.8333333333333334
+        },
+        "invalid_mark_accepted": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        },
+        "marks_rescued": 0,
+        "marks_degraded": 0
+      },
+      "distance": {
+        "cer": {
+          "n": 2,
+          "d": 26,
+          "rate": 0.07692307692307693
+        },
+        "wer": {
+          "n": 3,
+          "d": 6,
+          "rate": 0.5
+        },
+        "exact_name": {
+          "n": 1,
+          "d": 3,
+          "rate": 0.3333333333333333
+        },
+        "raw_exact_name": {
+          "n": 0,
+          "d": 3,
+          "rate": 0.0
+        },
+        "exact_marks_raw_all": {
+          "n": 3,
+          "d": 6,
+          "rate": 0.5
+        },
+        "exact_marks_raw_valid": {
+          "n": 3,
+          "d": 5,
+          "rate": 0.6
+        },
+        "exact_marks_constrained_valid": {
+          "n": 3,
+          "d": 5,
+          "rate": 0.6
+        },
+        "invalid_mark_accepted": {
+          "n": 0,
+          "d": 1,
+          "rate": 0.0
+        },
+        "marks_rescued": 0,
+        "marks_degraded": 0
+      },
+      "combined": {
+        "cer": {
+          "n": 5,
+          "d": 27,
+          "rate": 0.18518518518518517
+        },
+        "wer": {
+          "n": 3,
+          "d": 6,
+          "rate": 0.5
+        },
+        "exact_name": {
+          "n": 0,
+          "d": 3,
+          "rate": 0.0
+        },
+        "raw_exact_name": {
+          "n": 0,
+          "d": 3,
+          "rate": 0.0
+        },
+        "exact_marks_raw_all": {
+          "n": 2,
+          "d": 6,
+          "rate": 0.3333333333333333
+        },
+        "exact_marks_raw_valid": {
+          "n": 1,
+          "d": 5,
+          "rate": 0.2
+        },
+        "exact_marks_constrained_valid": {
+          "n": 1,
+          "d": 5,
+          "rate": 0.2
+        },
+        "invalid_mark_accepted": {
+          "n": 1,
+          "d": 1,
+          "rate": 1.0
+        },
+        "marks_rescued": 0,
+        "marks_degraded": 0
+      }
+    },
+    "roster": {
+      "edit_token_top1": {
+        "threshold_from_validation": 0.5,
+        "calibration_weights": [
+          -1.2872949813211536,
+          1.8342075777073383,
+          1.5164748916818713,
+          -1.2806237094009294
+        ],
+        "unique_exact_top1": {
+          "n": 7,
+          "d": 15,
+          "rate": 0.4666666666666667
+        },
+        "top1_present": {
+          "n": 15,
+          "d": 15,
+          "rate": 1.0
+        },
+        "top3_present": {
+          "n": 15,
+          "d": 15,
+          "rate": 1.0
+        },
+        "identification_all_cases": {
+          "n": 14,
+          "d": 24,
+          "rate": 0.5833333333333334
+        },
+        "false_matches_per_accepted": {
+          "n": 3,
+          "d": 17,
+          "rate": 0.17647058823529413
+        },
+        "coverage": {
+          "n": 17,
+          "d": 24,
+          "rate": 0.7083333333333334
+        },
+        "absent_false_accept": {
+          "n": 3,
+          "d": 6,
+          "rate": 0.5
+        },
+        "duplicate_abstention": {
+          "n": 3,
+          "d": 3,
+          "rate": 1.0
+        },
+        "calibration": {
+          "brier": 0.14862047402844442,
+          "ece_5bins": 0.1651930032186147,
+          "bins": [
+            {
+              "lower": 0.2,
+              "count": 6,
+              "confidence": 0.2656779781584733,
+              "accuracy": 0.0
+            },
+            {
+              "lower": 0.4,
+              "count": 3,
+              "confidence": 0.5741493834762061,
+              "accuracy": 1.0
+            },
+            {
+              "lower": 0.6000000000000001,
+              "count": 14,
+              "confidence": 0.7179763399093965,
+              "accuracy": 0.7857142857142857
+            },
+            {
+              "lower": 0.8,
+              "count": 1,
+              "confidence": 0.8553188825439184,
+              "accuracy": 1.0
+            }
+          ]
+        }
+      },
+      "edit_token_nbest": {
+        "threshold_from_validation": 0.5,
+        "calibration_weights": [
+          -1.3609573961602959,
+          1.8782955039079043,
+          1.53334885018219,
+          -1.2625332628357153
+        ],
+        "unique_exact_top1": {
+          "n": 7,
+          "d": 15,
+          "rate": 0.4666666666666667
+        },
+        "top1_present": {
+          "n": 15,
+          "d": 15,
+          "rate": 1.0
+        },
+        "top3_present": {
+          "n": 15,
+          "d": 15,
+          "rate": 1.0
+        },
+        "identification_all_cases": {
+          "n": 14,
+          "d": 24,
+          "rate": 0.5833333333333334
+        },
+        "false_matches_per_accepted": {
+          "n": 3,
+          "d": 17,
+          "rate": 0.17647058823529413
+        },
+        "coverage": {
+          "n": 17,
+          "d": 24,
+          "rate": 0.7083333333333334
+        },
+        "absent_false_accept": {
+          "n": 3,
+          "d": 6,
+          "rate": 0.5
+        },
+        "duplicate_abstention": {
+          "n": 3,
+          "d": 3,
+          "rate": 1.0
+        },
+        "calibration": {
+          "brier": 0.14287602932738788,
+          "ece_5bins": 0.15882493075402002,
+          "bins": [
+            {
+              "lower": 0.2,
+              "count": 6,
+              "confidence": 0.26392948547305656,
+              "accuracy": 0.0
+            },
+            {
+              "lower": 0.4,
+              "count": 1,
+              "confidence": 0.5755145750732141,
+              "accuracy": 1.0
+            },
+            {
+              "lower": 0.6000000000000001,
+              "count": 16,
+              "confidence": 0.7089326458016325,
+              "accuracy": 0.8125
+            },
+            {
+              "lower": 0.8,
+              "count": 1,
+              "confidence": 0.8533416668425244,
+              "accuracy": 1.0
+            }
+          ]
+        }
+      },
+      "with_phonetic": {
+        "threshold_from_validation": 0.5,
+        "calibration_weights": [
+          -1.4628761860152455,
+          1.8680434226877376,
+          1.6161698254937165,
+          -1.245305267118031
+        ],
+        "unique_exact_top1": {
+          "n": 7,
+          "d": 15,
+          "rate": 0.4666666666666667
+        },
+        "top1_present": {
+          "n": 15,
+          "d": 15,
+          "rate": 1.0
+        },
+        "top3_present": {
+          "n": 15,
+          "d": 15,
+          "rate": 1.0
+        },
+        "identification_all_cases": {
+          "n": 14,
+          "d": 24,
+          "rate": 0.5833333333333334
+        },
+        "false_matches_per_accepted": {
+          "n": 3,
+          "d": 17,
+          "rate": 0.17647058823529413
+        },
+        "coverage": {
+          "n": 17,
+          "d": 24,
+          "rate": 0.7083333333333334
+        },
+        "absent_false_accept": {
+          "n": 3,
+          "d": 6,
+          "rate": 0.5
+        },
+        "duplicate_abstention": {
+          "n": 3,
+          "d": 3,
+          "rate": 1.0
+        },
+        "calibration": {
+          "brier": 0.14504052644538498,
+          "ece_5bins": 0.15449888900384084,
+          "bins": [
+            {
+              "lower": 0.2,
+              "count": 6,
+              "confidence": 0.2507062430728068,
+              "accuracy": 0.0
+            },
+            {
+              "lower": 0.4,
+              "count": 1,
+              "confidence": 0.5518181390829006,
+              "accuracy": 1.0
+            },
+            {
+              "lower": 0.6000000000000001,
+              "count": 16,
+              "confidence": 0.7112301690333312,
+              "accuracy": 0.8125
+            },
+            {
+              "lower": 0.8,
+              "count": 1,
+              "confidence": 0.86476327872846,
+              "accuracy": 1.0
+            }
+          ]
+        }
+      }
+    }
+  },
+  "chain": {
+    "records": 152,
+    "first_batch_ms": 61.20275001740083,
+    "median_warm_ms_per_crop": 15.419864503201097,
+    "p95_warm_ms_per_crop": 19.25159799866378,
+    "total_s": 2.44340045604622,
+    "cumulative_process_rss_mib": 150.984375,
+    "test": {
+      "cer": {
+        "n": 9,
+        "d": 219,
+        "rate": 0.0410958904109589
+      },
+      "wer": {
+        "n": 5,
+        "d": 48,
+        "rate": 0.10416666666666667
+      },
+      "exact_name": {
+        "n": 20,
+        "d": 24,
+        "rate": 0.8333333333333334
+      },
+      "raw_exact_name": {
+        "n": 20,
+        "d": 24,
+        "rate": 0.8333333333333334
+      },
+      "exact_marks_raw_all": {
+        "n": 35,
+        "d": 48,
+        "rate": 0.7291666666666666
+      },
+      "exact_marks_raw_valid": {
+        "n": 33,
+        "d": 45,
+        "rate": 0.7333333333333333
+      },
+      "exact_marks_constrained_valid": {
+        "n": 35,
+        "d": 45,
+        "rate": 0.7777777777777778
+      },
+      "invalid_mark_accepted": {
+        "n": 2,
+        "d": 3,
+        "rate": 0.6666666666666666
+      },
+      "marks_rescued": 2,
+      "marks_degraded": 0
+    },
+    "validation": {
+      "cer": {
+        "n": 4,
+        "d": 146,
+        "rate": 0.0273972602739726
+      },
+      "wer": {
+        "n": 2,
+        "d": 32,
+        "rate": 0.0625
+      },
+      "exact_name": {
+        "n": 15,
+        "d": 16,
+        "rate": 0.9375
+      },
+      "raw_exact_name": {
+        "n": 15,
+        "d": 16,
+        "rate": 0.9375
+      },
+      "exact_marks_raw_all": {
+        "n": 51,
+        "d": 64,
+        "rate": 0.796875
+      },
+      "exact_marks_raw_valid": {
+        "n": 45,
+        "d": 58,
+        "rate": 0.7758620689655172
+      },
+      "exact_marks_constrained_valid": {
+        "n": 50,
+        "d": 58,
+        "rate": 0.8620689655172413
+      },
+      "invalid_mark_accepted": {
+        "n": 4,
+        "d": 6,
+        "rate": 0.6666666666666666
+      },
+      "marks_rescued": 5,
+      "marks_degraded": 0
+    },
+    "by_distortion": {
+      "clean": {
+        "cer": {
+          "n": 0,
+          "d": 25,
+          "rate": 0.0
+        },
+        "wer": {
+          "n": 0,
+          "d": 6,
+          "rate": 0.0
+        },
+        "exact_name": {
+          "n": 3,
+          "d": 3,
+          "rate": 1.0
+        },
+        "raw_exact_name": {
+          "n": 3,
+          "d": 3,
+          "rate": 1.0
+        },
+        "exact_marks_raw_all": {
+          "n": 5,
+          "d": 6,
+          "rate": 0.8333333333333334
+        },
+        "exact_marks_raw_valid": {
+          "n": 4,
+          "d": 5,
+          "rate": 0.8
+        },
+        "exact_marks_constrained_valid": {
+          "n": 5,
+          "d": 5,
+          "rate": 1.0
+        },
+        "invalid_mark_accepted": {
+          "n": 1,
+          "d": 1,
+          "rate": 1.0
+        },
+        "marks_rescued": 1,
+        "marks_degraded": 0
+      },
+      "shadow": {
+        "cer": {
+          "n": 0,
+          "d": 28,
+          "rate": 0.0
+        },
+        "wer": {
+          "n": 0,
+          "d": 6,
+          "rate": 0.0
+        },
+        "exact_name": {
+          "n": 3,
+          "d": 3,
+          "rate": 1.0
+        },
+        "raw_exact_name": {
+          "n": 3,
+          "d": 3,
+          "rate": 1.0
+        },
+        "exact_marks_raw_all": {
+          "n": 1,
+          "d": 6,
+          "rate": 0.16666666666666666
+        },
+        "exact_marks_raw_valid": {
+          "n": 1,
+          "d": 6,
+          "rate": 0.16666666666666666
+        },
+        "exact_marks_constrained_valid": {
+          "n": 2,
+          "d": 6,
+          "rate": 0.3333333333333333
+        },
+        "invalid_mark_accepted": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        },
+        "marks_rescued": 1,
+        "marks_degraded": 0
+      },
+      "blur": {
+        "cer": {
+          "n": 0,
+          "d": 28,
+          "rate": 0.0
+        },
+        "wer": {
+          "n": 0,
+          "d": 6,
+          "rate": 0.0
+        },
+        "exact_name": {
+          "n": 3,
+          "d": 3,
+          "rate": 1.0
+        },
+        "raw_exact_name": {
+          "n": 3,
+          "d": 3,
+          "rate": 1.0
+        },
+        "exact_marks_raw_all": {
+          "n": 6,
+          "d": 6,
+          "rate": 1.0
+        },
+        "exact_marks_raw_valid": {
+          "n": 6,
+          "d": 6,
+          "rate": 1.0
+        },
+        "exact_marks_constrained_valid": {
+          "n": 6,
+          "d": 6,
+          "rate": 1.0
+        },
+        "invalid_mark_accepted": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        },
+        "marks_rescued": 0,
+        "marks_degraded": 0
+      },
+      "rotation": {
+        "cer": {
+          "n": 0,
+          "d": 29,
+          "rate": 0.0
+        },
+        "wer": {
+          "n": 0,
+          "d": 6,
+          "rate": 0.0
+        },
+        "exact_name": {
+          "n": 3,
+          "d": 3,
+          "rate": 1.0
+        },
+        "raw_exact_name": {
+          "n": 3,
+          "d": 3,
+          "rate": 1.0
+        },
+        "exact_marks_raw_all": {
+          "n": 4,
+          "d": 6,
+          "rate": 0.6666666666666666
+        },
+        "exact_marks_raw_valid": {
+          "n": 4,
+          "d": 6,
+          "rate": 0.6666666666666666
+        },
+        "exact_marks_constrained_valid": {
+          "n": 4,
+          "d": 6,
+          "rate": 0.6666666666666666
+        },
+        "invalid_mark_accepted": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        },
+        "marks_rescued": 0,
+        "marks_degraded": 0
+      },
+      "perspective": {
+        "cer": {
+          "n": 0,
+          "d": 27,
+          "rate": 0.0
+        },
+        "wer": {
+          "n": 0,
+          "d": 6,
+          "rate": 0.0
+        },
+        "exact_name": {
+          "n": 3,
+          "d": 3,
+          "rate": 1.0
+        },
+        "raw_exact_name": {
+          "n": 3,
+          "d": 3,
+          "rate": 1.0
+        },
+        "exact_marks_raw_all": {
+          "n": 6,
+          "d": 6,
+          "rate": 1.0
+        },
+        "exact_marks_raw_valid": {
+          "n": 6,
+          "d": 6,
+          "rate": 1.0
+        },
+        "exact_marks_constrained_valid": {
+          "n": 6,
+          "d": 6,
+          "rate": 1.0
+        },
+        "invalid_mark_accepted": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        },
+        "marks_rescued": 0,
+        "marks_degraded": 0
+      },
+      "noise": {
+        "cer": {
+          "n": 1,
+          "d": 29,
+          "rate": 0.034482758620689655
+        },
+        "wer": {
+          "n": 1,
+          "d": 6,
+          "rate": 0.16666666666666666
+        },
+        "exact_name": {
+          "n": 2,
+          "d": 3,
+          "rate": 0.6666666666666666
+        },
+        "raw_exact_name": {
+          "n": 2,
+          "d": 3,
+          "rate": 0.6666666666666666
+        },
+        "exact_marks_raw_all": {
+          "n": 6,
+          "d": 6,
+          "rate": 1.0
+        },
+        "exact_marks_raw_valid": {
+          "n": 6,
+          "d": 6,
+          "rate": 1.0
+        },
+        "exact_marks_constrained_valid": {
+          "n": 6,
+          "d": 6,
+          "rate": 1.0
+        },
+        "invalid_mark_accepted": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        },
+        "marks_rescued": 0,
+        "marks_degraded": 0
+      },
+      "distance": {
+        "cer": {
+          "n": 0,
+          "d": 26,
+          "rate": 0.0
+        },
+        "wer": {
+          "n": 0,
+          "d": 6,
+          "rate": 0.0
+        },
+        "exact_name": {
+          "n": 3,
+          "d": 3,
+          "rate": 1.0
+        },
+        "raw_exact_name": {
+          "n": 3,
+          "d": 3,
+          "rate": 1.0
+        },
+        "exact_marks_raw_all": {
+          "n": 6,
+          "d": 6,
+          "rate": 1.0
+        },
+        "exact_marks_raw_valid": {
+          "n": 5,
+          "d": 5,
+          "rate": 1.0
+        },
+        "exact_marks_constrained_valid": {
+          "n": 5,
+          "d": 5,
+          "rate": 1.0
+        },
+        "invalid_mark_accepted": {
+          "n": 0,
+          "d": 1,
+          "rate": 0.0
+        },
+        "marks_rescued": 0,
+        "marks_degraded": 0
+      },
+      "combined": {
+        "cer": {
+          "n": 8,
+          "d": 27,
+          "rate": 0.2962962962962963
+        },
+        "wer": {
+          "n": 4,
+          "d": 6,
+          "rate": 0.6666666666666666
+        },
+        "exact_name": {
+          "n": 0,
+          "d": 3,
+          "rate": 0.0
+        },
+        "raw_exact_name": {
+          "n": 0,
+          "d": 3,
+          "rate": 0.0
+        },
+        "exact_marks_raw_all": {
+          "n": 1,
+          "d": 6,
+          "rate": 0.16666666666666666
+        },
+        "exact_marks_raw_valid": {
+          "n": 1,
+          "d": 5,
+          "rate": 0.2
+        },
+        "exact_marks_constrained_valid": {
+          "n": 1,
+          "d": 5,
+          "rate": 0.2
+        },
+        "invalid_mark_accepted": {
+          "n": 1,
+          "d": 1,
+          "rate": 1.0
+        },
+        "marks_rescued": 0,
+        "marks_degraded": 0
+      }
+    },
+    "roster": {
+      "edit_token_top1": {
+        "threshold_from_validation": 0.5,
+        "calibration_weights": [
+          -1.168161437861054,
+          1.6422467029539736,
+          1.4938068515353555,
+          -1.4088283262690575
+        ],
+        "unique_exact_top1": {
+          "n": 12,
+          "d": 15,
+          "rate": 0.8
+        },
+        "top1_present": {
+          "n": 15,
+          "d": 15,
+          "rate": 1.0
+        },
+        "top3_present": {
+          "n": 15,
+          "d": 15,
+          "rate": 1.0
+        },
+        "identification_all_cases": {
+          "n": 14,
+          "d": 24,
+          "rate": 0.5833333333333334
+        },
+        "false_matches_per_accepted": {
+          "n": 3,
+          "d": 17,
+          "rate": 0.17647058823529413
+        },
+        "coverage": {
+          "n": 17,
+          "d": 24,
+          "rate": 0.7083333333333334
+        },
+        "absent_false_accept": {
+          "n": 3,
+          "d": 6,
+          "rate": 0.5
+        },
+        "duplicate_abstention": {
+          "n": 3,
+          "d": 3,
+          "rate": 1.0
+        },
+        "calibration": {
+          "brier": 0.14658971951171504,
+          "ece_5bins": 0.1117516382051965,
+          "bins": [
+            {
+              "lower": 0.2,
+              "count": 7,
+              "confidence": 0.29907437296286776,
+              "accuracy": 0.14285714285714285
+            },
+            {
+              "lower": 0.6000000000000001,
+              "count": 14,
+              "confidence": 0.7075475129109655,
+              "accuracy": 0.7857142857142857
+            },
+            {
+              "lower": 0.8,
+              "count": 3,
+              "confidence": 0.8352720376872803,
+              "accuracy": 1.0
+            }
+          ]
+        }
+      },
+      "edit_token_nbest": {
+        "threshold_from_validation": 0.5,
+        "calibration_weights": [
+          -1.168161437861054,
+          1.6422467029539736,
+          1.4938068515353555,
+          -1.4088283262690575
+        ],
+        "unique_exact_top1": {
+          "n": 12,
+          "d": 15,
+          "rate": 0.8
+        },
+        "top1_present": {
+          "n": 15,
+          "d": 15,
+          "rate": 1.0
+        },
+        "top3_present": {
+          "n": 15,
+          "d": 15,
+          "rate": 1.0
+        },
+        "identification_all_cases": {
+          "n": 14,
+          "d": 24,
+          "rate": 0.5833333333333334
+        },
+        "false_matches_per_accepted": {
+          "n": 3,
+          "d": 17,
+          "rate": 0.17647058823529413
+        },
+        "coverage": {
+          "n": 17,
+          "d": 24,
+          "rate": 0.7083333333333334
+        },
+        "absent_false_accept": {
+          "n": 3,
+          "d": 6,
+          "rate": 0.5
+        },
+        "duplicate_abstention": {
+          "n": 3,
+          "d": 3,
+          "rate": 1.0
+        },
+        "calibration": {
+          "brier": 0.14658971951171504,
+          "ece_5bins": 0.1117516382051965,
+          "bins": [
+            {
+              "lower": 0.2,
+              "count": 7,
+              "confidence": 0.29907437296286776,
+              "accuracy": 0.14285714285714285
+            },
+            {
+              "lower": 0.6000000000000001,
+              "count": 14,
+              "confidence": 0.7075475129109655,
+              "accuracy": 0.7857142857142857
+            },
+            {
+              "lower": 0.8,
+              "count": 3,
+              "confidence": 0.8352720376872803,
+              "accuracy": 1.0
+            }
+          ]
+        }
+      },
+      "with_phonetic": {
+        "threshold_from_validation": 0.5,
+        "calibration_weights": [
+          -1.2634291622943545,
+          1.6322827171659342,
+          1.5773702906451177,
+          -1.3887857394728997
+        ],
+        "unique_exact_top1": {
+          "n": 12,
+          "d": 15,
+          "rate": 0.8
+        },
+        "top1_present": {
+          "n": 15,
+          "d": 15,
+          "rate": 1.0
+        },
+        "top3_present": {
+          "n": 15,
+          "d": 15,
+          "rate": 1.0
+        },
+        "identification_all_cases": {
+          "n": 14,
+          "d": 24,
+          "rate": 0.5833333333333334
+        },
+        "false_matches_per_accepted": {
+          "n": 3,
+          "d": 17,
+          "rate": 0.17647058823529413
+        },
+        "coverage": {
+          "n": 17,
+          "d": 24,
+          "rate": 0.7083333333333334
+        },
+        "absent_false_accept": {
+          "n": 3,
+          "d": 6,
+          "rate": 0.5
+        },
+        "duplicate_abstention": {
+          "n": 3,
+          "d": 3,
+          "rate": 1.0
+        },
+        "calibration": {
+          "brier": 0.14917943299635172,
+          "ece_5bins": 0.10636789247886995,
+          "bins": [
+            {
+              "lower": 0.2,
+              "count": 7,
+              "confidence": 0.28626492670568526,
+              "accuracy": 0.14285714285714285
+            },
+            {
+              "lower": 0.6000000000000001,
+              "count": 14,
+              "confidence": 0.707875332967913,
+              "accuracy": 0.7857142857142857
+            },
+            {
+              "lower": 0.8,
+              "count": 3,
+              "confidence": 0.8469234686320452,
+              "accuracy": 1.0
+            }
+          ]
+        }
+      }
+    }
+  }
+}

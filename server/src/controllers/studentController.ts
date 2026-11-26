@@ -663,16 +663,18 @@ export const getStudentGrowthStats = async (req: Request, res: Response) => {
 };
 
 export const getClassAverageStats = async (req: Request, res: Response) => {
+    const actor = req.user;
+    if (!actor?.id || !actor.instituteId) return res.status(401).json({ error: 'Unauthorized' });
     try {
-        const instituteId = req.user.instituteId;
+        const { instituteId } = actor;
 
         // Fetch all tests for this institute including their marks
         const tests = await prisma.test.findMany({
             where: {
-                instituteId
+                instituteId, institute: { admins: { some: { id: actor.id } } },
             },
             include: {
-                marks: true
+                marks: { where: { student: { instituteId } }, select: { score: true } }
             }
         });
 
@@ -762,11 +764,13 @@ export const searchStudents = async (req: Request, res: Response) => {
 
 export const getStudentProfile = async (req: Request, res: Response) => {
     const { id } = req.params;
+    const actor = req.user;
+    if (!actor?.id || !actor.instituteId) return res.status(401).json({ error: 'Unauthorized' });
     try {
-        const instituteId = req.user.instituteId;
+        const { instituteId } = actor;
 
-        const student = await prisma.student.findUnique({
-            where: { id: String(id) },
+        const student = await prisma.student.findFirst({
+            where: { id: String(id), instituteId, institute: { admins: { some: { id: actor.id } } } },
             select: {
                 id: true,
                 humanId: true,
@@ -794,6 +798,7 @@ export const getStudentProfile = async (req: Request, res: Response) => {
                     select: { enrollmentId: true, coverageMonth: true, payment: { select: { status: true } } }
                 },
                 marks: {
+                    where: { test: { instituteId } },
                     select: {
                         id: true,
                         score: true,
@@ -809,9 +814,6 @@ export const getStudentProfile = async (req: Request, res: Response) => {
             return res.status(404).json({ error: 'Student not found' });
         }
 
-        if (student.instituteId !== instituteId) {
-            return res.status(403).json({ error: 'Unauthorized' });
-        }
 
         const config = student.institute?.config as { registrationForm?: { fields?: unknown } } | null;
         const registrationFields = Array.isArray(config?.registrationForm?.fields)

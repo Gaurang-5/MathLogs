@@ -1,0 +1,14 @@
+{
+  "version": "5b.1",
+  "training": "Original training families only. Original validation selects fixed global score cutoffs. Original test is regression.",
+  "holdout": "Construct a new task design per family after model code and protocol freeze. Holdout starts with frozen source SHA-256. Keep new labels out of fitting, cutoffs and feature definitions. No teacher labels.",
+  "inputs": "Student-facing question text only. Fixed curriculum taxonomy and concept glosses. No gold chapter, task ID, source split or difficulty in prediction.",
+  "variants": ["original rules","original frozen E5 logistic heads","char-word logistic unweighted","char-word logistic weighted","mathematical features plus sparse lexical","definition cosine","combined labels","predicted chapter constraint"],
+  "conceptThresholds": [0.20,0.30,0.40,0.50,0.60],
+  "thresholdObjective": "Maximum validation concept macro F1 with ties resolved by larger threshold; all 12 labels in denominator. All held-out variants and all thresholds reported. Empty prediction abstains.",
+  "chapter": "Compare E5, char-word, E5 with definition and lexical heads, and confidence margin of 0.10. Explicit chapter takes precedence only with trusted named chapter; separate synthetic identifiers control.",
+  "difficulty": "Original 1-3 ordinal targets. Compare train median, original rules, cumulative logistic, rounded Ridge on interpretable text-only structural counts.",
+  "cognitive": "Six-way multinomial logistic on sparse lexical and mathematical features, with optional margin of 0.10; abstentions count as misses for macro F1.",
+  "primary": "Original first concept treated as designated primary only as exploratory proxy. Independently constructed holdout has explicit assessed and supporting lists. Supporting skills require independent verification.",
+  "decision": "Keep original Phase 5 thresholds and teacher evaluation requirement. No runtime promotion."
+}

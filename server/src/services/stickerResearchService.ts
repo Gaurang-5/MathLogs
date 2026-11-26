@@ -3,12 +3,16 @@ import { prisma } from '../prisma';
 import { secureLogger } from '../utils/secureLogger';
 import { deleteStickerResearchImage, storeStickerResearchImage } from '../utils/stickerResearchStorage';
 
-const enabled = () => process.env.STICKER_RESEARCH_COLLECTION_ENABLED === 'true';
-const consentReference = () => process.env.STICKER_RESEARCH_CONSENT_REFERENCE?.trim() || 'owner-confirmed-2026-10-20';
-const retentionDays = () => {
-  const parsed = Number(process.env.STICKER_RESEARCH_RETENTION_DAYS || 365);
-  return Number.isFinite(parsed) && parsed > 0 ? Math.min(Math.floor(parsed), 3650) : 365;
-};
+type ResearchActor = { instituteId: string; teacherId: string; supportSessionId?: string };
+
+function researchSettings(actor: ResearchActor) {
+  if (process.env.STICKER_RESEARCH_COLLECTION_ENABLED !== 'true' || !actor.instituteId || !actor.teacherId || actor.supportSessionId) return;
+  const institutes = (process.env.STICKER_RESEARCH_ALLOWED_INSTITUTE_IDS ?? '').split(',').map(id => id.trim());
+  const consentReference = process.env.STICKER_RESEARCH_CONSENT_REFERENCE?.trim();
+  const retentionDays = Number(process.env.STICKER_RESEARCH_RETENTION_DAYS ?? '30');
+  if (!institutes.includes(actor.instituteId) || !consentReference || !Number.isInteger(retentionDays) || retentionDays < 1 || retentionDays > 3650) return;
+  return { consentReference, retentionDays };
+}
 
 const cleanLabel = (value: unknown, fallback: string, max = 255) => {
   const label = typeof value === 'string' ? value.trim() : '';
@@ -23,10 +27,8 @@ export function normalizeClientPlatform(value: unknown) {
   return ['web', 'ios', 'android'].includes(String(value)) ? String(value) : 'unknown';
 }
 
-export async function recordStickerResearchCapture(input: {
+export async function recordStickerResearchCapture(input: ResearchActor & {
   id?: string;
-  instituteId: string;
-  teacherId: string;
   teacherName: string;
   image: Buffer;
   contentType: string;
@@ -36,15 +38,19 @@ export async function recordStickerResearchCapture(input: {
   ocrElapsedMs: number;
   cacheHit: boolean;
 }) {
-  if (!enabled()) return undefined;
+  const settings = researchSettings(input);
+  if (!settings) return undefined;
   const id = typeof input.id === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(input.id)
     ? input.id : crypto.randomUUID();
   let storageKey: string | undefined;
   try {
-    const institute = await prisma.institute.findUnique({ where: { id: input.instituteId }, select: { name: true } });
+    const institute = await prisma.institute.findFirst({
+      where: { id: input.instituteId, admins: { some: { id: input.teacherId } } },
+      select: { name: true },
+    });
     if (!institute) return undefined;
     storageKey = await storeStickerResearchImage({ body: input.image, contentType: input.contentType });
-    const retentionUntil = new Date(Date.now() + retentionDays() * 24 * 60 * 60 * 1000);
+    const retentionUntil = new Date(Date.now() + settings.retentionDays * 24 * 60 * 60 * 1000);
     const row = await prisma.stickerResearchCapture.create({ data: {
       id,
       instituteId: input.instituteId,
@@ -62,7 +68,7 @@ export async function recordStickerResearchCapture(input: {
       ocrReason: input.ocrResult?.reason ? cleanLabel(input.ocrResult.reason, '', 120) : null,
       ocrElapsedMs: Math.max(0, Math.min(Math.round(input.ocrElapsedMs), 120000)),
       cacheHit: input.cacheHit,
-      consentReference: consentReference(),
+      consentReference: settings.consentReference,
       retentionUntil,
     } });
     return row.id;
@@ -73,9 +79,8 @@ export async function recordStickerResearchCapture(input: {
   }
 }
 
-export async function finalizeStickerResearchCapture(input: {
+export async function finalizeStickerResearchCapture(input: ResearchActor & {
   id: unknown;
-  teacherId: string;
   student: { id: string; humanId: string | null; name: string; enrollments?: Array<{ batchId: string; batch: { name: string } }> };
   test: { id: string; name: string; maxMarks: number; batchId: string | null; batches?: Array<{ id: string }> };
   finalScore: number;
@@ -83,15 +88,16 @@ export async function finalizeStickerResearchCapture(input: {
   identitySource: unknown;
   wasOverwrite: boolean;
 }) {
-  if (!enabled() || typeof input.id !== 'string') return;
-  const capture = await prisma.stickerResearchCapture.findFirst({ where: { id: input.id, teacherId: input.teacherId } });
-  if (!capture || capture.completedAt) return;
+  if (!researchSettings(input) || typeof input.id !== 'string') return;
+  const where = { id: input.id, instituteId: input.instituteId, teacherId: input.teacherId, completedAt: null, retentionUntil: { gt: new Date() } };
+  const capture = await prisma.stickerResearchCapture.findFirst({ where, select: { ocrScore: true } });
+  if (!capture) return;
   const ocrNumeric = capture.ocrScore != null && /^\d+(?:\.\d+)?(?:\/\d+(?:\.\d+)?)?$/.test(capture.ocrScore)
     ? Number(capture.ocrScore.split('/')[0]) : null;
   const allowedBatchIds = new Set([...(input.test.batches?.map(batch => batch.id) ?? []), ...(input.test.batchId ? [input.test.batchId] : [])]);
   const enrollment = input.student.enrollments?.find(item => allowedBatchIds.size === 0 || allowedBatchIds.has(item.batchId)) ?? input.student.enrollments?.[0];
   const duration = Number(input.reviewDurationMs);
-  await prisma.stickerResearchCapture.update({ where: { id: capture.id }, data: {
+  await prisma.stickerResearchCapture.updateMany({ where, data: {
     studentId: input.student.id,
     studentHumanId: input.student.humanId,
     studentName: cleanLabel(input.student.name, 'Unknown student'),
@@ -110,20 +116,23 @@ export async function finalizeStickerResearchCapture(input: {
   } });
 }
 
-export async function markStickerResearchOutcome(input: { id: string; teacherId: string; outcome: string }) {
-  if (!enabled() || !['RETAKE', 'CANCELLED'].includes(input.outcome)) return;
+export async function markStickerResearchOutcome(input: ResearchActor & { id: string; outcome: string }) {
+  if (!researchSettings(input) || !['RETAKE', 'CANCELLED'].includes(input.outcome)) return;
   await prisma.stickerResearchCapture.updateMany({
-    where: { id: input.id, teacherId: input.teacherId, completedAt: null },
+    where: { id: input.id, instituteId: input.instituteId, teacherId: input.teacherId, completedAt: null, retentionUntil: { gt: new Date() } },
     data: { outcome: input.outcome, completedAt: new Date() },
   });
 }
 
 export async function purgeExpiredStickerResearchCaptures() {
-  if (!enabled()) return;
   const expired = await prisma.stickerResearchCapture.findMany({ where: { retentionUntil: { lte: new Date() } }, select: { id: true, storageKey: true } });
   for (const row of expired) {
-    await deleteStickerResearchImage(row.storageKey);
-    await prisma.stickerResearchCapture.delete({ where: { id: row.id } });
+    try {
+      await deleteStickerResearchImage(row.storageKey);
+      await prisma.stickerResearchCapture.deleteMany({ where: { id: row.id } });
+    } catch (error) {
+      secureLogger.error('[Sticker research] Expired capture deletion failed.', { error: String(error) });
+    }
   }
 }
 

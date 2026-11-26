@@ -59,10 +59,11 @@ export async function sendStudentAlertForStudent<T>(
   studentId: string,
   sender: (recipient: string) => Promise<T>,
   client?: StudentAlertLookup,
+  instituteId?: string,
 ): Promise<{ attempted: number; delivered: number; failed: number }> {
   const lookup = client ?? (await import('../prisma')).prisma as unknown as StudentAlertLookup;
   const student = await lookup.student.findFirst({
-    where: { id: studentId },
+    where: { id: studentId, ...(instituteId ? { instituteId } : {}) },
     select: { parentWhatsapp: true, additionalData: true, institute: { select: { config: true } } },
   });
   if (!student) return { attempted: 0, delivered: 0, failed: 0 };

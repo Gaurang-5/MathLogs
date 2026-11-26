@@ -3,6 +3,7 @@ import { prisma } from '../prisma';
 import { heartbeatManager } from '../utils/redis';
 import { autoFinalizeExpiredSubmissions } from './studentPortalController';
 import { secureLogger } from '../utils/secureLogger';
+import { examInstituteScope } from '../services/markWriteService';
 
 
 
@@ -15,16 +16,14 @@ const SCORE_BINS = [
 ];
 
 export const getOnlineQuizAnalytics = async (req: Request, res: Response) => {
+    const actor = req.user;
+    if (!actor?.id || !actor.instituteId) return res.status(401).json({ error: 'Unauthorized' });
     try {
         const quizId = String(req.params.id);
-        const teacherId = req.user?.id;
-        const instituteId = req.user?.instituteId;
-
-        // Auto-finalize any expired submissions to update database state before aggregates
-        await autoFinalizeExpiredSubmissions(quizId);
+        const quizScope = { id: quizId, teacherId: actor.id, ...examInstituteScope(actor) };
 
         const quiz = await prisma.onlineQuiz.findFirst({
-            where: { id: quizId, teacherId, instituteId },
+            where: quizScope,
             select: { id: true, title: true, totalMarks: true }
         });
 
@@ -32,8 +31,10 @@ export const getOnlineQuizAnalytics = async (req: Request, res: Response) => {
             return res.status(404).json({ error: 'Quiz not found' });
         }
 
+        await autoFinalizeExpiredSubmissions(quizId, { instituteId: actor.instituteId, teacherId: actor.id });
+        const submissionsScope = { quiz: quizScope, student: { instituteId: actor.instituteId } };
         const submittedWhere = {
-            quizId,
+            ...submissionsScope,
             submittedAt: { not: null }
         };
 
@@ -50,7 +51,7 @@ export const getOnlineQuizAnalytics = async (req: Request, res: Response) => {
                 select: { id: true, score: true }
             }),
             prisma.quizQuestion.findMany({
-                where: { quizId },
+                where: { quiz: quizScope },
                 select: {
                     id: true,
                     questionText: true,
@@ -67,7 +68,7 @@ export const getOnlineQuizAnalytics = async (req: Request, res: Response) => {
             }),
             prisma.quizSubmission.findMany({
                 where: {
-                    quizId,
+                    ...submissionsScope,
                     cheatingEvents: { some: {} }
                 },
                 select: {
@@ -150,16 +151,14 @@ export const getOnlineQuizAnalytics = async (req: Request, res: Response) => {
 };
 
 export const getLiveQuizStatus = async (req: Request, res: Response) => {
+    const actor = req.user;
+    if (!actor?.id || !actor.instituteId) return res.status(401).json({ error: 'Unauthorized' });
     try {
         const quizId = String(req.params.id);
-        const teacherId = req.user?.id;
-        const instituteId = req.user?.instituteId;
-
-        // Auto-finalize any expired submissions to clean up database state before fetching
-        await autoFinalizeExpiredSubmissions(quizId);
+        const quizScope = { id: quizId, teacherId: actor.id, ...examInstituteScope(actor) };
 
         const quiz = await prisma.onlineQuiz.findFirst({
-            where: { id: quizId, teacherId, instituteId },
+            where: quizScope,
             select: {
                 id: true,
                 title: true,
@@ -175,8 +174,9 @@ export const getLiveQuizStatus = async (req: Request, res: Response) => {
             return res.status(404).json({ error: 'Quiz not found' });
         }
 
+        await autoFinalizeExpiredSubmissions(quizId, { instituteId: actor.instituteId, teacherId: actor.id });
         const submissions = await prisma.quizSubmission.findMany({
-            where: { quizId },
+            where: { quiz: quizScope, student: { instituteId: actor.instituteId } },
             select: {
                 id: true,
                 startedAt: true,
@@ -274,15 +274,16 @@ export const getLiveQuizStatus = async (req: Request, res: Response) => {
 };
 
 export const unlockQuizSubmission = async (req: Request, res: Response) => {
+    const actor = req.user;
+    if (!actor?.id || !actor.instituteId) return res.status(401).json({ error: 'Unauthorized' });
     try {
         const quizId = req.params.id as string;
         const submissionId = req.params.submissionId as string;
-        const teacherId = req.user?.id;
-        const instituteId = req.user?.instituteId;
+        const quizScope = { id: quizId, teacherId: actor.id, ...examInstituteScope(actor) };
 
         // Verify teacher owns the quiz
         const quiz = await prisma.onlineQuiz.findFirst({
-            where: { id: quizId, teacherId, instituteId }
+            where: quizScope
         });
 
         if (!quiz) {
@@ -290,9 +291,8 @@ export const unlockQuizSubmission = async (req: Request, res: Response) => {
         }
 
         // Verify the submission exists for this quiz
-        const submission = await prisma.quizSubmission.findFirst({
-            where: { id: submissionId, quizId }
-        });
+        const submissionScope = { id: submissionId, quiz: quizScope, student: { instituteId: actor.instituteId } };
+        const submission = await prisma.quizSubmission.findFirst({ where: submissionScope });
 
         if (!submission) {
             return res.status(404).json({ error: 'Submission not found' });
@@ -300,7 +300,7 @@ export const unlockQuizSubmission = async (req: Request, res: Response) => {
 
         // Delete all cheating events for this submission to reset the lock
         await prisma.cheatingEvent.deleteMany({
-            where: { submissionId }
+            where: { submission: submissionScope }
         });
 
         res.json({ success: true, message: 'Student attempt unlocked and warnings reset.' });

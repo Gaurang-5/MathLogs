@@ -40,7 +40,7 @@ afterEach(() => {
 });
 
 test('queues a WhatsApp test report when the student has no email address', async () => {
-    replaceMethod(prisma.test, 'findUnique', (async () => ({
+    replaceMethod(prisma.test, 'findFirst', (async () => ({
         id: 'test-1',
         name: 'Test 1',
         subject: 'Math',
@@ -52,21 +52,22 @@ test('queues a WhatsApp test report when the student has no email address', asyn
         batchId: 'batch-1',
         batches: [{ id: 'batch-1' }],
         institute: { name: 'Example Coaching' },
-    }) as never) as typeof prisma.test.findUnique);
+    }) as never) as typeof prisma.test.findFirst);
 
-    replaceMethod(prisma.student, 'findMany', (async () => ([{
+    replaceMethod(prisma.admin, 'findFirst', (async () => ({ role: 'TEACHER' }) as never) as typeof prisma.admin.findFirst);
+    replaceMethod(prisma.student, 'findMany', (async ({ where }) => {
+        assert.deepEqual(where, { instituteId: 'institute-1', enrollments: { some: {
+            instituteId: 'institute-1', status: 'ACTIVE', batchId: { in: ['batch-1', 'batch-1'] },
+            batch: { instituteId: 'institute-1', OR: [{ teacherId: 'teacher-1' }, { teacherId: null }] },
+        } } });
+        return [{
         id: 'student-1',
         name: 'Aarav',
         parentEmail: null,
         parentWhatsapp: '9876543210',
         marks: [{ score: 9 }],
-    }] as never)) as typeof prisma.student.findMany);
-
-    replaceMethod(prisma.student, 'findFirst', (async () => ({
-        parentWhatsapp: '9876543210',
-        additionalData: null,
-        institute: { config: null },
-    }) as never) as typeof prisma.student.findFirst);
+        }] as never;
+    }) as typeof prisma.student.findMany);
 
     const createdJobs: Array<Record<string, unknown>> = [];
     replaceMethod(prisma.whatsappJob, 'create', (async ({ data }: { data: Record<string, unknown> }) => {

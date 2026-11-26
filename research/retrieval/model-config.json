@@ -1,0 +1,53 @@
+{
+  "e5": {
+    "modelId": "intfloat/multilingual-e5-small",
+    "revision": "614241f622f53c4eeff9890bdc4f31cfecc418b3",
+    "license": "MIT",
+    "task": "embedding",
+    "dimensions": 384,
+    "maxLength": 512,
+    "queryPrefix": "query: ",
+    "documentPrefix": "passage: ",
+    "files": {
+      "model.safetensors": "1a55775f53449dac10a2bcbc312469fac40b96d53198c407081a831f81c98477",
+      "config.json": "60a2a84020f1d74cc53ea9e8c4e91cf4af6c2b68",
+      "tokenizer.json": "0b44a9d7b51c3c62626640cda0e2c2f70fdacdc25bbbd68038369d14ebdf4c39",
+      "tokenizer_config.json": "059214673d9d6d2ee319411e2ffec8c024b816d5",
+      "special_tokens_map.json": "e0b1d18ecd0ae4ff1d47bd297d910c0cf83e504b",
+      "sentencepiece.bpe.model": "cfc8146abe2a0488e9e2a0c56de7952f7c11ab059eca145a0a727afce0db2865"
+    }
+  },
+  "minilm": {
+    "modelId": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+    "revision": "e8f8c211226b894fcb81acc59f3b34ba3efd5f42",
+    "license": "Apache-2.0",
+    "task": "embedding",
+    "dimensions": 384,
+    "maxLength": 128,
+    "queryPrefix": "",
+    "documentPrefix": "",
+    "files": {
+      "model.safetensors": "eaa086f0ffee582aeb45b36e34cdd1fe2d6de2bef61f8a559a1bbc9bd955917b",
+      "config.json": "c06d5b49495f044e6380e68a60538be17a6bd5d1",
+      "tokenizer.json": "2c3387be76557bd40970cec13153b3bbf80407865484b209e655e5e4729076b8",
+      "tokenizer_config.json": "3c1b565ae10a15a1d0c31096f834af2fd9359e91",
+      "special_tokens_map.json": "2ea7ad0e45a9d1d1591782ba7e29a703d0758831",
+      "sentencepiece.bpe.model": "cfc8146abe2a0488e9e2a0c56de7952f7c11ab059eca145a0a727afce0db2865"
+    }
+  },
+  "mmarco": {
+    "modelId": "cross-encoder/mmarco-mMiniLMv2-L12-H384-v1",
+    "revision": "1427fd652930e4ba29e8149678df786c240d8825",
+    "license": "Apache-2.0",
+    "task": "reranker",
+    "maxLength": 256,
+    "files": {
+      "model.safetensors": "5daeca2481a76b5976a2bdc32f0a78532b6716da4f8cd3ff59460ef8d2f359b4",
+      "config.json": "43ac97f1bef372d4f1d30a32f9a84baffcf6575d",
+      "tokenizer.json": "62c24cdc13d4c9952d63718d6c9fa4c287974249e16b7ade6d5a85e7bbb75626",
+      "tokenizer_config.json": "b59159d44c6bd4b1d9f7ae4f8da028da4238e06e",
+      "special_tokens_map.json": "2ea7ad0e45a9d1d1591782ba7e29a703d0758831",
+      "sentencepiece.bpe.model": "cfc8146abe2a0488e9e2a0c56de7952f7c11ab059eca145a0a727afce0db2865"
+    }
+  }
+}

@@ -1,0 +1,21 @@
+# Phase 4C deployment decision
+
+**A. Retain existing lexical and structured search.** Keep the natural-language endpoint gated for synthetic and authorized teacher content. Keep both embedding variants and the reranker in the offline workspace.
+
+The held-out exact and teacher-timestamp cases met the safety gates. The experimental endpoint produced zero disclosures after the corpus authorization fixture was corrected and rejected 47 of 48 no-match cases. It fell below the 85% recall@5 target in English, Hindi and Hinglish. Even the stronger offline BM25 implementation missed the threshold in all three languages. The best raw hybrid improved aggregate recall by 1.34 percentage points over BM25 and accepted every negative. Gated fusion lost more recall than the raw hybrid gained. Reranking failed the precommitted nDCG lift and added about 77 ms to the CPU P95 for up to eight pairs. [Model comparison](RETRIEVAL_MODEL_COMPARISON.md), [frozen configuration](../../research/retrieval/experiment.json).
+
+| Scope | Decision | Evidence required to change it |
+| --- | --- | --- |
+| Phase 4D Student Copilot development | **CONDITIONAL GO** for synthetic, evidence-only tool and UI development after phase review. | Tool- and claim-level citation tests, an approved corpus, negative testing and grounded evaluation against independently judged teacher queries. The Phase 4C retrieval results do not authorize a student-facing generative rollout. |
+| Semantic retrieval production deployment | **NO-GO** | At least 85% recall@5 in every promoted language, 95% negative rejection, zero access failures, a meaningful incremental gain, authorized data, cleared model use and production-like staging measurements. |
+| Live YouTube integration | **NO-GO** | Isolated staging and private R2 verification, connector policy and commercial approval, channel authorization, transport setup, revocation and playback validation. The Phase 4B gates still apply. |
+
+## Architecture and cost
+
+The live application remains Express, Prisma and PostgreSQL with the same tenant, enrollment, rights, publication and retention rules. The standalone learner search is a read-only bounded SQL service under the existing student portal. It can supply evidence to a future read-only Copilot tool and to other product workflows that apply their own caller and audience policy. Staff quiz references and answer keys retain their existing permissions. Student practice uses published teacher-authored resources.
+
+Local PostgreSQL 16 exposed `pg_trgm` in `pg_available_extensions` and had no `vector` extension available. Production and staging extension availability is unresolved. The offline prototype stores versioned float32 arrays attached to source IDs and revision hashes. It checks eligibility before vector scoring and drops missing or changed sources. This supports the present comparison without a production Python service, a vector database or a schema migration. If a later benchmark justifies vector search, first verify pgvector availability in isolated staging. Evaluate exact tenant-scoped vectors before deciding whether filtered approximate search is necessary.
+
+Inference spending in this phase was zero. The costs observed were local compute time and memory. The 252-resource CPU run processed 133.87 E5 documents/s and 140.68 MiniLM documents/s. The low-batch update proxy took roughly 14 ms per document. E5 MPS provided higher batch throughput and a wider query latency tail on this Mac. CPU is the reference deployment path for any later compatibility test. At one float32 vector per resource, 100,000 384-dimensional vectors would occupy 153.6 MB before indexes, row overhead and backups. Chunking increases this figure in proportion to the number of indexed units. The benchmark has no production traffic or hosting-cost estimate.
+
+Enable the local server flag only on nonproduction installs with both the existing library allowlist and the additional retrieval allowlist set to the approved institutes. Disable the server flag to cut access. Rebuild the web client with its retrieval flag off to remove the interface. Existing resource search, grants, publishing and YouTube feature flags continue to use their established paths. Phase 4C adds no persistent vector store to purge. [Live YouTube validation plan](YOUTUBE_LIVE_VALIDATION_PLAN.md).

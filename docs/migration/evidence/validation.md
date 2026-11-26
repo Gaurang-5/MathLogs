@@ -1,0 +1,16 @@
+# M0 validation record
+
+Run on 25 November 2026 against local MathLogs at `a86a36b` plus in-progress worktree files. No application code was authored for M0. Temporary probes lived outside the repository. All PostgreSQL validation used isolated synthetic or empty databases and fixture-only configuration.
+
+| Check | Observed result |
+| --- | --- |
+| Source scan | [280 route registrations](api-endpoints.csv), with 10 in the application entry, 160 in the primary router, 44 in Super Admin, 15 in the student portal router, 29 in marketplace and 22 mounted learning registrations. [Repository source/test index](source-inventory.csv) · [Literal environment references](environment-references.csv) |
+| Prisma | 38 migration directories in complete recorded order plus one standalone SQL file. UTF-8 replay and restore compared normalized schema DDL and 38 migration ledger rows. Attached [revision inventory](migration-history.csv) and [schema comparison](prisma-diff.txt). |
+| Dependency / ASGI | CPython 3.13.14, uv 0.11.23, local PostgreSQL 16.10. Dependency lock checked in scratch. ORM reflection and async `SELECT 1` health with Pydantic serialization and OpenAPI succeeded using HTTPX ASGITransport. [Candidate versions](stack-results.json) |
+| Node 22.23.5 targeted | 83 passed, 2 failed. Coverage includes exam/mark authority, quiz job privacy, fee calculations, fee mode, API and plan/billing contracts and AI units. Both failures were in `feeSecurity.test.ts`, in the valid global installment and multiple active enrollment payment cases. Expected 200, received 403. |
+| Node 22.23.5 PostgreSQL fixtures | Bulk marks 8/8, library 9/9, YouTube 8/8, retrieval 6/6, Copilot 7/7. Node tests count nested tests as reported by TAP. Integration tests used approved local fixture paths/names. |
+| Earlier exploratory results | Node 26 reported 61 passed and 3 failed in a smaller targeted set. The third failure was an app import error from an earlier local Copilot implementation applying Zod `.pick()` to a refined schema. A later local revision moved the schema into `copilotContract.ts`. The final Node 22 test suite imported the app successfully. This audit made no runtime fixes. |
+| Web type-check | 136 diagnostics under Node 22 and Node 26 with the installed workspace TypeScript compiler. The phase record's 135 is historical. [Captured baseline](web-typecheck.txt) |
+| Heroku | Current repository configuration reviewed. Read-only Heroku stack/buildpacks CLI metadata could not be retrieved because the session is unauthenticated. |
+
+For reproduction, use Node 22 with the workspace dependencies and an isolated shell with `NODE_ENV=test`, a synthetic `JWT_SECRET`, and a disposable local PostgreSQL URL. Deploy the existing migrations with Prisma to a new UTF-8 database, then compare a schema-only dump and the ordered migration ledger after restoring to another empty UTF-8 database. For the AI PostgreSQL suites use their test-specific variables and guarded database names/socket patterns. Run the web compiler from `client/` with `tsc -b --pretty false --incremental false`. Python probe versions are recorded in the JSON beside this document. Application parity, full legacy suite, production-like load, signed mobile builds, staging providers and release validation are outside the M0 verification.

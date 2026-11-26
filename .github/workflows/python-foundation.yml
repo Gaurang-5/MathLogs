@@ -1,0 +1,47 @@
+name: Python foundation
+
+on:
+  pull_request:
+    paths:
+      - "backend/**"
+      - "server/prisma/**"
+      - "server/package*.json"
+      - ".github/workflows/python-foundation.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  foundation:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+      - uses: astral-sh/setup-uv@v7
+        with:
+          version: "0.11.23"
+      - name: Install PostgreSQL fixture tools
+        run: sudo apt-get update && sudo apt-get install -y postgresql-16
+      - name: Install locked dependencies
+        run: |
+          npm ci --prefix server --ignore-scripts
+          cd backend
+          uv sync --locked
+      - name: Audit and test the foundation
+        working-directory: backend
+        env:
+          M1_POSTGRES_BIN: /usr/lib/postgresql/16/bin
+        run: |
+          uv run --locked ruff check
+          uv run --locked ruff format --check
+          uv run --locked mypy
+          fixture=$(bash scripts/postgres.sh start)
+          trap 'bash scripts/postgres.sh stop "$fixture"' EXIT
+          source "$fixture/env"
+          export MATHLOGS_ENVIRONMENT=test
+          uv run --locked python -m scripts.schema_check
+          uv run --locked pytest

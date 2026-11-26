@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">MathLogs</string>
+    <string name="welcome_title">Your classes, clearly organised.</string>
+    <string name="welcome_description">A place for teaching, learning and progress.</string>
+</resources>

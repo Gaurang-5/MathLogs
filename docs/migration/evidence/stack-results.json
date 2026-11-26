@@ -1,0 +1,31 @@
+{
+  "pins": {
+    "fastapi": "0.165.0",
+    "uvicorn": "0.54.0",
+    "pydantic": "2.14.4",
+    "pydantic-settings": "2.16.3",
+    "sqlalchemy": "2.0.58",
+    "psycopg": "3.3.9",
+    "alembic": "1.20.1",
+    "httpx": "0.28.1",
+    "boto3": "1.44.11",
+    "redis": "7.4.1",
+    "sentry-sdk": "2.77.0",
+    "pytest": "9.2.0",
+    "ruff": "0.17.6",
+    "mypy": "2.4.1"
+  },
+  "postgresql": "16.10 (Homebrew)",
+  "inventory": {
+    "schema-columns.csv": 915,
+    "schema-constraints.csv": 224,
+    "schema-indexes.csv": 311,
+    "schema-enums.csv": 49,
+    "schema-triggers.csv": 7,
+    "schema-functions.csv": 10,
+    "schema-relations.csv": 84,
+    "schema-extensions.csv": 1,
+    "enum_types": 13
+  },
+  "health_openapi_sqlalchemy_async_or_sync": "async ASGI + async PG smoke passed; sync reflection passed"
+}

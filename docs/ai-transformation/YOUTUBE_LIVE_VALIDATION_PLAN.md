@@ -1,0 +1,25 @@
+# YouTube live validation plan
+
+**NO-GO for live integration.** The local phase used fictional channels, a private PostgreSQL socket and mock HTTP responses. None of the gates below was verified in a live environment.
+
+Use one explicitly authorized, institute-controlled staging channel with synthetic video and playlists after the project owner approves live staging. Add a second fixture institute for authorization checks. Assign an owner to each gate and retain evidence in the staging record.
+
+| Gate | Required evidence |
+| --- | --- |
+| Isolated staging | Named staging URL, database, project credentials and allowlisted fixture institute IDs. Confirm that the staging worker and recovery procedures use staging endpoints exclusively. |
+| Private R2 | Verify Phase 4A upload, authorized download and deletion using a dedicated private bucket and scoped staging credentials. Check anonymous access, public domain settings, cross-institute access and deletion after a failed purge. YouTube synchronization itself does not write R2 objects. |
+| Policy and commercial use | Written approval for the approved fields, retention periods, displays, privacy disclosures, use with future child audiences and the commercial offering. Confirm product privacy notice, YouTube terms link, Google permissions link and required attribution on the real UI. |
+| Channel and API access | Record the channel owner’s permission and chosen public or OAuth access mechanism. If OAuth is needed, approve minimum scopes, secured tokens, consent and revocation. Compare the resolved channel ID to the owner-approved channel before a job may run. Verify credential restrictions and current project quota with the staging owner. |
+| Transport and isolation | Add an explicit staging-only allowlist and credential injection to the fixed Google read adapter in a reviewed change. Set origin/egress constraints and transport limits. Test malformed responses, timeouts, duplicate pages, ownership changes and remote quota under adult-authorized synthetic fixtures. Capture sanitized errors and retain no credentials. |
+| Data lifecycle | Exercise application disconnection, Google revocation where applicable, direct deletion requests, expiry and backup deletion. Check API title and caption exclusion from PostgreSQL search, application telemetry, logs, retrieval evaluation and training inputs. Verify that independent teacher revisions survive source revocation with their original rights and lose access to the synchronized video. |
+| Browser playback | Verify status and availability through the Data API, supported privacy-enhanced iframe, required referrer, CSP at the actual web origin, keyboard and responsive player behavior, preserved controls, placement and privacy disclosures. Test starts, ends, deleted videos and blocked embeds. Confirm how the selected access method returns video audience status. Treat missing status as ineligible. YouTube can still block playback when the API reports that embedding is allowed. Check mobile WebView identification separately if it enters scope. |
+| Reliability and cost | Run initial and repeat sync for approved fixture sizes, reconcile console units to local accounting, check project/day quotas, monitor worker and purge lag, observe lease recovery and verify fail-closed enrollment and edition access. Use the existing Phase 4B local benchmark as a comparison point. |
+
+## Staging execution sequence
+
+1. Review the [policy assessment](YOUTUBE_CONNECTOR_POLICY.md) and collect the first four approvals. Until then, run only the local fixture modes documented in the [phase report](PHASE_4B_YOUTUBE_INTEGRATION.md).
+2. Review and merge a separate staging transport proposal. Keep production gated. Obtain a sanctioned channel with a public embeddable video of known duration, a restricted video, more than one playlist page and an item shared across playlists. Confirm the exercise references are independently authored.
+3. Run initial sync and refresh. Change one title and description, remove a playlist member and change one video’s availability with the authorized owner. Verify deduplication, revocation, retry, load, exact location filters, timestamp validation, publication review and authorization. Compare actual quota, latency and error codes with projections.
+4. Disconnect the staging channel, revoke any staging token and reconcile all provider metadata and backups. Record rollout and rollback decisions, evidence, owner and date before considering production.
+
+Key failures that block rollout include unclear channel ownership, an unverified isolated environment, incomplete removal or refreshed availability, a missing child-directed decision, a referrer or CSP fallback that violates policy, and a gap in provider data provenance. Take the integration offline first in any incident and use the approved deletion workflow to remove remaining provider data. [Google developer policies](https://developers.google.com/youtube/terms/developer-policies), [Video status reference](https://developers.google.com/youtube/data/reference/rest/v3/videos).

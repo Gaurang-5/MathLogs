@@ -1,0 +1,7 @@
+# Backend portability
+
+The active checkout runs Express and Prisma. The inspected application source and registered worktrees showed no replacement FastAPI or Drogon application serving the student library. Existing Prisma migrations and unrelated working changes were preserved. Language selection remains open.
+
+The Python standard-library planner accepts a JSON object with Phase 4C parsed entities and bounded prior curriculum fields on stdin. It returns intents, tool names and field origins on stdout. It imports no web framework, database driver or model SDK. The planner runs with Python isolated mode, a limited environment, a bounded output buffer and a deadline. V1 keeps the existing multilingual entity extractor and authorization SQL in the application. Process startup contributes to measured latency. No listening Python service or new schema migration is needed.
+
+A FastAPI implementation could import the planner directly. It would still need an equivalent multilingual parser, bearer-token validation, enrollment and revision filters, bounded conversation storage, timeouts and a validated response projection. Run the same synthetic PostgreSQL suite against both adapters before switching traffic. A C++ implementation could consume the JSON contracts and use the same fixtures. No measured bottleneck in this release justifies a native rewrite. Version and review any future contract changes separately.

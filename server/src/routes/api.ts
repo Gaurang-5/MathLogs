@@ -10,13 +10,14 @@ import { createBatch, createFeeInstallment, deleteBatch, deleteFeeInstallment, d
 import { addStudentManually, approveStudent, archiveStudent, confirmMonthCoverageProfileController, getClassAverageStats, getPendingStudents, getStudentGrowthStats, getStudentProfile, registerStudent, rejectStudent, searchStudents, updateStudent } from '../controllers/studentController';
 import { checkRegistrationStatus } from '../controllers/statusController';
 import { generateStickerSheet } from '../controllers/stickerController';
-import { createTest, getTests, submitMark, getStudentByHumanId, getTestDetails, updateTest, deleteTest, downloadTestReport, getTestEligibleStudents, sendTestResultsEmail, generateAITest, saveOnlineQuiz, getOnlineQuizzes, finalizeOnlineQuiz, downloadOnlineQuizReport, updateOnlineQuiz, deleteOnlineQuiz, downloadOnlineQuizQuestionsPdf, downloadOnlineQuizReportPdf, generateSingleQuestionRoute, generateVariantQuestionRoute, getAITestJobStatus } from '../controllers/testController';
+import { createTest, getTests, submitMark, authorizeMarkReplay, getStudentByHumanId, getTestDetails, updateTest, deleteTest, downloadTestReport, getTestEligibleStudents, sendTestResultsEmail, generateAITest, saveOnlineQuiz, getOnlineQuizzes, finalizeOnlineQuiz, downloadOnlineQuizReport, updateOnlineQuiz, deleteOnlineQuiz, downloadOnlineQuizQuestionsPdf, downloadOnlineQuizReportPdf, generateSingleQuestionRoute, generateVariantQuestionRoute, getAITestJobStatus } from '../controllers/testController';
 import { getOnlineQuizAnalytics, getLiveQuizStatus, unlockQuizSubmission } from '../controllers/analyticsController';
 import { getStudentPaymentOptions, assignFeeInstallment, getFeeSummary, recordPayment, payInstallment, downloadPendingFeesReport, getRecentTransactions, sendFeeReminder, downloadMonthlyReport, getUpiVerifications, approveUpiVerification, rejectUpiVerification, getCustomInvoices, createCustomInvoice, scanReceipt, getFeeInstallmentsList, getPaymentHistory } from '../controllers/feeController';
 import { getDashboardSummary, getFinancialGrowthStats, getInstallmentGrowthStats } from '../controllers/dashboardController';
 import { validateInvite, setupAccount } from '../controllers/inviteController';
 import { createOrder, verifyPayment, trackLead, startTrial, resendSetupLink } from '../controllers/onboardingController';
 import multer from 'multer';
+import { commitBulkRegister, extractBulkRegisterScores, getBulkMarksReview, requireBulkMarks } from '../controllers/bulkMarksController';
 import { processOCR } from '../utils/ocr';
 import { buildGeminiOcrResult } from '../utils/ocrResult';
 import { readOcrCacheFast } from '../utils/ocrTiming';
@@ -201,6 +202,8 @@ router.post('/scan-ocr', authenticateToken as any, ocrLimiter, (req, res, next) 
         next();
     });
 }, async (req, res) => {
+    const actor = req.user;
+    if (!actor?.id || !actor.instituteId) return res.status(401).json({ error: 'Unauthorized' });
     try {
         let imageBuffer: Buffer | string | undefined;
 
@@ -218,12 +221,14 @@ router.post('/scan-ocr', authenticateToken as any, ocrLimiter, (req, res, next) 
 
         // Compute SHA-256 of raw image bytes for deduplication
         const rawBuffer = (req as any).file ? (req as any).file.buffer : Buffer.from(imageBuffer.toString().replace(/^data:image\/[^;]+;base64,/, ''), 'base64');
-        const hash = crypto.createHash('sha256').update('sticker-single-box-v5-gemini35-38:').update(rawBuffer).digest('hex');
+        const cacheNamespace = JSON.stringify(['sticker-single-box-v5-gemini35-38', actor.instituteId]);
+        const hash = crypto.createHash('sha256').update(cacheNamespace).update(rawBuffer).digest('hex');
         const researchInput = {
             id: req.body?.researchCaptureId,
-            instituteId: req.user.instituteId,
-            teacherId: req.user.id,
-            teacherName: req.user.username,
+            instituteId: actor.instituteId,
+            teacherId: actor.id,
+            teacherName: actor.username,
+            supportSessionId: actor.supportSessionId,
             image: rawBuffer,
             contentType: req.file?.mimetype || 'image/jpeg',
             captureSource: req.body?.captureSource,
@@ -360,7 +365,10 @@ router.delete('/tests/:id', authenticateToken as any, deleteTest as any);
 router.post('/tests/:id/send-results', authenticateToken as any, bulkNotifyLimiter, sendTestResultsEmail as any);
 router.get('/tests/:id/download', authenticateToken as any, downloadTestReport as any);
 router.get('/tests/:id/eligible-students', authenticateToken as any, getTestEligibleStudents as any);
-router.post('/marks', authenticateToken as any, teacherMutationIdempotency('UPSERT_MARK') as any, validateRequest(submitMarkSchema), submitMark as any);
+router.get('/tests/:id/bulk-marks', authenticateToken as any, requireBulkMarks, getBulkMarksReview);
+router.post('/tests/:id/bulk-marks/extract', authenticateToken as any, requireBulkMarks, ocrLimiter, extractBulkRegisterScores);
+router.post('/tests/:id/bulk-marks/commit', authenticateToken as any, requireBulkMarks, commitBulkRegister);
+router.post('/marks', authenticateToken as any, teacherMutationIdempotency('UPSERT_MARK', undefined, authorizeMarkReplay) as any, validateRequest(submitMarkSchema), submitMark as any);
 router.post('/sticker-research/:id/outcome', authenticateToken as any, updateStickerResearchOutcome as any);
 
 // Fees

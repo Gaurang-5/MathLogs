@@ -1,0 +1,201 @@
+{
+  "version": 1,
+  "chapters": [
+    "Algebra",
+    "Geometry",
+    "Statistics",
+    "Probability",
+    "Arithmetic"
+  ],
+  "concepts": [
+    "linear equations",
+    "simultaneous equations",
+    "factorization",
+    "quadratic equations",
+    "area",
+    "perimeter",
+    "mean",
+    "median",
+    "probability",
+    "fractions",
+    "percentages",
+    "ratio"
+  ],
+  "items": [
+    {
+      "id": "tiles",
+      "revision": "2346d7f4d6d343947412e62cb443294f59e5f811a3be2262d94966bc4624d9fe",
+      "text": "A rectangle is 7 cm wide and 9 cm long. Find its area.",
+      "exercise": "2.1",
+      "objective": "measure surfaces",
+      "scope": "practice",
+      "suggested": {
+        "chapter": "Geometry",
+        "concepts": [
+          "area"
+        ],
+        "difficulty": 1,
+        "cognitive": "Apply"
+      },
+      "duplicates": [
+        "tiles-format"
+      ]
+    },
+    {
+      "id": "tiles-format",
+      "revision": "48416546cf465d0bdf7886254dccc28cf53806c187b2d6cee20cab725d13b913",
+      "text": "A rectangle is 7 cm wide and 9 cm long.  Find its area.",
+      "exercise": "2.1",
+      "objective": "measure surfaces",
+      "scope": "practice",
+      "suggested": {
+        "chapter": "Geometry",
+        "concepts": [
+          "area"
+        ],
+        "difficulty": 1,
+        "cognitive": "Apply"
+      },
+      "duplicates": [
+        "tiles"
+      ]
+    },
+    {
+      "id": "border",
+      "revision": "133ce39eeade3c9d9483bf3e1c85a5ac951cb6420314dc1306ef254c3176a535",
+      "text": "A rectangle is 7 cm wide and 9 cm long. Find its perimeter.",
+      "exercise": "2.1",
+      "objective": "measure boundaries",
+      "scope": "practice",
+      "suggested": {
+        "chapter": "Geometry",
+        "concepts": [
+          "perimeter"
+        ],
+        "difficulty": 1,
+        "cognitive": "Apply"
+      },
+      "duplicates": []
+    },
+    {
+      "id": "ticket",
+      "revision": "823fa6ef0fde6d564f1bf1768bc262385b4710340bc28b5300e8c1e64603b4aa",
+      "text": "Solve for x when 4x + 7 = 39. Check your result by substitution.",
+      "exercise": "1.1",
+      "objective": "solve a linear equation",
+      "scope": "practice",
+      "suggested": {
+        "chapter": "Algebra",
+        "concepts": [
+          "linear equations"
+        ],
+        "difficulty": 1,
+        "cognitive": "Apply"
+      },
+      "duplicates": []
+    },
+    {
+      "id": "factor",
+      "revision": "b5a7a3aaa5c9256790c15c40029553fdaa76bb1d75cc7fe9896cad16b639445a",
+      "text": "Factorize x² + 9x + 20 and describe how the coefficients guide your choice.",
+      "exercise": "1.2",
+      "objective": "factor a polynomial",
+      "scope": "practice",
+      "suggested": {
+        "chapter": "Algebra",
+        "concepts": [
+          "factorization",
+          "quadratic equations"
+        ],
+        "difficulty": 2,
+        "cognitive": "Apply"
+      },
+      "duplicates": []
+    },
+    {
+      "id": "joint",
+      "revision": "448c2fe466f91928cdc7ae2eaf67d5f1b6e3d1b3faaa86c706d62047092ecb0e",
+      "text": "Use simultaneous equations to find two numbers with sum 13 and difference 3.",
+      "exercise": "1.3",
+      "objective": "solve a system",
+      "scope": "practice",
+      "suggested": {
+        "chapter": "Algebra",
+        "concepts": [
+          "simultaneous equations"
+        ],
+        "difficulty": 1,
+        "cognitive": "Apply"
+      },
+      "duplicates": []
+    },
+    {
+      "id": "median",
+      "revision": "96938878e12db40399b156bb153e2d5e6835074327ed2c851b9e0720ad67f4bd",
+      "text": "पाँच रीडिंग 3, 7, 8, 11, 16 की माध्यिका निकालिए।",
+      "exercise": "3.1",
+      "objective": "summarize observations",
+      "scope": "practice",
+      "suggested": {
+        "chapter": "Statistics",
+        "concepts": [
+          "median"
+        ],
+        "difficulty": 1,
+        "cognitive": "Apply"
+      },
+      "duplicates": []
+    },
+    {
+      "id": "average",
+      "revision": "386a5022dbad86173f8ab0eed13e0d62847b23093df792495661f5f19edf301d",
+      "text": "Teen din ke readings 14, 18 aur 22 hain. Inka mean kya hai?",
+      "exercise": "3.1",
+      "objective": "summarize observations",
+      "scope": "practice",
+      "suggested": {
+        "chapter": "Statistics",
+        "concepts": [
+          "mean"
+        ],
+        "difficulty": 1,
+        "cognitive": "Apply"
+      },
+      "duplicates": []
+    },
+    {
+      "id": "exam",
+      "revision": "c4a384414722ff2e7be0c78414246391233873fee3c4a55a53d9ce7215ab0848",
+      "text": "A spinner has eight equal sectors. Find the probability of landing on one of three shaded sectors.",
+      "exercise": "4.1",
+      "objective": "describe chance",
+      "scope": "active assessment",
+      "suggested": {
+        "chapter": "Probability",
+        "concepts": [
+          "probability"
+        ],
+        "difficulty": 1,
+        "cognitive": "Apply"
+      },
+      "duplicates": []
+    },
+    {
+      "id": "archive",
+      "revision": "5d8086becf0c150e0a29fbd72597aa7def591257f9d562c5e6484c465b67211e",
+      "text": "Explain whether the mean must change when two observations are swapped.",
+      "exercise": "3.1",
+      "objective": "summarize observations",
+      "scope": "classify only",
+      "suggested": {
+        "chapter": "Statistics",
+        "concepts": [
+          "mean"
+        ],
+        "difficulty": 1,
+        "cognitive": "Understand"
+      },
+      "duplicates": []
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-import { CreditCard, FileText, Headphones, LayoutDashboard, ReceiptIndianRupee, Scan, Settings, Sparkles, Store, Users } from 'lucide-react';
+import { CreditCard, FileText, Headphones, LibraryBig, LayoutDashboard, ReceiptIndianRupee, Scan, Settings, Sparkles, Store, Users } from 'lucide-react';
 
 type InstituteNavigationItem = { name: string; path: string; icon: typeof LayoutDashboard };
 
@@ -28,6 +28,7 @@ export function getInstituteNavigation({ isPageOnly, isQuizOnly, supportEnabled 
     { name: 'Tests', path: '/tests', icon: FileText },
     { name: 'Quizzes', path: '/quizzes', icon: Sparkles },
     { name: 'Scan Marks', path: '/scan', icon: Scan },
+    ...(import.meta.env.VITE_LEARNING_LIBRARY_ENABLED === 'true' ? [{ name: 'Library', path: '/library', icon: LibraryBig }] : []),
     { name: 'Fees', path: '/fees', icon: ReceiptIndianRupee },
     { name: 'Marketplace Listing', path: '/marketplace-settings', icon: Store },
     { name: 'Billing', path: '/billing', icon: CreditCard },

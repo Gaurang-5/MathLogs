@@ -1,0 +1,13 @@
+# Question intelligence research
+
+Use Python 3.12 in an isolated environment and install requirements-benchmark.txt. Generate the 420 original questions with fixtures.py. The 35 underlying task families stay together across training, validation and test, including translations and numerical variants. Labels were authored with the fixtures and have no independent teacher validation. The ten UI fixtures are separate from this benchmark.
+
+Run `python fixtures.py --encoder-input /tmp/questions-input.json --questions /tmp/questions.json`. Use the existing research/retrieval/models.py runner with its pinned e5 configuration and local verified weights to encode the input. Then run `python benchmark.py --vectors /tmp/question-vectors.json --output /tmp/results.json`. Run `python -m unittest discover -s research/question_bank -p test_core.py` from the root with SymPy installed. The original measured encoder used the handwriting research environment and pinned retrieval weights.
+
+The mathematical normalizer preserves the source and emits a separate representation. NFC, digit, operator, fraction, root and power transformations cover a bounded subset. Unit case is preserved. Supported polynomials can be compared algebraically, while educational equivalence still requires review. Unsupported expressions remain text or fail restricted parsing.
+
+Annotation requires all concepts necessary to solve a task, its chapter, response format, required reasoning and provisional ordinal difficulty. Remember means recall; Understand means interpreting meaning; Apply means executing a procedure; Analyze means examining relationships; Evaluate means assessing justified alternatives; Create means constructing under constraints. Action verbs alone are insufficient. Difficulty 1/2/3 represents simple, intermediate and complex authored demands. Teacher agreement and empirical difficulty are unmeasured.
+
+The frozen E5 encoder is MIT according to its publisher. Its pinned revision and artifact hashes remain in research/retrieval/model-config.json. Offline fitting compares logistic and linear SVM heads with word and character TF-IDF and frozen embeddings. Scores are uncalibrated. No model is promoted. [Publisher model card](https://huggingface.co/intfloat/multilingual-e5-small).
+
+The preview starts from generated preview.json and requires the server QUESTION_PREVIEW flags, the matching disposable fixture URL and fictional institute/teacher/batch IDs. Enable VITE_QUESTION_PREVIEW_ENABLED to show review in the existing picker and practice in Copilot. Existing library/Copilot flags also apply. Restart clears reviews. Disable the server flag and rebuild without the client flag to roll back. No schema migration is needed.

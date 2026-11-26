@@ -11,25 +11,27 @@ function formatDateTime(value?: Date | null) {
     }).format(value);
 }
 
-export async function sendQuizScheduleBroadcast(quizId: string) {
-    const quiz = await prisma.onlineQuiz.findUnique({
-        where: { id: quizId },
+export async function sendQuizScheduleBroadcast(quizId: string, instituteId: string) {
+    const quiz = await prisma.onlineQuiz.findFirst({
+        where: { id: quizId, instituteId },
         include: {
             institute: { select: { id: true, name: true } },
             batch: {
                 select: {
                     id: true,
+                    instituteId: true,
                     enrollments: {
-                        where: { status: 'ACTIVE' },
+                        where: { status: 'ACTIVE', instituteId, student: { instituteId } },
                         select: { student: { select: { id: true, name: true, parentWhatsapp: true } } }
                     }
                 }
             },
             batches: {
+                where: { instituteId },
                 select: {
                     id: true,
                     enrollments: {
-                        where: { status: 'ACTIVE' },
+                        where: { status: 'ACTIVE', instituteId, student: { instituteId } },
                         select: { student: { select: { id: true, name: true, parentWhatsapp: true } } }
                     }
                 }
@@ -41,7 +43,7 @@ export async function sendQuizScheduleBroadcast(quizId: string) {
 
     // Union all students from the single batch and multiple batches
     const studentMap = new Map<string, { id: string; name: string; parentWhatsapp: string }>();
-    if (quiz.batch?.enrollments) {
+    if (quiz.batch?.instituteId === instituteId) {
         for (const { student: s } of quiz.batch.enrollments) {
             if (s.parentWhatsapp) {
                 studentMap.set(s.id, s as any);
@@ -71,7 +73,7 @@ export async function sendQuizScheduleBroadcast(quizId: string) {
             availableUntil: formatDateTime(quiz.availableUntil),
             durationMins: String(quiz.timeLimitMins),
             instituteId: quiz.institute.id
-        }));
+        }), undefined, instituteId);
         sent += delivery.delivered;
         failed += delivery.failed;
     });
@@ -80,14 +82,15 @@ export async function sendQuizScheduleBroadcast(quizId: string) {
     return { sent, failed };
 }
 
-export async function sendQuizMarksBroadcast(quizId: string) {
-    const quiz = await prisma.onlineQuiz.findUnique({
-        where: { id: quizId },
+export async function sendQuizMarksBroadcast(quizId: string, instituteId: string) {
+    const quiz = await prisma.onlineQuiz.findFirst({
+        where: { id: quizId, instituteId },
         include: {
             institute: { select: { id: true, name: true } },
-            batches: { select: { id: true } },
+            batch: { select: { id: true, instituteId: true } },
+            batches: { where: { instituteId }, select: { id: true } },
             submissions: {
-                where: { submittedAt: { not: null } },
+                where: { submittedAt: { not: null }, student: { instituteId } },
                 select: { studentId: true, score: true }
             }
         }
@@ -96,15 +99,16 @@ export async function sendQuizMarksBroadcast(quizId: string) {
     if (!quiz) return { sent: 0, failed: 0 };
 
     const batchIds = quiz.batches.map(b => b.id);
-    if (quiz.batchId && !batchIds.includes(quiz.batchId)) {
-        batchIds.push(quiz.batchId);
+    if (quiz.batch?.instituteId === instituteId && !batchIds.includes(quiz.batch.id)) {
+        batchIds.push(quiz.batch.id);
     }
 
     if (batchIds.length === 0) return { sent: 0, failed: 0 };
 
     const students = await prisma.student.findMany({
         where: {
-            enrollments: { some: { batchId: { in: batchIds }, status: 'ACTIVE' } }
+            instituteId,
+            enrollments: { some: { instituteId, batch: { instituteId }, batchId: { in: batchIds }, status: 'ACTIVE' } },
         },
         select: {
             id: true,
@@ -131,7 +135,7 @@ export async function sendQuizMarksBroadcast(quizId: string) {
             marksObtained: score,
             totalMarks: String(quiz.totalMarks),
             instituteId: quiz.institute.id
-        }));
+        }), undefined, instituteId);
         sent += delivery.delivered;
         failed += delivery.failed;
     });

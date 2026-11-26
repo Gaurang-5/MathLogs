@@ -40,6 +40,11 @@ model Institute {
   razorpayOrderId                 String?
   razorpaySubscriptionId          String?
   areRegistrationsPaused          Boolean                           @default(false)
+  learningContexts                SyllabusContext[]
+  learningResources               LearningResource[]
+  learningAssets                  LearningAsset[]
+  learningChannels                LearningChannel[]
+  learningVideos                  LearningVideo[]
   admins                          Admin[]
   batches                         Batch[]
   invites                         InviteToken[]
@@ -341,6 +346,8 @@ model Batch {
 
   @@index([teacherId, className])
   @@index([instituteId])
+  learningGrants LearningResourceGrant[]
+  @@unique([instituteId, id])
 }
 
 model Student {
@@ -1492,4 +1499,278 @@ model MarketplaceAuditLog {
   @@index([entityType, entityId, createdAt])
   @@index([instituteId, createdAt])
   @@index([createdAt])
+}
+
+enum LearningResourceKind {
+  PDF
+  IMAGE
+  TEXT
+  NOTE
+  QUIZ_QUESTION
+  VIDEO
+  TRANSCRIPT
+  ANNOTATION
+}
+
+enum LearningAudience {
+  STAFF
+  BATCH
+  INSTITUTE
+}
+
+enum LearningProcessingState {
+  PENDING
+  READY
+  REVIEW
+  FAILED
+}
+
+enum LearningAssetState {
+  RESERVED
+  STORED
+  DELETING
+}
+
+model SyllabusContext {
+  id           String              @id @default(uuid())
+  instituteId  String
+  identity     String
+  board        String
+  grade        String
+  academicYear String
+  subject      String
+  textbook     String
+  edition      String
+  createdAt    DateTime            @default(now()) @db.Timestamptz(3)
+  institute    Institute           @relation(fields: [instituteId], references: [id], onDelete: Cascade)
+  revisions    LearningRevision[]
+
+  @@unique([instituteId, identity])
+  @@unique([instituteId, id])
+}
+
+model LearningResource {
+  id               String                @id @default(uuid())
+  instituteId      String
+  uploaderId       String
+  kind             LearningResourceKind
+  version          Int                   @default(1)
+  currentRevision  Int                   @default(1)
+  publishedRevision Int?
+  audience         LearningAudience      @default(STAFF)
+  quizId           String?
+  quizQuestionId   String?
+  retentionUntil   DateTime              @db.Timestamptz(3)
+  withdrawnAt      DateTime?             @db.Timestamptz(3)
+  createdAt        DateTime              @default(now()) @db.Timestamptz(3)
+  updatedAt        DateTime              @updatedAt @db.Timestamptz(3)
+  institute        Institute             @relation(fields: [instituteId], references: [id], onDelete: Cascade)
+  revisions        LearningRevision[]
+  grants           LearningResourceGrant[]
+  asset            LearningAsset?
+
+  @@unique([instituteId, id])
+  @@unique([instituteId, quizQuestionId])
+  @@index([instituteId, uploaderId, updatedAt])
+  @@index([instituteId, audience, retentionUntil])
+  @@index([retentionUntil, withdrawnAt])
+}
+
+model LearningRevision {
+  id            String                  @id @default(uuid())
+  instituteId   String
+  resourceId    String
+  number        Int
+  authorId      String
+  contextId     String
+  title         String
+  description   String
+  inlineText    String?
+  language      String
+  chapter       String
+  exercise      String
+  question      String
+  concept       String
+  playlistLabel String @default("")
+  locationKey   String
+  source        String
+  permissionRef String
+  searchable    Boolean
+  publishable   Boolean
+  processing    LearningProcessingState
+  warning       String?
+  metadata      Json                    @default("{}")
+  videoId       String?
+  startSeconds  Int?
+  endSeconds    Int?
+  createdAt     DateTime                @default(now()) @db.Timestamptz(3)
+  resource      LearningResource        @relation(fields: [instituteId, resourceId], references: [instituteId, id], onDelete: Cascade)
+  context       SyllabusContext         @relation(fields: [instituteId, contextId], references: [instituteId, id], onDelete: NoAction)
+  video         LearningVideo?           @relation(fields: [instituteId, videoId], references: [instituteId, id], onDelete: NoAction)
+  segments      LearningSegment[]
+
+  @@unique([instituteId, id])
+  @@unique([instituteId, resourceId, number])
+  @@index([instituteId, contextId, locationKey])
+  @@index([instituteId, language])
+}
+
+model LearningSegment {
+  id           String           @id @default(uuid())
+  instituteId  String
+  revisionId   String
+  ordinal      Int
+  page         Int?
+  text         String
+  needsReview  Boolean          @default(false)
+  revision     LearningRevision @relation(fields: [instituteId, revisionId], references: [instituteId, id], onDelete: Cascade)
+
+  @@unique([instituteId, revisionId, ordinal])
+}
+
+model LearningResourceGrant {
+  instituteId String
+  resourceId  String
+  batchId     String
+  resource    LearningResource @relation(fields: [instituteId, resourceId], references: [instituteId, id], onDelete: Cascade)
+  batch       Batch            @relation(fields: [instituteId, batchId], references: [instituteId, id], onDelete: Cascade)
+
+  @@id([instituteId, resourceId, batchId])
+  @@index([instituteId, batchId])
+}
+
+model LearningAsset {
+  id           String             @id @default(uuid())
+  instituteId  String
+  resourceId   String
+  objectKey    String             @unique
+  sha256       String
+  bytes        Int
+  mime         String
+  state        LearningAssetState @default(RESERVED)
+  createdAt    DateTime           @default(now()) @db.Timestamptz(3)
+  updatedAt    DateTime           @updatedAt @db.Timestamptz(3)
+  institute    Institute          @relation(fields: [instituteId], references: [id], onDelete: Cascade)
+  resource     LearningResource   @relation(fields: [instituteId, resourceId], references: [instituteId, id], onDelete: Cascade)
+
+  @@unique([instituteId, resourceId])
+  @@unique([instituteId, sha256])
+  @@index([instituteId, state])
+  @@index([state, updatedAt])
+}
+
+model LearningStorageDeletion {
+  objectKey String   @id
+  queuedAt  DateTime @default(now()) @db.Timestamptz(3)
+
+  @@index([queuedAt])
+}
+
+model LearningChannel {
+  id          String             @id @default(uuid())
+  instituteId String
+  platformId  String
+  label       String
+  attestation String
+  verifiedAt  DateTime?          @db.Timestamptz(3)
+  createdById String?
+  state String @default("LEGACY")
+  authority String @default("PUBLIC_REGISTERED")
+  providerMode String?
+  displayTitle String?
+  uploadsId String?
+  snapshotExpiresAt DateTime? @db.Timestamptz(3)
+  syncedAt DateTime? @db.Timestamptz(3)
+  disconnectedAt DateTime? @db.Timestamptz(3)
+  syncJobs LearningVideoSyncJob[]
+  institute   Institute          @relation(fields: [instituteId], references: [id], onDelete: Cascade)
+  videos      LearningVideo[]
+  playlists   LearningPlaylist[]
+
+  @@unique([instituteId, id])
+  @@unique([instituteId, platformId])
+}
+
+model LearningPlaylist {
+  id          String          @id @default(uuid())
+  instituteId String
+  channelId   String
+  platformId  String
+  displayTitle String?
+  expiresAt DateTime? @db.Timestamptz(3)
+  channel     LearningChannel @relation(fields: [instituteId, channelId], references: [instituteId, id], onDelete: Cascade)
+  videos      LearningPlaylistVideo[]
+
+  @@unique([instituteId, id])
+  @@unique([instituteId, channelId, platformId])
+}
+
+model LearningVideo {
+  id          String           @id @default(uuid())
+  instituteId String
+  channelId   String?
+  platformId  String
+  label       String
+  source      String           @default("TEACHER_REFERENCE")
+  refreshedAt DateTime?        @db.Timestamptz(3)
+  expiresAt   DateTime?        @db.Timestamptz(3)
+  disabledAt  DateTime?        @db.Timestamptz(3)
+  description String?
+  durationSeconds Int?
+  publicVideo Boolean?
+  embeddable Boolean?
+  madeForKids Boolean?
+  availabilityUntil DateTime? @db.Timestamptz(3)
+  institute   Institute        @relation(fields: [instituteId], references: [id], onDelete: Cascade)
+  channel     LearningChannel? @relation(fields: [instituteId, channelId], references: [instituteId, id], onDelete: NoAction)
+  revisions   LearningRevision[]
+  playlists   LearningPlaylistVideo[]
+
+  @@index([instituteId, channelId, source, expiresAt])
+  @@unique([instituteId, id])
+  @@unique([instituteId, platformId, source])
+}
+
+model LearningPlaylistVideo {
+  instituteId String
+  playlistId  String
+  videoId     String
+  position    Int?
+  playlist    LearningPlaylist @relation(fields: [instituteId, playlistId], references: [instituteId, id], onDelete: Cascade)
+  video       LearningVideo    @relation(fields: [instituteId, videoId], references: [instituteId, id], onDelete: Cascade)
+
+  @@id([instituteId, playlistId, videoId])
+}
+
+model LearningVideoSyncJob {
+  id String @id @default(uuid())
+  instituteId String
+  channelId String
+  ownerId String
+  requestKey String
+  state String @default("QUEUED")
+  checkpoint Json @default("{}")
+  attempts Int @default(0)
+  units Int @default(0)
+  errorCode String?
+  leaseToken String?
+  leaseUntil DateTime? @db.Timestamptz(3)
+  activeChannel String? @unique
+  nextAttemptAt DateTime @default(now()) @db.Timestamptz(3)
+  expiresAt DateTime @db.Timestamptz(3)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+  channel LearningChannel @relation(fields: [instituteId, channelId], references: [instituteId, id], onDelete: Cascade)
+
+  @@unique([instituteId, channelId, requestKey])
+  @@index([state, nextAttemptAt])
+  @@index([instituteId, channelId, createdAt])
+}
+
+model LearningVideoQuota {
+  day String
+  mode String
+  units Int @default(0)
+
+  @@id([day, mode])
 }

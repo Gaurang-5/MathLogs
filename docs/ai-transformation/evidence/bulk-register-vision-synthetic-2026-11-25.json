@@ -1,0 +1,189 @@
+{
+  "dataset": "synthetic fonts, no human writers",
+  "engine": "Apple Vision local accurate text recognition",
+  "visionProcessElapsedMs": 37822,
+  "providerCalls": 0,
+  "providerCostUsd": 0,
+  "fixtures": 6,
+  "rowPrecision": {
+    "numerator": 22,
+    "denominator": 22,
+    "rate": 1
+  },
+  "rowRecall": {
+    "numerator": 22,
+    "denominator": 26,
+    "rate": 0.8461538461538461
+  },
+  "exactName": {
+    "numerator": 20,
+    "denominator": 25,
+    "rate": 0.8
+  },
+  "normalizedExactName": {
+    "numerator": 21,
+    "denominator": 25,
+    "rate": 0.84
+  },
+  "characterErrorRate": {
+    "numerator": 33,
+    "denominator": 215,
+    "rate": 0.15348837209302327
+  },
+  "numericExactMatch": {
+    "numerator": 15,
+    "denominator": 19,
+    "rate": 0.7894736842105263
+  },
+  "matchingExactNameOnly": {
+    "numerator": 15,
+    "denominator": 26,
+    "rate": 0.5769230769230769
+  },
+  "matchingRanked": {
+    "numerator": 18,
+    "denominator": 26,
+    "rate": 0.6923076923076923
+  },
+  "duplicateNameAbstentions": {
+    "numerator": 2,
+    "denominator": 2,
+    "rate": 1
+  },
+  "unsafeScoreAbstentions": {
+    "numerator": 4,
+    "denominator": 4,
+    "rate": 1
+  },
+  "endToEndCorrectBeforeReview": {
+    "numerator": 11,
+    "denominator": 19,
+    "rate": 0.5789473684210527
+  },
+  "rowsNeedingCorrectionOrSelection": {
+    "numerator": 8,
+    "denominator": 19,
+    "rate": 0.42105263157894735
+  },
+  "perRegister": [
+    {
+      "file": "clear.png",
+      "geometryMs": 144.00933300000003,
+      "recognitionMs": 33348,
+      "totalMs": 33492
+    },
+    {
+      "file": "sideways.png",
+      "geometryMs": 155.89854099999997,
+      "recognitionMs": 834,
+      "totalMs": 990
+    },
+    {
+      "file": "dim-distance.png",
+      "geometryMs": 114.79408300000006,
+      "recognitionMs": 912,
+      "totalMs": 1027
+    },
+    {
+      "file": "blue-blur.png",
+      "geometryMs": 124.54433300000005,
+      "blocked": "The register columns could not be verified. Retake the photo or review it manually.",
+      "recognitionMs": 0,
+      "totalMs": 125
+    },
+    {
+      "file": "skew.png",
+      "geometryMs": 118.68941600000005,
+      "recognitionMs": 992,
+      "totalMs": 1110
+    },
+    {
+      "file": "partial.png",
+      "geometryMs": 162.9090000000001,
+      "recognitionMs": 950,
+      "totalMs": 1113
+    }
+  ],
+  "failures": [
+    {
+      "sheet": "clear.png",
+      "row": 2,
+      "reasons": [
+        "numeric transcription"
+      ]
+    },
+    {
+      "sheet": "clear.png",
+      "row": 3,
+      "reasons": [
+        "identity needs review"
+      ]
+    },
+    {
+      "sheet": "sideways.png",
+      "row": 4,
+      "reasons": [
+        "identity needs review"
+      ]
+    },
+    {
+      "sheet": "dim-distance.png",
+      "row": 10,
+      "reasons": [
+        "numeric transcription"
+      ]
+    },
+    {
+      "sheet": "blue-blur.png",
+      "row": 1,
+      "reasons": [
+        "geometry or image quality gate",
+        "name transcription",
+        "identity needs review",
+        "numeric transcription"
+      ]
+    },
+    {
+      "sheet": "blue-blur.png",
+      "row": 3,
+      "reasons": [
+        "geometry or image quality gate",
+        "name transcription",
+        "identity needs review"
+      ]
+    },
+    {
+      "sheet": "blue-blur.png",
+      "row": 6,
+      "reasons": [
+        "geometry or image quality gate",
+        "name transcription",
+        "identity needs review",
+        "numeric transcription"
+      ]
+    },
+    {
+      "sheet": "blue-blur.png",
+      "row": 7,
+      "reasons": [
+        "geometry or image quality gate",
+        "name transcription",
+        "identity needs review"
+      ]
+    },
+    {
+      "sheet": "skew.png",
+      "row": 4,
+      "reasons": [
+        "identity needs review"
+      ]
+    },
+    {
+      "sheet": "partial.png",
+      "row": 4,
+      "reasons": [
+        "identity needs review"
+      ]
+    }
+  ]
+}

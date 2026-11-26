@@ -16,6 +16,7 @@ const TestList = lazy(() => import('./pages/TestList'));
 const QuizList = lazy(() => import('./pages/QuizList'));
 const TestDetails = lazy(() => import('./pages/TestDetails'));
 const ScanMarks = lazy(() => import('./pages/ScanMarks'));
+const BulkMarks = lazy(() => import('./pages/BulkMarks'));
 const Fees = lazy(() => import('./pages/Fees'));
 const Home = lazy(() => import('./pages/Home'));
 const Settings = lazy(() => import('./pages/Settings'));
@@ -37,6 +38,8 @@ const JoinOnboarding = lazy(() => import('./pages/JoinOnboarding'));
 const Onboarding = lazy(() => import('./pages/Onboarding'));
 const StudentPaymentPortal = lazy(() => import('./pages/StudentPaymentPortal'));
 const StudentPortalLogin = lazy(() => import('./pages/StudentPortalLogin'));
+const LearningLibrary = lazy(() => import('./pages/LearningLibrary'));
+const StudentResources = lazy(() => import('./pages/StudentResources'));
 const StudentPortalDashboard = lazy(() => import('./pages/StudentPortalDashboard'));
 const TakeQuiz = lazy(() => import('./pages/student/TakeQuiz'));
 const StudentProfile = lazy(() => import('./pages/StudentProfile'));
@@ -126,6 +129,8 @@ function App() {
             <Route path="/tests" element={<PrivateRoute><TestList /></PrivateRoute>} />
             <Route path="/quizzes" element={<PrivateRoute><QuizList /></PrivateRoute>} />
             <Route path="/tests/:id" element={<PrivateRoute><TestDetails /></PrivateRoute>} />
+            <Route path="/tests/:id/bulk-marks" element={<PrivateRoute><BulkMarks /></PrivateRoute>} />
+            <Route path="/library" element={<PrivateRoute><LearningLibrary /></PrivateRoute>} />
             <Route path="/scan" element={<PrivateRoute><ScanMarks /></PrivateRoute>} />
             <Route path="/students/:id" element={<PrivateRoute><StudentProfile /></PrivateRoute>} />
             <Route path="/fees" element={<PrivateRoute><Fees /></PrivateRoute>} />
@@ -150,6 +155,7 @@ function App() {
 
             <Route path="/:instituteSlug/student" element={<StudentPortalLogin />} />
             <Route path="/:instituteSlug/student/dashboard" element={<StudentPortalDashboard />} />
+            <Route path="/:instituteSlug/student/resources" element={<StudentResources />} />
             <Route path="/:instituteSlug/student/quiz/:quizId" element={<TakeQuiz />} />
 
             {/* Legal / Info Pages */}

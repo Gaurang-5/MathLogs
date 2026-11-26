@@ -8,6 +8,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Trophy, Users, ScanLine, ArrowLeft, Trash2, Pencil, X, AlertTriangle, Download, Plus, Save, Mail, Send, Search, User } from 'lucide-react';
 import toast from 'react-hot-toast';
 import Dropdown from '../components/Dropdown';
+import { TeacherButton } from '../components/teacher-ui';
 
 interface StudentSummary {
     id: string;
@@ -367,13 +368,15 @@ export default function TestDetails() {
                         </div>
                         <div className="text-2xl font-bold text-slate-800">{highestScore}</div>
                     </div>
-                    <div className="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm flex flex-col justify-center items-start">
+                    <div className="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm flex flex-col justify-center items-start gap-2">
                         <button
                             onClick={() => navigate(`/scan?testId=${test.id}`)}
                             className="w-full bg-neutral-900 text-white px-4 py-3 rounded-xl font-bold flex items-center justify-center shadow-lg active:scale-95 transition-all hover:bg-neutral-800"
                         >
                             <ScanLine className="w-4 h-4 mr-2" /> Scan Sheets
                         </button>
+                        {import.meta.env.VITE_BULK_MARKS_ENABLED === 'true' && <TeacherButton variant="secondary" className="w-full"
+                            onClick={() => navigate(`/tests/${test.id}/bulk-marks`)}>Bulk marks</TeacherButton>}
                     </div>
                 </div>
 

@@ -113,27 +113,32 @@ test('month reminder names overdue months without amount-due claims or parent pa
 
 test('month student profile returns configured fields and month counts without loading legacy fees', async () => {
   let profileReads = 0;
-  replaceMethod(prisma.student, 'findUnique', (async () => {
+  replaceMethod(prisma.student, 'findFirst', (async ({ where, select }) => {
+    assert.equal(where?.instituteId, 'inst-1');
+    assert.deepEqual((select?.marks as { where: unknown }).where, { test: { instituteId: 'inst-1' } });
     profileReads += 1;
     if (profileReads > 1) assert.fail('month profile must not load legacy fee history');
     return {
       id: 'student-1', humanId: 'ML-001', name: 'Aarav', parentName: 'Parent',
-      parentWhatsapp: '9557940807', parentEmail: null, schoolName: null,
-      additionalData: { emergencyPhone: '9557940807' }, status: 'APPROVED',
+      parentWhatsapp: '0000000000', parentEmail: null, schoolName: null,
+      additionalData: { emergencyPhone: '0000000000' }, status: 'APPROVED',
       createdAt: new Date('2026-07-01T00:00:00.000Z'), instituteId: 'inst-1',
       institute: {
         coachingFeeMode: 'MONTH_COVERAGE', timezone: 'Asia/Kolkata',
         config: { registrationForm: { fields: [{ id: 'emergencyPhone', label: 'Emergency phone', type: 'tel' }] } },
       },
-      batch: { name: 'Target', className: null, subject: 'Maths', startDate: new Date('2026-07-01'), endDate: new Date('2026-09-30') },
-      monthCoverageProfile: { id: 'profile-1', batchId: 'batch-1', feeStartMonth: '2026-07', feeEndMonth: '2026-09', status: 'ACTIVE' },
-      monthCoverageAllocations: [{ coverageMonth: '2026-07', payment: { status: 'ACTIVE' } }],
+      enrollments: [{
+        id: 'enrollment-1', status: 'ACTIVE',
+        batch: { name: 'Target', className: null, subject: 'Maths', startDate: new Date('2026-07-01'), endDate: new Date('2026-09-30') },
+        monthCoverageProfile: { id: 'profile-1', enrollmentId: 'enrollment-1', batchId: 'batch-1', feeStartMonth: '2026-07', feeEndMonth: '2026-09', status: 'ACTIVE' },
+      }],
+      monthCoverageAllocations: [{ enrollmentId: 'enrollment-1', coverageMonth: '2026-07', payment: { status: 'ACTIVE' } }],
       marks: [],
     } as never;
-  }) as typeof prisma.student.findUnique);
+  }) as typeof prisma.student.findFirst);
   const res = response();
 
-  await getStudentProfile({ params: { id: 'student-1' }, user: { instituteId: 'inst-1' } } as never, res as never);
+  await getStudentProfile({ params: { id: 'student-1' }, user: { id: 'admin-1', instituteId: 'inst-1' } } as never, res as never);
 
   assert.equal(res.statusCode, 200);
   const body = res.body as any;
@@ -147,15 +152,16 @@ test('month student profile returns configured fields and month counts without l
 });
 
 test('student profile forbids a student from another institute', async () => {
-  replaceMethod(prisma.student, 'findUnique', (async () => ({
-    id: 'student-foreign', instituteId: 'inst-2', institute: null,
-  }) as never) as typeof prisma.student.findUnique);
+  replaceMethod(prisma.student, 'findFirst', (async ({ where }) => {
+    assert.deepEqual(where, { id: 'student-foreign', instituteId: 'inst-1', institute: { admins: { some: { id: 'admin-1' } } } });
+    return null;
+  }) as typeof prisma.student.findFirst);
   const res = response();
 
-  await getStudentProfile({ params: { id: 'student-foreign' }, user: { instituteId: 'inst-1' } } as never, res as never);
+  await getStudentProfile({ params: { id: 'student-foreign' }, user: { id: 'admin-1', instituteId: 'inst-1' } } as never, res as never);
 
-  assert.equal(res.statusCode, 403);
-  assert.deepEqual(res.body, { error: 'Unauthorized' });
+  assert.equal(res.statusCode, 404);
+  assert.deepEqual(res.body, { error: 'Student not found' });
 });
 
 test('reports show month counts and recognize the complete payment on its collection date', () => {

@@ -1,0 +1,777 @@
+{
+  "conversationContext": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "propertyNames": {
+      "type": "string",
+      "enum": [
+        "grade",
+        "subject",
+        "board",
+        "textbook",
+        "edition",
+        "chapter",
+        "exercise",
+        "question",
+        "concept"
+      ]
+    },
+    "additionalProperties": {
+      "type": "object",
+      "properties": {
+        "value": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "origin": {
+          "type": "string",
+          "enum": [
+            "student",
+            "previous",
+            "interpreted"
+          ]
+        }
+      },
+      "required": [
+        "value",
+        "origin"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "copilotInput": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+      "query": {
+        "type": "string",
+        "minLength": 2,
+        "maxLength": 280
+      },
+      "contextId": {
+        "type": "string",
+        "format": "uuid",
+        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+      },
+      "location": {
+        "type": "object",
+        "properties": {
+          "chapter": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "exercise": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          }
+        },
+        "required": [
+          "chapter",
+          "exercise"
+        ],
+        "additionalProperties": false
+      },
+      "conversationId": {
+        "type": "string",
+        "format": "uuid",
+        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+      }
+    },
+    "required": [
+      "query"
+    ],
+    "additionalProperties": false
+  },
+  "copilotOutput": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+      "version": {
+        "type": "number",
+        "const": 1
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "FOUND",
+          "PARTIAL",
+          "CLARIFY",
+          "NO_MATCH",
+          "UNSUPPORTED"
+        ]
+      },
+      "conversationId": {
+        "type": "string",
+        "format": "uuid",
+        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+      },
+      "intents": {
+        "minItems": 1,
+        "maxItems": 2,
+        "type": "array",
+        "items": {
+          "type": "string",
+          "enum": [
+            "FIND_VIDEO",
+            "FIND_NOTES",
+            "FIND_EXERCISE",
+            "FIND_QUESTION",
+            "FIND_CONCEPT",
+            "FIND_PRACTICE",
+            "FIND_RESOURCES",
+            "CLARIFY_CONTEXT",
+            "UNSUPPORTED_REQUEST"
+          ]
+        }
+      },
+      "context": {
+        "type": "object",
+        "propertyNames": {
+          "type": "string",
+          "enum": [
+            "grade",
+            "subject",
+            "board",
+            "textbook",
+            "edition",
+            "chapter",
+            "exercise",
+            "question",
+            "concept"
+          ]
+        },
+        "additionalProperties": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            },
+            "origin": {
+              "type": "string",
+              "enum": [
+                "student",
+                "previous",
+                "interpreted"
+              ]
+            }
+          },
+          "required": [
+            "value",
+            "origin"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "groups": {
+        "maxItems": 2,
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "tool": {
+              "type": "string",
+              "enum": [
+                "searchVideos",
+                "searchDocuments",
+                "searchEducationalResources",
+                "findExercise",
+                "findQuestion",
+                "findApprovedPracticeQuestions",
+                "resolveCurriculumContext"
+              ]
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "FOUND",
+                "AMBIGUOUS",
+                "RELATED_ONLY",
+                "NO_AUTHORIZED_RESOURCE",
+                "TIMESTAMP_UNAVAILABLE",
+                "INSUFFICIENT_EVIDENCE"
+              ]
+            },
+            "items": {
+              "maxItems": 5,
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "context": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                      },
+                      "board": {
+                        "type": "string"
+                      },
+                      "grade": {
+                        "type": "string"
+                      },
+                      "subject": {
+                        "type": "string"
+                      },
+                      "academicYear": {
+                        "type": "string"
+                      },
+                      "textbook": {
+                        "type": "string"
+                      },
+                      "edition": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "board",
+                      "grade",
+                      "subject",
+                      "academicYear",
+                      "textbook",
+                      "edition"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "chapter": {
+                    "type": "string"
+                  },
+                  "exercise": {
+                    "type": "string"
+                  },
+                  "id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "revisionId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "title": {
+                    "type": "string"
+                  },
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "PDF",
+                      "NOTE",
+                      "TEXT",
+                      "IMAGE",
+                      "VIDEO",
+                      "TRANSCRIPT",
+                      "ANNOTATION"
+                    ]
+                  },
+                  "question": {
+                    "type": "string"
+                  },
+                  "concept": {
+                    "type": "string"
+                  },
+                  "evidence": {
+                    "type": "object",
+                    "properties": {
+                      "source": {
+                        "type": "string",
+                        "enum": [
+                          "TEACHER_REFERENCE",
+                          "LICENSED",
+                          "INSTITUTE_CREATED"
+                        ]
+                      },
+                      "page": {
+                        "type": "integer",
+                        "exclusiveMinimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      "excerpt": {
+                        "type": "string",
+                        "maxLength": 380
+                      }
+                    },
+                    "required": [
+                      "source"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "media": {
+                    "type": "object",
+                    "properties": {
+                      "videoId": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9_-]{11}$"
+                      },
+                      "timing": {
+                        "type": "object",
+                        "properties": {
+                          "startSeconds": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "endSeconds": {
+                            "type": "integer",
+                            "exclusiveMinimum": 0,
+                            "maximum": 172800
+                          },
+                          "basis": {
+                            "type": "string",
+                            "const": "TEACHER_CONFIRMED_CUE"
+                          }
+                        },
+                        "required": [
+                          "startSeconds",
+                          "endSeconds",
+                          "basis"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "context",
+                  "chapter",
+                  "exercise",
+                  "id",
+                  "revisionId",
+                  "title",
+                  "kind",
+                  "question",
+                  "concept",
+                  "evidence"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "choices": {
+              "maxItems": 12,
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "context": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                      },
+                      "board": {
+                        "type": "string"
+                      },
+                      "grade": {
+                        "type": "string"
+                      },
+                      "subject": {
+                        "type": "string"
+                      },
+                      "academicYear": {
+                        "type": "string"
+                      },
+                      "textbook": {
+                        "type": "string"
+                      },
+                      "edition": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "board",
+                      "grade",
+                      "subject",
+                      "academicYear",
+                      "textbook",
+                      "edition"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "chapter": {
+                    "type": "string"
+                  },
+                  "exercise": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "context",
+                  "chapter",
+                  "exercise"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "tool",
+            "status",
+            "items",
+            "choices"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "version",
+      "status",
+      "conversationId",
+      "intents",
+      "context",
+      "groups"
+    ],
+    "additionalProperties": false
+  },
+  "planSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+      "intents": {
+        "minItems": 1,
+        "maxItems": 2,
+        "type": "array",
+        "items": {
+          "type": "string",
+          "enum": [
+            "FIND_VIDEO",
+            "FIND_NOTES",
+            "FIND_EXERCISE",
+            "FIND_QUESTION",
+            "FIND_CONCEPT",
+            "FIND_PRACTICE",
+            "FIND_RESOURCES",
+            "CLARIFY_CONTEXT",
+            "UNSUPPORTED_REQUEST"
+          ]
+        }
+      },
+      "tools": {
+        "maxItems": 2,
+        "type": "array",
+        "items": {
+          "type": "string",
+          "enum": [
+            "searchVideos",
+            "searchDocuments",
+            "searchEducationalResources",
+            "findExercise",
+            "findQuestion",
+            "findApprovedPracticeQuestions",
+            "resolveCurriculumContext"
+          ]
+        }
+      },
+      "context": {
+        "type": "object",
+        "propertyNames": {
+          "type": "string",
+          "enum": [
+            "grade",
+            "subject",
+            "board",
+            "textbook",
+            "edition",
+            "chapter",
+            "exercise",
+            "question",
+            "concept"
+          ]
+        },
+        "additionalProperties": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            },
+            "origin": {
+              "type": "string",
+              "enum": [
+                "student",
+                "previous",
+                "interpreted"
+              ]
+            }
+          },
+          "required": [
+            "value",
+            "origin"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "intents",
+      "tools",
+      "context"
+    ],
+    "additionalProperties": false
+  },
+  "toolOutput": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+      "tool": {
+        "type": "string",
+        "enum": [
+          "searchVideos",
+          "searchDocuments",
+          "searchEducationalResources",
+          "findExercise",
+          "findQuestion",
+          "findApprovedPracticeQuestions",
+          "resolveCurriculumContext"
+        ]
+      },
+      "status": {
+        "type": "string",
+        "enum": [
+          "FOUND",
+          "AMBIGUOUS",
+          "RELATED_ONLY",
+          "NO_AUTHORIZED_RESOURCE",
+          "TIMESTAMP_UNAVAILABLE",
+          "INSUFFICIENT_EVIDENCE"
+        ]
+      },
+      "items": {
+        "maxItems": 5,
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "context": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "board": {
+                  "type": "string"
+                },
+                "grade": {
+                  "type": "string"
+                },
+                "subject": {
+                  "type": "string"
+                },
+                "academicYear": {
+                  "type": "string"
+                },
+                "textbook": {
+                  "type": "string"
+                },
+                "edition": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "board",
+                "grade",
+                "subject",
+                "academicYear",
+                "textbook",
+                "edition"
+              ],
+              "additionalProperties": false
+            },
+            "chapter": {
+              "type": "string"
+            },
+            "exercise": {
+              "type": "string"
+            },
+            "id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "revisionId": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "title": {
+              "type": "string"
+            },
+            "kind": {
+              "type": "string",
+              "enum": [
+                "PDF",
+                "NOTE",
+                "TEXT",
+                "IMAGE",
+                "VIDEO",
+                "TRANSCRIPT",
+                "ANNOTATION"
+              ]
+            },
+            "question": {
+              "type": "string"
+            },
+            "concept": {
+              "type": "string"
+            },
+            "evidence": {
+              "type": "object",
+              "properties": {
+                "source": {
+                  "type": "string",
+                  "enum": [
+                    "TEACHER_REFERENCE",
+                    "LICENSED",
+                    "INSTITUTE_CREATED"
+                  ]
+                },
+                "page": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "excerpt": {
+                  "type": "string",
+                  "maxLength": 380
+                }
+              },
+              "required": [
+                "source"
+              ],
+              "additionalProperties": false
+            },
+            "media": {
+              "type": "object",
+              "properties": {
+                "videoId": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{11}$"
+                },
+                "timing": {
+                  "type": "object",
+                  "properties": {
+                    "startSeconds": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "endSeconds": {
+                      "type": "integer",
+                      "exclusiveMinimum": 0,
+                      "maximum": 172800
+                    },
+                    "basis": {
+                      "type": "string",
+                      "const": "TEACHER_CONFIRMED_CUE"
+                    }
+                  },
+                  "required": [
+                    "startSeconds",
+                    "endSeconds",
+                    "basis"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "context",
+            "chapter",
+            "exercise",
+            "id",
+            "revisionId",
+            "title",
+            "kind",
+            "question",
+            "concept",
+            "evidence"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "choices": {
+        "maxItems": 12,
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "context": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "board": {
+                  "type": "string"
+                },
+                "grade": {
+                  "type": "string"
+                },
+                "subject": {
+                  "type": "string"
+                },
+                "academicYear": {
+                  "type": "string"
+                },
+                "textbook": {
+                  "type": "string"
+                },
+                "edition": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "board",
+                "grade",
+                "subject",
+                "academicYear",
+                "textbook",
+                "edition"
+              ],
+              "additionalProperties": false
+            },
+            "chapter": {
+              "type": "string"
+            },
+            "exercise": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "context",
+            "chapter",
+            "exercise"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "tool",
+      "status",
+      "items",
+      "choices"
+    ],
+    "additionalProperties": false
+  }
+}

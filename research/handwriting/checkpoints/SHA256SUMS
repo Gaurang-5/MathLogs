@@ -1,0 +1,2 @@
+8e39e3c9efa7ee00ab9b06da0bb11a79f256310fc6bcb9d429d0177a758dd423  checkpoints/digits-no-extra-augmentation.safetensors
+ebcbb86d73c8875d29291a5d4c1e9fdb6162585dea3da5da5f92bf94bda7dfe6  checkpoints/digits-rotation-blur.safetensors

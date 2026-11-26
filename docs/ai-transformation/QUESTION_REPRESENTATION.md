@@ -1,0 +1,7 @@
+# Canonical question representation
+
+Keep QuizQuestion.id and its OnlineQuiz relation canonical. A future revision sidecar must key (instituteId, quizId, questionId, revisionHash) and preserve original prompt, options and marks. Link immutable author, source, creation/modification dates, source rights per use, publication and assessment restrictions. Store board, class, subject, book, edition, chapter, exercise and question number as explicit curriculum fields. Keep expressions, licensed image references, answer format, objectives and estimated time optional when unverified.
+
+Separate teacher facts, model suggestions and measured attempt properties. Each suggestion needs method/version, score semantics, processing status and evaluation reference. Reviewed metadata needs reviewer, timestamp and revision. Duplicate and related references must retain provenance. Keys and solutions remain in restricted assessment storage and never enter a student projection. A changed prompt invalidates its earlier review. Unknown source rights deny processing.
+
+Phase 5 uses an immutable fictional catalog and process-local reviews with optimistic versions. No new persistent schema ships. The migration architecture names Prisma as sole migration authority during coexistence. A future sidecar requires that authority's review before either Prisma or Alembic changes. The FastAPI target is documented, while the inspected checkout has no operational backend/ application. Python algorithms have no framework or database dependency.

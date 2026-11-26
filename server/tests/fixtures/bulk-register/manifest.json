@@ -1,0 +1,338 @@
+{
+  "template": "MathLogs register v1",
+  "provenance": "Fictional records rendered with handwriting-style system fonts. No human writing, photos, or student records were collected.",
+  "maxMarks": 20,
+  "roster": [
+    {
+      "id": "S01",
+      "identifier": "S01",
+      "name": "Amina Vale"
+    },
+    {
+      "id": "S02",
+      "identifier": "S02",
+      "name": "Amira Vale"
+    },
+    {
+      "id": "S03",
+      "identifier": "S03",
+      "name": "Jon Bell"
+    },
+    {
+      "id": "S04",
+      "identifier": "S04",
+      "name": "Jon Bell"
+    },
+    {
+      "id": "S05",
+      "identifier": "S05",
+      "name": "Léa Chen"
+    },
+    {
+      "id": "S06",
+      "identifier": "S06",
+      "name": "Sana Rao"
+    },
+    {
+      "id": "S07",
+      "identifier": "S07",
+      "name": "Noor Reed"
+    },
+    {
+      "id": "S08",
+      "identifier": "S08",
+      "name": "Kai Rowan"
+    },
+    {
+      "id": "S09",
+      "identifier": "S09",
+      "name": "Arjun Lake"
+    },
+    {
+      "id": "S10",
+      "identifier": "S10",
+      "name": "Mira Sen"
+    },
+    {
+      "id": "S11",
+      "identifier": "S11",
+      "name": "Ira Sen"
+    },
+    {
+      "id": "S12",
+      "identifier": "S12",
+      "name": "Sam Finch"
+    }
+  ],
+  "sheets": [
+    {
+      "file": "clear.png",
+      "font": "Bradley Hand Bold.ttf",
+      "imageTransforms": [],
+      "rows": [
+        {
+          "row": 1,
+          "studentId": "S01",
+          "writtenName": "Amina Vale",
+          "identifier": "S01",
+          "scoreText": "12.5",
+          "state": "read"
+        },
+        {
+          "row": 2,
+          "studentId": "S05",
+          "writtenName": "Léa Chen",
+          "identifier": "",
+          "scoreText": "0",
+          "state": "read"
+        },
+        {
+          "row": 3,
+          "studentId": "S03",
+          "writtenName": "Jon Bell",
+          "identifier": "",
+          "scoreText": "19",
+          "state": "read"
+        },
+        {
+          "row": 5,
+          "studentId": "S06",
+          "writtenName": "Sana Rao",
+          "identifier": "",
+          "scoreText": "",
+          "state": "blank"
+        },
+        {
+          "row": 7,
+          "studentId": "S08",
+          "writtenName": "Kai Rowan",
+          "identifier": "S08",
+          "scoreText": "20",
+          "state": "read"
+        }
+      ]
+    },
+    {
+      "file": "sideways.png",
+      "font": "Chalkboard.ttc",
+      "imageTransforms": [
+        "-rotate",
+        "90"
+      ],
+      "rows": [
+        {
+          "row": 1,
+          "studentId": "S02",
+          "writtenName": "Amira Vale",
+          "identifier": "",
+          "scoreText": "13",
+          "state": "read"
+        },
+        {
+          "row": 3,
+          "studentId": "S04",
+          "writtenName": "Jon Bell",
+          "identifier": "S04",
+          "scoreText": "1.5",
+          "state": "read"
+        },
+        {
+          "row": 4,
+          "studentId": "S07",
+          "writtenName": "N. Reed",
+          "identifier": "",
+          "scoreText": "16",
+          "state": "read"
+        },
+        {
+          "row": 8,
+          "studentId": "S09",
+          "writtenName": "Arjun Lake",
+          "identifier": "",
+          "scoreText": "25",
+          "state": "invalid"
+        }
+      ]
+    },
+    {
+      "file": "dim-distance.png",
+      "font": "ChalkboardSE.ttc",
+      "imageTransforms": [
+        "-resize",
+        "78%",
+        "-brightness-contrast",
+        "-27x-12"
+      ],
+      "rows": [
+        {
+          "row": 1,
+          "studentId": "S12",
+          "writtenName": "Sam Finch",
+          "identifier": "",
+          "scoreText": "4",
+          "state": "read"
+        },
+        {
+          "row": 2,
+          "studentId": "S06",
+          "writtenName": "Sana Rao",
+          "identifier": "S06",
+          "scoreText": "7.5",
+          "state": "read"
+        },
+        {
+          "row": 7,
+          "studentId": "S01",
+          "writtenName": "Amina Vale",
+          "identifier": "",
+          "scoreText": "10",
+          "state": "read"
+        },
+        {
+          "row": 10,
+          "studentId": "S11",
+          "writtenName": "Ira Sen",
+          "identifier": "",
+          "scoreText": "0",
+          "state": "read"
+        }
+      ]
+    },
+    {
+      "file": "blue-blur.png",
+      "font": "Chalkduster.ttf",
+      "imageTransforms": [
+        "-blur",
+        "0x1.6",
+        "-rotate",
+        "180"
+      ],
+      "rows": [
+        {
+          "row": 1,
+          "studentId": "S05",
+          "writtenName": "Lea Chen",
+          "identifier": "",
+          "scoreText": "3",
+          "state": "read"
+        },
+        {
+          "row": 3,
+          "studentId": "S09",
+          "writtenName": "Arjun Lake",
+          "identifier": "",
+          "scoreText": "9   14",
+          "state": "uncertain"
+        },
+        {
+          "row": 6,
+          "studentId": "S10",
+          "writtenName": "Mira Sen",
+          "identifier": "",
+          "scoreText": "18.5",
+          "state": "read"
+        },
+        {
+          "row": 7,
+          "studentId": "S11",
+          "writtenName": "Ira Sen",
+          "identifier": "",
+          "scoreText": "",
+          "state": "blank"
+        }
+      ]
+    },
+    {
+      "file": "skew.png",
+      "font": "Bradley Hand Bold.ttf",
+      "imageTransforms": [
+        "-virtual-pixel",
+        "white",
+        "-distort",
+        "Perspective",
+        "0,0 20,25 819,0 778,2 819,1159 815,1150 0,1159 3,1110"
+      ],
+      "rows": [
+        {
+          "row": 1,
+          "studentId": "S08",
+          "writtenName": "Kai Rowan",
+          "identifier": "",
+          "scoreText": "6",
+          "state": "read"
+        },
+        {
+          "row": 2,
+          "studentId": "S03",
+          "writtenName": "Jon Bell",
+          "identifier": "S03",
+          "scoreText": "14",
+          "state": "read"
+        },
+        {
+          "row": 4,
+          "studentId": "S02",
+          "writtenName": "Amra Vale",
+          "identifier": "",
+          "scoreText": "10",
+          "state": "read"
+        },
+        {
+          "row": 6,
+          "studentId": "S12",
+          "writtenName": "",
+          "identifier": "S12",
+          "scoreText": "20",
+          "state": "read"
+        },
+        {
+          "row": 10,
+          "studentId": "S09",
+          "writtenName": "Arjun Lake",
+          "identifier": "S09",
+          "scoreText": "-1",
+          "state": "invalid"
+        }
+      ]
+    },
+    {
+      "file": "partial.png",
+      "font": "Chalkboard.ttc",
+      "imageTransforms": [],
+      "rows": [
+        {
+          "row": 2,
+          "studentId": "S10",
+          "writtenName": "Mira Sen",
+          "identifier": "",
+          "scoreText": "14",
+          "state": "read"
+        },
+        {
+          "row": 4,
+          "studentId": "S04",
+          "writtenName": "Jon Bell",
+          "identifier": "",
+          "scoreText": "8",
+          "state": "read"
+        },
+        {
+          "row": 5,
+          "studentId": "S01",
+          "writtenName": "Amina Vale",
+          "identifier": "",
+          "scoreText": "17   11",
+          "state": "uncertain"
+        },
+        {
+          "row": 8,
+          "studentId": "S12",
+          "writtenName": "Sam Finch",
+          "identifier": "",
+          "scoreText": "",
+          "state": "blank"
+        }
+      ]
+    }
+  ]
+}

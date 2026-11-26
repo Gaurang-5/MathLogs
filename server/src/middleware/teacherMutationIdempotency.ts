@@ -9,6 +9,7 @@ const PROCESSING_TIMEOUT_MS = 2 * 60 * 1000;
 type ReceiptResult = {
   status: 'PROCESSING' | 'COMPLETED';
   actorId: string;
+  supportSessionId?: string;
   requestHash: string;
   responseStatus?: number;
   response?: unknown;
@@ -56,6 +57,7 @@ type ReceiptStore = {
 export function teacherMutationIdempotency(
   action: string,
   receiptStore: ReceiptStore = prisma.enrollmentAction,
+  authorizeReplay?: (req: Request, res: Response) => Promise<boolean>,
 ) {
   return async (req: Request, res: Response, next: NextFunction) => {
     const rawKey = req.header('Idempotency-Key');
@@ -68,9 +70,11 @@ export function teacherMutationIdempotency(
 
     const instituteId = req.user?.instituteId;
     const actorId = req.user?.id;
+    const supportSessionId = req.user?.supportSessionId;
     if (!instituteId || !actorId) return res.status(401).json({ error: 'Unauthorized' });
 
     const fingerprint = requestHash(req);
+    const processing: ReceiptResult = { status: 'PROCESSING', actorId, requestHash: fingerprint, ...(supportSessionId ? { supportSessionId } : {}) };
     let receiptId: string;
     try {
       const receipt = await receiptStore.create({
@@ -78,7 +82,7 @@ export function teacherMutationIdempotency(
           instituteId,
           idempotencyKey,
           action: `OFFLINE_${action}`,
-          result: { status: 'PROCESSING', actorId, requestHash: fingerprint },
+          result: processing as Prisma.InputJsonObject,
         },
         select: { id: true },
       });
@@ -90,10 +94,12 @@ export function teacherMutationIdempotency(
       });
       if (!existing) return res.status(409).json({ error: 'IDEMPOTENCY_RETRY_REQUIRED' });
       const stored = receiptResult(existing.result);
-      if (!stored || existing.action !== `OFFLINE_${action}` || stored.requestHash !== fingerprint) {
+      if (!stored || existing.action !== `OFFLINE_${action}` || stored.requestHash !== fingerprint
+        || stored.actorId !== actorId || stored.supportSessionId !== supportSessionId) {
         return res.status(409).json({ error: 'IDEMPOTENCY_KEY_REUSED' });
       }
       if (stored.status === 'COMPLETED' && stored.responseStatus && stored.response !== undefined) {
+        if (authorizeReplay && !await authorizeReplay(req, res)) return;
         res.setHeader('Idempotency-Replayed', 'true');
         return res.status(stored.responseStatus).json(stored.response);
       }
@@ -102,7 +108,7 @@ export function teacherMutationIdempotency(
       }
       const reclaimed = await receiptStore.updateMany({
         where: { id: existing.id, result: { equals: existing.result as Prisma.InputJsonValue } },
-        data: { result: { status: 'PROCESSING', actorId, requestHash: fingerprint } },
+        data: { result: processing as Prisma.InputJsonObject },
       });
       if (reclaimed.count !== 1) return res.status(409).json({ error: 'IDEMPOTENCY_REQUEST_IN_PROGRESS' });
       receiptId = existing.id;
@@ -116,9 +122,8 @@ export function teacherMutationIdempotency(
           where: { id: receiptId },
           data: {
             result: {
+              ...processing,
               status: 'COMPLETED',
-              actorId,
-              requestHash: fingerprint,
               responseStatus,
               response: JSON.parse(JSON.stringify(body)),
             } as Prisma.InputJsonValue,

@@ -42,19 +42,20 @@ export class R2ObjectStorage {
         return `${this.endpoint}/${encodeURIComponent(bucket)}/${encodeObjectKey(key)}`;
     }
 
-    async putObject(input: { bucket: string; key: string; body: Buffer; contentType: string }): Promise<void> {
+    async putObject(input: { bucket: string; key: string; body: Buffer; contentType: string; signal?: AbortSignal }): Promise<void> {
         const response = await this.signedFetch(this.objectUrl(input.bucket, input.key), {
             method: 'PUT',
             headers: { 'content-type': input.contentType },
             body: new Uint8Array(input.body),
+            ...(input.signal ? { signal: input.signal } : {}),
         });
         if (!response.ok) {
             throw new Error(`R2 PUT failed with status ${response.status}`);
         }
     }
 
-    async getObject(bucket: string, key: string): Promise<Buffer | null> {
-        const response = await this.signedFetch(this.objectUrl(bucket, key), { method: 'GET' });
+    async getObject(bucket: string, key: string, signal?: AbortSignal): Promise<Buffer | null> {
+        const response = await this.signedFetch(this.objectUrl(bucket, key), { method: 'GET', ...(signal ? { signal } : {}) });
         if (response.status === 404) return null;
         if (!response.ok) {
             throw new Error(`R2 GET failed with status ${response.status}`);
@@ -62,8 +63,8 @@ export class R2ObjectStorage {
         return Buffer.from(await response.arrayBuffer());
     }
 
-    async deleteObject(bucket: string, key: string): Promise<void> {
-        const response = await this.signedFetch(this.objectUrl(bucket, key), { method: 'DELETE' });
+    async deleteObject(bucket: string, key: string, signal?: AbortSignal): Promise<void> {
+        const response = await this.signedFetch(this.objectUrl(bucket, key), { method: 'DELETE', ...(signal ? { signal } : {}) });
         if (!response.ok && response.status !== 404) {
             throw new Error(`R2 DELETE failed with status ${response.status}`);
         }

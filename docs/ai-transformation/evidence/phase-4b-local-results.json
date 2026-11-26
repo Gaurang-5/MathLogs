@@ -1,0 +1,69 @@
+{
+  "date": "2026-11-25",
+  "scope": "local synthetic fixtures with mocked official adapter",
+  "runtime": {
+    "hardware": "Apple M3 Pro",
+    "architecture": "arm64",
+    "node": "22.23.5",
+    "postgres": "16",
+    "transport": "private Unix socket"
+  },
+  "checks": {
+    "freshDatabaseMigrationsApplied": 38,
+    "phase4bServerPassed": 12,
+    "selectedExistingServerPassed": 76,
+    "targetedWebPassed": 46,
+    "serverTypeCheck": "passed",
+    "webBuildWithBothFlags": "passed",
+    "webFullTypeCheck": {
+      "status": "reported existing repository errors",
+      "reportedErrors": 135,
+      "reportedErrorsInPhase4bFiles": 0
+    }
+  },
+  "initialSync": {
+    "ms": 342.12,
+    "batches": 2,
+    "returned": 131,
+    "units": 10,
+    "videosPerSecond": 382.91
+  },
+  "incrementalSync": {
+    "ms": 105.76,
+    "returned": 131,
+    "units": 10
+  },
+  "search": {
+    "independentCases": 16,
+    "correctCases": 16,
+    "exerciseCases": 11,
+    "correctExerciseCases": 11,
+    "runs": 80,
+    "p50Ms": 0.49,
+    "p95Ms": 2.02
+  },
+  "rowPayloadBytes": {
+    "videos": 40001,
+    "playlists": 368,
+    "memberships": 26880,
+    "jobs": 272,
+    "total": 67521
+  },
+  "failureRecovery": {
+    "error": "RATE_LIMIT",
+    "retryAfterSeconds": 5,
+    "preservedPhase": "videos",
+    "ms": 81.25
+  },
+  "fixtureQuotaUnits": 65,
+  "actualYouTubeRequests": 0,
+  "authorization": "passed",
+  "duplicateVideoRecords": 0,
+  "benchmarkNotes": [
+    "Sync latency includes checkpoint writes and a complete atomic reconcile from an in-memory provider. It excludes the background polling interval and network.",
+    "Search correctness was scored once per case against exact expected result IDs. The 80 timed requests repeat the same 16 cases five times and exclude HTTP and the browser.",
+    "Storage is PostgreSQL pg_column_size for the initial A channel video, playlist, membership and job row payloads. It excludes indexes, page overhead, backups and independent content revisions.",
+    "Recovery latency measures local work after advancing a simulated clock beyond the five-second retry delay.",
+    "The quota ledger counts fixture calls and reserved attempts. The rejected local quota attempt consumed no additional units. No live credentials, provider data, R2, or player traffic was used."
+  ]
+}

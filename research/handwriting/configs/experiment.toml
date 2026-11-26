@@ -1,0 +1,31 @@
+seed = 31027
+max_marks = 20
+cost_usd_per_kwh = 0.15
+
+[fonts]
+revision = "83c62e30d87daa70216dab6b984d00d20d96d585"
+train = ["caveat/Caveat[wght].ttf", "kalam/Kalam-Regular.ttf", "patrickhand/PatrickHand-Regular.ttf"]
+validation = ["architectsdaughter/ArchitectsDaughter-Regular.ttf", "handlee/Handlee-Regular.ttf"]
+test = ["cedarvillecursive/Cedarville-Cursive.ttf", "badscript/BadScript-Regular.ttf", "gochihand/GochiHand-Regular.ttf"]
+
+[models.trocr]
+repo = "microsoft/trocr-base-handwritten"
+revision = "eaacaf452b06415df8f10bb6fad3a4c11e609406"
+license = "MIT"
+files = ["config.json", "generation_config.json", "merges.txt", "model.safetensors", "preprocessor_config.json", "special_tokens_map.json", "tokenizer_config.json", "vocab.json", "README.md"]
+
+[models.paddle]
+repo = "PaddlePaddle/en_PP-OCRv5_mobile_rec_onnx"
+revision = "3fafbc3b5dcf93dd72add9f48368be8a3a2cd33b"
+license = "Apache-2.0"
+files = ["inference.onnx", "inference.yml", "README.md"]
+
+[training]
+min_real_train_writers = 30
+min_real_validation_writers = 10
+min_real_test_writers = 20
+min_real_train_lines = 600
+epochs = 12
+patience = 3
+learning_rate = 0.00003
+batch_size = 4

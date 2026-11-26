@@ -1,0 +1,38 @@
+{
+  "date": "2026-11-25",
+  "scope": "synthetic local fixtures",
+  "runtime": {
+    "node": "22.23.5",
+    "postgres": "16",
+    "storage": "test adapter"
+  },
+  "checks": {
+    "tests": 52,
+    "pass": 52,
+    "fail": 0,
+    "skipped": 0
+  },
+  "web": {
+    "targeted_tests_passed": 23,
+    "feature_enabled_build": "passed",
+    "full_type_check": "existing unrelated errors"
+  },
+  "migrations": "full migration chain applied to a fresh fixture database, including educational content",
+  "processing": {
+    "pdfUploadProcessingMs": 533.43,
+    "privateStorageBytes": 1307
+  },
+  "search": {
+    "seededBenchmarkResources": 55,
+    "queries": 25,
+    "top1Correct": 25,
+    "queryP50Ms": 1.5,
+    "queryP95Ms": 2.42
+  },
+  "benchmark_notes": [
+    "Private storage bytes are original PDF bytes only, excluding database overhead.",
+    "Search latency is the local service call through Prisma over a Unix socket.",
+    "Twenty-five requests repeat five hand-labeled queries five times against 55 published resource fixtures.",
+    "No live user, external storage or provider evaluation."
+  ]
+}

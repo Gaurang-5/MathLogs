@@ -1,0 +1,228 @@
+{
+  "paddle-raw": [
+    {
+      "id": "cedarvillecursive-001",
+      "case": "target absent",
+      "truth": "Ananya Sen",
+      "raw_top1": "Ananya Den"
+    },
+    {
+      "id": "cedarvillecursive-006",
+      "case": "target absent",
+      "truth": "K. Menon",
+      "raw_top1": "K.MENON"
+    },
+    {
+      "id": "badscript-001",
+      "case": "target absent",
+      "truth": "Ananya Sen",
+      "raw_top1": "Ananya SEn"
+    },
+    {
+      "id": "badscript-006",
+      "case": "target absent",
+      "truth": "K. Menon",
+      "raw_top1": "Menon"
+    },
+    {
+      "id": "gochihand-001",
+      "case": "target absent",
+      "truth": "Ananya Sen",
+      "raw_top1": "AnanyA SEN"
+    },
+    {
+      "id": "gochihand-006",
+      "case": "target absent",
+      "truth": "K. Menon",
+      "raw_top1": "K MENON"
+    },
+    {
+      "id": "gochihand-021",
+      "case": "invalid reference admitted",
+      "truth": "29",
+      "raw_top1": "29",
+      "constrained": "9"
+    },
+    {
+      "id": "gochihand-022",
+      "case": "invalid reference admitted",
+      "truth": "-1",
+      "raw_top1": "-",
+      "constrained": "1"
+    }
+  ],
+  "paddle-crop": [
+    {
+      "id": "cedarvillecursive-001",
+      "case": "target absent",
+      "truth": "Ananya Sen",
+      "raw_top1": "Ananya Sen"
+    },
+    {
+      "id": "cedarvillecursive-006",
+      "case": "target absent",
+      "truth": "K. Menon",
+      "raw_top1": "K. Menon"
+    },
+    {
+      "id": "badscript-001",
+      "case": "target absent",
+      "truth": "Ananya Sen",
+      "raw_top1": "Ananya Sen"
+    },
+    {
+      "id": "badscript-006",
+      "case": "target absent",
+      "truth": "K. Menon",
+      "raw_top1": "Menon"
+    },
+    {
+      "id": "gochihand-001",
+      "case": "target absent",
+      "truth": "Ananya Sen",
+      "raw_top1": "Ananya Sen"
+    },
+    {
+      "id": "gochihand-006",
+      "case": "target absent",
+      "truth": "K. Menon",
+      "raw_top1": "K. Menon"
+    },
+    {
+      "id": "gochihand-021",
+      "case": "invalid reference admitted",
+      "truth": "29",
+      "raw_top1": "29",
+      "constrained": "2"
+    },
+    {
+      "id": "gochihand-022",
+      "case": "invalid reference admitted",
+      "truth": "-1",
+      "raw_top1": "-1",
+      "constrained": "1"
+    }
+  ],
+  "paddle-chain": [
+    {
+      "id": "cedarvillecursive-001",
+      "case": "target absent",
+      "truth": "Ananya Sen",
+      "raw_top1": "Ananya Sen"
+    },
+    {
+      "id": "cedarvillecursive-006",
+      "case": "target absent",
+      "truth": "K. Menon",
+      "raw_top1": "K. Menon"
+    },
+    {
+      "id": "badscript-001",
+      "case": "target absent",
+      "truth": "Ananya Sen",
+      "raw_top1": "Ananya Sen"
+    },
+    {
+      "id": "badscript-006",
+      "case": "target absent",
+      "truth": "K. Menon",
+      "raw_top1": "Menon"
+    },
+    {
+      "id": "gochihand-001",
+      "case": "target absent",
+      "truth": "Ananya Sen",
+      "raw_top1": "Ananya Sen"
+    },
+    {
+      "id": "gochihand-006",
+      "case": "target absent",
+      "truth": "K. Menon",
+      "raw_top1": "K. Menon"
+    },
+    {
+      "id": "gochihand-021",
+      "case": "invalid reference admitted",
+      "truth": "29",
+      "raw_top1": "",
+      "constrained": "2"
+    },
+    {
+      "id": "gochihand-022",
+      "case": "invalid reference admitted",
+      "truth": "-1",
+      "raw_top1": "-1",
+      "constrained": "1"
+    }
+  ],
+  "trocr-raw": [
+    {
+      "id": "cedarvillecursive-001",
+      "case": "target absent",
+      "truth": "Ananya Sen",
+      "raw_top1": "ananya Sen"
+    },
+    {
+      "id": "cedarvillecursive-006",
+      "case": "target absent",
+      "truth": "K. Menon",
+      "raw_top1": "K. Menon ."
+    },
+    {
+      "id": "badscript-001",
+      "case": "target absent",
+      "truth": "Ananya Sen",
+      "raw_top1": "Ananya Sen"
+    },
+    {
+      "id": "badscript-006",
+      "case": "target absent",
+      "truth": "K. Menon",
+      "raw_top1": "4k.menon"
+    },
+    {
+      "id": "gochihand-001",
+      "case": "target absent",
+      "truth": "Ananya Sen",
+      "raw_top1": "Ananya Sen 1951"
+    },
+    {
+      "id": "gochihand-006",
+      "case": "target absent",
+      "truth": "K. Menon",
+      "raw_top1": "K. Menon"
+    }
+  ],
+  "digits-raw": [
+    {
+      "id": "gochihand-020",
+      "case": "invalid reference admitted",
+      "truth": "25",
+      "raw_top1": "5",
+      "constrained": "5"
+    },
+    {
+      "id": "gochihand-021",
+      "case": "invalid reference admitted",
+      "truth": "29",
+      "raw_top1": "5",
+      "constrained": "5"
+    },
+    {
+      "id": "gochihand-022",
+      "case": "invalid reference admitted",
+      "truth": "-1",
+      "raw_top1": "5",
+      "constrained": "5"
+    }
+  ],
+  "segmented-raw": [
+    {
+      "id": "gochihand-022",
+      "case": "invalid reference admitted",
+      "truth": "-1",
+      "raw_top1": "1",
+      "constrained": "1"
+    }
+  ]
+}

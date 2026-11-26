@@ -138,6 +138,11 @@ export default function StudentPortalDashboard() {
 
     return (
         <div className="min-h-screen bg-gray-50 text-gray-900 pb-32">
+            {import.meta.env.VITE_LEARNING_LIBRARY_ENABLED === 'true' && !data.student.isQuizOnly &&
+                <div className="mx-auto flex max-w-2xl justify-end px-4">
+                    <button type="button" className="min-h-11 text-sm font-semibold underline"
+                        onClick={() => navigate(`/${instituteSlug}/student/resources`)}>Learning resources</button>
+                </div>}
             {/* Pull-to-refresh spinner */}
             <header className="bg-white border-b border-gray-100 sticky top-0 z-40">
                 <div className="max-w-2xl mx-auto px-4 h-14 flex items-center justify-between">

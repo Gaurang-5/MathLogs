@@ -1,0 +1,14 @@
+.bulk-marks-print { display: none; }
+
+@media print {
+    body:has(.bulk-marks-print) * { visibility: hidden !important; }
+    body .bulk-marks-print {
+        display: block;
+        position: absolute;
+        inset: 0;
+        width: min(100%, 190mm);
+        height: auto;
+        margin: 0 auto;
+        visibility: visible !important;
+    }
+}

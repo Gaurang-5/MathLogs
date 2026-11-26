@@ -143,6 +143,10 @@ export const authenticateToken = (req: Request, res: Response, next: NextFunctio
                 next();
                 return;
             }
+            if (typeof user.id !== 'string' || !user.id) {
+                res.sendStatus(401);
+                return;
+            }
             if (user.sessionId) {
                 const activeSession = await prisma.adminSession.findFirst({
                     where: { id: user.sessionId, adminId: user.id, revokedAt: null, expiresAt: { gt: new Date() } },

@@ -10,6 +10,7 @@ export async function updateStickerResearchOutcome(req: Request, res: Response) 
   if (!['RETAKE', 'CANCELLED'].includes(outcome)) {
     return res.status(400).json({ error: 'Invalid research outcome' });
   }
-  await markStickerResearchOutcome({ id, teacherId: req.user.id, outcome });
+  const { id: teacherId, instituteId, supportSessionId } = req.user;
+  await markStickerResearchOutcome({ id, instituteId, teacherId, supportSessionId, outcome });
   return res.json({ success: true });
 }

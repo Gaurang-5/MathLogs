@@ -1,0 +1,225 @@
+relname,conname,contype,convalidated,pg_get_constraintdef
+Admin,Admin_instituteId_fkey,f,True,"FOREIGN KEY (""instituteId"") REFERENCES ""Institute""(id) ON UPDATE CASCADE ON DELETE SET NULL"
+Admin,Admin_pkey,p,True,PRIMARY KEY (id)
+AdminOnboardingLink,AdminOnboardingLink_pkey,p,True,PRIMARY KEY (id)
+AdminSession,AdminSession_adminId_fkey,f,True,"FOREIGN KEY (""adminId"") REFERENCES ""Admin""(id) ON UPDATE CASCADE ON DELETE CASCADE"
+AdminSession,AdminSession_pkey,p,True,PRIMARY KEY (id)
+AuthenticationEvent,AuthenticationEvent_adminId_fkey,f,True,"FOREIGN KEY (""adminId"") REFERENCES ""Admin""(id) ON UPDATE CASCADE ON DELETE SET NULL"
+AuthenticationEvent,AuthenticationEvent_pkey,p,True,PRIMARY KEY (id)
+Batch,Batch_instituteId_fkey,f,True,"FOREIGN KEY (""instituteId"") REFERENCES ""Institute""(id) ON UPDATE CASCADE ON DELETE SET NULL"
+Batch,Batch_pkey,p,True,PRIMARY KEY (id)
+Batch,Batch_teacherId_fkey,f,True,"FOREIGN KEY (""teacherId"") REFERENCES ""Admin""(id) ON UPDATE CASCADE ON DELETE SET NULL"
+BillingPayment,BillingPayment_canonical_plan,c,True,"CHECK (((plan IS NULL) OR ((plan)::text = ANY (ARRAY['MARKETPLACE'::text, 'QUIZ'::text, 'ENTERPRISE'::text]))))"
+BillingPayment,BillingPayment_instituteId_fkey,f,True,"FOREIGN KEY (""instituteId"") REFERENCES ""Institute""(id) ON UPDATE CASCADE ON DELETE RESTRICT"
+BillingPayment,BillingPayment_pkey,p,True,PRIMARY KEY (id)
+BillingPayment,BillingPayment_plan_or_credit_pack,c,True,"CHECK ((((((plan IS NOT NULL))::integer + ((""creditPackId"" IS NOT NULL))::integer) = 1) AND ((plan IS NULL) OR ((plan)::text = ANY (ARRAY['MARKETPLACE'::text, 'QUIZ'::text, 'ENTERPRISE'::text])))))"
+BillingWebhookEvent,BillingWebhookEvent_instituteId_fkey,f,True,"FOREIGN KEY (""instituteId"") REFERENCES ""Institute""(id) ON UPDATE CASCADE ON DELETE SET NULL"
+BillingWebhookEvent,BillingWebhookEvent_payload_bounded,c,True,CHECK ((octet_length((payload)::text) <= 32768))
+BillingWebhookEvent,BillingWebhookEvent_pkey,p,True,PRIMARY KEY (id)
+BillingWebhookEvent,BillingWebhookEvent_planSubscriptionId_fkey,f,True,"FOREIGN KEY (""planSubscriptionId"") REFERENCES ""PlanSubscription""(id) ON UPDATE CASCADE ON DELETE SET NULL"
+CheatingEvent,CheatingEvent_pkey,p,True,PRIMARY KEY (id)
+CheatingEvent,CheatingEvent_submissionId_fkey,f,True,"FOREIGN KEY (""submissionId"") REFERENCES ""QuizSubmission""(id) ON UPDATE CASCADE ON DELETE CASCADE"
+EmailJob,EmailJob_pkey,p,True,PRIMARY KEY (id)
+Enrollment,Enrollment_batchId_fkey,f,True,"FOREIGN KEY (""batchId"") REFERENCES ""Batch""(id) ON UPDATE CASCADE ON DELETE CASCADE"
+Enrollment,Enrollment_createdById_fkey,f,True,"FOREIGN KEY (""createdById"") REFERENCES ""Admin""(id) ON UPDATE CASCADE ON DELETE SET NULL"
+Enrollment,Enrollment_endedById_fkey,f,True,"FOREIGN KEY (""endedById"") REFERENCES ""Admin""(id) ON UPDATE CASCADE ON DELETE SET NULL"
+Enrollment,Enrollment_feeDecision_check,c,True,"CHECK ((""feeDecision"" = ANY (ARRAY['LEGACY'::text, 'SELECTED'::text, 'NO_FEE'::text, 'LATER'::text])))"
+Enrollment,Enrollment_instituteId_fkey,f,True,"FOREIGN KEY (""instituteId"") REFERENCES ""Institute""(id) ON UPDATE CASCADE ON DELETE CASCADE"
+Enrollment,Enrollment_pkey,p,True,PRIMARY KEY (id)
+Enrollment,Enrollment_studentId_fkey,f,True,"FOREIGN KEY (""studentId"") REFERENCES ""Student""(id) ON UPDATE CASCADE ON DELETE CASCADE"
+EnrollmentAction,EnrollmentAction_enrollmentId_fkey,f,True,"FOREIGN KEY (""enrollmentId"") REFERENCES ""Enrollment""(id) ON UPDATE CASCADE ON DELETE SET NULL"
+EnrollmentAction,EnrollmentAction_instituteId_fkey,f,True,"FOREIGN KEY (""instituteId"") REFERENCES ""Institute""(id) ON UPDATE CASCADE ON DELETE CASCADE"
+EnrollmentAction,EnrollmentAction_pkey,p,True,PRIMARY KEY (id)
+FeeInstallment,FeeInstallment_batchId_fkey,f,True,"FOREIGN KEY (""batchId"") REFERENCES ""Batch""(id) ON UPDATE CASCADE ON DELETE CASCADE"
+FeeInstallment,FeeInstallment_pkey,p,True,PRIMARY KEY (id)
+FeeInstallment,FeeInstallment_studentId_fkey,f,True,"FOREIGN KEY (""studentId"") REFERENCES ""Student""(id) ON UPDATE CASCADE ON DELETE CASCADE"
+FeeInstallmentAssignment,FeeInstallmentAssignment_installmentId_fkey,f,True,"FOREIGN KEY (""installmentId"") REFERENCES ""FeeInstallment""(id) ON UPDATE CASCADE ON DELETE CASCADE"
+FeeInstallmentAssignment,FeeInstallmentAssignment_pkey,p,True,PRIMARY KEY (id)
+FeeInstallmentAssignment,FeeInstallmentAssignment_studentId_fkey,f,True,"FOREIGN KEY (""studentId"") REFERENCES ""Student""(id) ON UPDATE CASCADE ON DELETE CASCADE"
+FeePayment,FeePayment_installmentId_fkey,f,True,"FOREIGN KEY (""installmentId"") REFERENCES ""FeeInstallment""(id) ON UPDATE CASCADE ON DELETE CASCADE"
+FeePayment,FeePayment_pkey,p,True,PRIMARY KEY (id)
+FeePayment,FeePayment_studentId_fkey,f,True,"FOREIGN KEY (""studentId"") REFERENCES ""Student""(id) ON UPDATE CASCADE ON DELETE CASCADE"
+FeeRecord,FeeRecord_pkey,p,True,PRIMARY KEY (id)
+FeeRecord,FeeRecord_studentId_fkey,f,True,"FOREIGN KEY (""studentId"") REFERENCES ""Student""(id) ON UPDATE CASCADE ON DELETE RESTRICT"
+IdCounter,IdCounter_pkey,p,True,PRIMARY KEY (prefix)
+Institute,Institute_pkey,p,True,PRIMARY KEY (id)
+InstituteCommunicationPreference,InstituteCommunicationPreference_instituteId_fkey,f,True,"FOREIGN KEY (""instituteId"") REFERENCES ""Institute""(id) ON UPDATE CASCADE ON DELETE CASCADE"
+InstituteCommunicationPreference,InstituteCommunicationPreference_pkey,p,True,"PRIMARY KEY (""instituteId"")"
+InternalCase,InternalCase_instituteId_fkey,f,True,"FOREIGN KEY (""instituteId"") REFERENCES ""Institute""(id) ON UPDATE CASCADE ON DELETE CASCADE"
+InternalCase,InternalCase_pkey,p,True,PRIMARY KEY (id)
+InternalCaseNote,InternalCaseNote_authorAdminId_fkey,f,True,"FOREIGN KEY (""authorAdminId"") REFERENCES ""Admin""(id) ON UPDATE CASCADE ON DELETE RESTRICT"
+InternalCaseNote,InternalCaseNote_caseId_fkey,f,True,"FOREIGN KEY (""caseId"") REFERENCES ""InternalCase""(id) ON UPDATE CASCADE ON DELETE CASCADE"
+InternalCaseNote,InternalCaseNote_pkey,p,True,PRIMARY KEY (id)
+InviteToken,InviteToken_instituteId_fkey,f,True,"FOREIGN KEY (""instituteId"") REFERENCES ""Institute""(id) ON UPDATE CASCADE ON DELETE RESTRICT"
+InviteToken,InviteToken_pkey,p,True,PRIMARY KEY (id)
+LeadInquiry,LeadInquiry_instituteId_fkey,f,True,"FOREIGN KEY (""instituteId"") REFERENCES ""Institute""(id) ON UPDATE CASCADE ON DELETE CASCADE"
+LeadInquiry,LeadInquiry_pkey,p,True,PRIMARY KEY (id)
+LearningAsset,LearningAsset_bytes_check,c,True,CHECK ((bytes > 0))
+LearningAsset,LearningAsset_instituteId_fkey,f,True,"FOREIGN KEY (""instituteId"") REFERENCES ""Institute""(id) ON UPDATE CASCADE ON DELETE CASCADE"
+LearningAsset,LearningAsset_instituteId_resourceId_fkey,f,True,"FOREIGN KEY (""instituteId"", ""resourceId"") REFERENCES ""LearningResource""(""instituteId"", id) ON UPDATE CASCADE ON DELETE CASCADE"
+LearningAsset,LearningAsset_pkey,p,True,PRIMARY KEY (id)
+LearningChannel,LearningChannel_instituteId_fkey,f,True,"FOREIGN KEY (""instituteId"") REFERENCES ""Institute""(id) ON UPDATE CASCADE ON DELETE CASCADE"
+LearningChannel,LearningChannel_pkey,p,True,PRIMARY KEY (id)
+LearningPlaylist,LearningPlaylist_instituteId_channelId_fkey,f,True,"FOREIGN KEY (""instituteId"", ""channelId"") REFERENCES ""LearningChannel""(""instituteId"", id) ON UPDATE CASCADE ON DELETE CASCADE"
+LearningPlaylist,LearningPlaylist_pkey,p,True,PRIMARY KEY (id)
+LearningPlaylistVideo,LearningPlaylistVideo_instituteId_playlistId_fkey,f,True,"FOREIGN KEY (""instituteId"", ""playlistId"") REFERENCES ""LearningPlaylist""(""instituteId"", id) ON UPDATE CASCADE ON DELETE CASCADE"
+LearningPlaylistVideo,LearningPlaylistVideo_instituteId_videoId_fkey,f,True,"FOREIGN KEY (""instituteId"", ""videoId"") REFERENCES ""LearningVideo""(""instituteId"", id) ON UPDATE CASCADE ON DELETE CASCADE"
+LearningPlaylistVideo,LearningPlaylistVideo_pkey,p,True,"PRIMARY KEY (""instituteId"", ""playlistId"", ""videoId"")"
+LearningResource,LearningResource_instituteId_fkey,f,True,"FOREIGN KEY (""instituteId"") REFERENCES ""Institute""(id) ON UPDATE CASCADE ON DELETE CASCADE"
+LearningResource,LearningResource_pkey,p,True,PRIMARY KEY (id)
+LearningResourceGrant,LearningResourceGrant_instituteId_batchId_fkey,f,True,"FOREIGN KEY (""instituteId"", ""batchId"") REFERENCES ""Batch""(""instituteId"", id) ON UPDATE CASCADE ON DELETE CASCADE"
+LearningResourceGrant,LearningResourceGrant_instituteId_resourceId_fkey,f,True,"FOREIGN KEY (""instituteId"", ""resourceId"") REFERENCES ""LearningResource""(""instituteId"", id) ON UPDATE CASCADE ON DELETE CASCADE"
+LearningResourceGrant,LearningResourceGrant_pkey,p,True,"PRIMARY KEY (""instituteId"", ""resourceId"", ""batchId"")"
+LearningRevision,LearningRevision_instituteId_contextId_fkey,f,True,"FOREIGN KEY (""instituteId"", ""contextId"") REFERENCES ""SyllabusContext""(""instituteId"", id) ON UPDATE CASCADE DEFERRABLE INITIALLY DEFERRED"
+LearningRevision,LearningRevision_instituteId_resourceId_fkey,f,True,"FOREIGN KEY (""instituteId"", ""resourceId"") REFERENCES ""LearningResource""(""instituteId"", id) ON UPDATE CASCADE ON DELETE CASCADE"
+LearningRevision,LearningRevision_instituteId_videoId_fkey,f,True,"FOREIGN KEY (""instituteId"", ""videoId"") REFERENCES ""LearningVideo""(""instituteId"", id) ON UPDATE CASCADE DEFERRABLE INITIALLY DEFERRED"
+LearningRevision,LearningRevision_pkey,p,True,PRIMARY KEY (id)
+LearningRevision,LearningRevision_time_bounds,c,True,"CHECK ((((""startSeconds"" IS NULL) AND (""endSeconds"" IS NULL)) OR ((""videoId"" IS NOT NULL) AND (""startSeconds"" IS NOT NULL) AND (""endSeconds"" IS NOT NULL) AND (""startSeconds"" >= 0) AND (""endSeconds"" > ""startSeconds""))))"
+LearningSegment,LearningSegment_instituteId_revisionId_fkey,f,True,"FOREIGN KEY (""instituteId"", ""revisionId"") REFERENCES ""LearningRevision""(""instituteId"", id) ON UPDATE CASCADE ON DELETE CASCADE"
+LearningSegment,LearningSegment_pkey,p,True,PRIMARY KEY (id)
+LearningStorageDeletion,LearningStorageDeletion_pkey,p,True,"PRIMARY KEY (""objectKey"")"
+LearningVideo,LearningVideo_instituteId_channelId_fkey,f,True,"FOREIGN KEY (""instituteId"", ""channelId"") REFERENCES ""LearningChannel""(""instituteId"", id) ON UPDATE CASCADE DEFERRABLE INITIALLY DEFERRED"
+LearningVideo,LearningVideo_instituteId_fkey,f,True,"FOREIGN KEY (""instituteId"") REFERENCES ""Institute""(id) ON UPDATE CASCADE ON DELETE CASCADE"
+LearningVideo,LearningVideo_pkey,p,True,PRIMARY KEY (id)
+LearningVideo,LearningVideo_source_refresh_policy,c,True,"CHECK (((source = 'TEACHER_REFERENCE'::text) OR ((source = 'YOUTUBE_API_DISPLAY_ONLY'::text) AND (""refreshedAt"" IS NOT NULL) AND (""expiresAt"" IS NOT NULL))))"
+LearningVideoQuota,LearningVideoQuota_pkey,p,True,"PRIMARY KEY (day, mode)"
+LearningVideoSyncJob,LearningVideoSyncJob_instituteId_channelId_fkey,f,True,"FOREIGN KEY (""instituteId"", ""channelId"") REFERENCES ""LearningChannel""(""instituteId"", id) ON UPDATE CASCADE ON DELETE CASCADE"
+LearningVideoSyncJob,LearningVideoSyncJob_pkey,p,True,PRIMARY KEY (id)
+Mark,Mark_pkey,p,True,PRIMARY KEY (id)
+Mark,Mark_studentId_fkey,f,True,"FOREIGN KEY (""studentId"") REFERENCES ""Student""(id) ON UPDATE CASCADE ON DELETE CASCADE"
+Mark,Mark_testId_fkey,f,True,"FOREIGN KEY (""testId"") REFERENCES ""Test""(id) ON UPDATE CASCADE ON DELETE CASCADE"
+MarketplaceAuditLog,MarketplaceAuditLog_actorAdminId_fkey,f,True,"FOREIGN KEY (""actorAdminId"") REFERENCES ""Admin""(id) ON UPDATE CASCADE ON DELETE SET NULL"
+MarketplaceAuditLog,MarketplaceAuditLog_instituteId_fkey,f,True,"FOREIGN KEY (""instituteId"") REFERENCES ""Institute""(id) ON UPDATE CASCADE ON DELETE SET NULL"
+MarketplaceAuditLog,MarketplaceAuditLog_pkey,p,True,PRIMARY KEY (id)
+MarketplaceClaim,MarketplaceClaim_decidedByAdminId_fkey,f,True,"FOREIGN KEY (""decidedByAdminId"") REFERENCES ""Admin""(id) ON UPDATE CASCADE ON DELETE SET NULL"
+MarketplaceClaim,MarketplaceClaim_instituteId_fkey,f,True,"FOREIGN KEY (""instituteId"") REFERENCES ""Institute""(id) ON UPDATE CASCADE ON DELETE CASCADE"
+MarketplaceClaim,MarketplaceClaim_pkey,p,True,PRIMARY KEY (id)
+MonthCoverageAllocation,MonthCoverageAllocation_batchId_fkey,f,True,"FOREIGN KEY (""batchId"") REFERENCES ""Batch""(id) ON UPDATE CASCADE ON DELETE CASCADE"
+MonthCoverageAllocation,MonthCoverageAllocation_enrollmentId_fkey,f,True,"FOREIGN KEY (""enrollmentId"") REFERENCES ""Enrollment""(id) ON UPDATE CASCADE ON DELETE CASCADE"
+MonthCoverageAllocation,MonthCoverageAllocation_instituteId_fkey,f,True,"FOREIGN KEY (""instituteId"") REFERENCES ""Institute""(id) ON UPDATE CASCADE ON DELETE CASCADE"
+MonthCoverageAllocation,MonthCoverageAllocation_paymentId_fkey,f,True,"FOREIGN KEY (""paymentId"") REFERENCES ""MonthCoveragePayment""(id) ON UPDATE CASCADE ON DELETE CASCADE"
+MonthCoverageAllocation,MonthCoverageAllocation_pkey,p,True,PRIMARY KEY (id)
+MonthCoverageAllocation,MonthCoverageAllocation_studentId_fkey,f,True,"FOREIGN KEY (""studentId"") REFERENCES ""Student""(id) ON UPDATE CASCADE ON DELETE CASCADE"
+MonthCoverageAuditEvent,MonthCoverageAuditEvent_actorId_fkey,f,True,"FOREIGN KEY (""actorId"") REFERENCES ""Admin""(id) ON UPDATE CASCADE ON DELETE RESTRICT"
+MonthCoverageAuditEvent,MonthCoverageAuditEvent_instituteId_fkey,f,True,"FOREIGN KEY (""instituteId"") REFERENCES ""Institute""(id) ON UPDATE CASCADE ON DELETE CASCADE"
+MonthCoverageAuditEvent,MonthCoverageAuditEvent_paymentId_fkey,f,True,"FOREIGN KEY (""paymentId"") REFERENCES ""MonthCoveragePayment""(id) ON UPDATE CASCADE ON DELETE CASCADE"
+MonthCoverageAuditEvent,MonthCoverageAuditEvent_pkey,p,True,PRIMARY KEY (id)
+MonthCoveragePayment,MonthCoveragePayment_batchId_fkey,f,True,"FOREIGN KEY (""batchId"") REFERENCES ""Batch""(id) ON UPDATE CASCADE ON DELETE CASCADE"
+MonthCoveragePayment,MonthCoveragePayment_createdById_fkey,f,True,"FOREIGN KEY (""createdById"") REFERENCES ""Admin""(id) ON UPDATE CASCADE ON DELETE RESTRICT"
+MonthCoveragePayment,MonthCoveragePayment_enrollmentId_fkey,f,True,"FOREIGN KEY (""enrollmentId"") REFERENCES ""Enrollment""(id) ON UPDATE CASCADE ON DELETE CASCADE"
+MonthCoveragePayment,MonthCoveragePayment_instituteId_fkey,f,True,"FOREIGN KEY (""instituteId"") REFERENCES ""Institute""(id) ON UPDATE CASCADE ON DELETE CASCADE"
+MonthCoveragePayment,MonthCoveragePayment_pkey,p,True,PRIMARY KEY (id)
+MonthCoveragePayment,MonthCoveragePayment_studentId_fkey,f,True,"FOREIGN KEY (""studentId"") REFERENCES ""Student""(id) ON UPDATE CASCADE ON DELETE CASCADE"
+MonthCoveragePayment,MonthCoveragePayment_voidedById_fkey,f,True,"FOREIGN KEY (""voidedById"") REFERENCES ""Admin""(id) ON UPDATE CASCADE ON DELETE SET NULL"
+OcrScanCache,OcrScanCache_pkey,p,True,"PRIMARY KEY (""imageHash"")"
+OnboardingLead,OnboardingLead_pkey,p,True,PRIMARY KEY (id)
+OnboardingPayment,OnboardingPayment_canonical_cycle,c,True,"CHECK (((""billingCycle"")::text = ANY (ARRAY['MONTHLY'::text, 'YEARLY'::text])))"
+OnboardingPayment,OnboardingPayment_canonical_plan,c,True,"CHECK (((plan)::text = ANY (ARRAY['QUIZ'::text, 'ENTERPRISE'::text])))"
+OnboardingPayment,OnboardingPayment_pkey,p,True,PRIMARY KEY (id)
+OnlineQuiz,OnlineQuiz_batchId_fkey,f,True,"FOREIGN KEY (""batchId"") REFERENCES ""Batch""(id) ON UPDATE CASCADE ON DELETE CASCADE"
+OnlineQuiz,OnlineQuiz_instituteId_fkey,f,True,"FOREIGN KEY (""instituteId"") REFERENCES ""Institute""(id) ON UPDATE CASCADE ON DELETE CASCADE"
+OnlineQuiz,OnlineQuiz_pkey,p,True,PRIMARY KEY (id)
+OnlineQuiz,OnlineQuiz_teacherId_fkey,f,True,"FOREIGN KEY (""teacherId"") REFERENCES ""Admin""(id) ON UPDATE CASCADE ON DELETE SET NULL"
+OtpToken,OtpToken_pkey,p,True,PRIMARY KEY (id)
+PlanNotification,PlanNotification_instituteId_fkey,f,True,"FOREIGN KEY (""instituteId"") REFERENCES ""Institute""(id) ON UPDATE CASCADE ON DELETE CASCADE"
+PlanNotification,PlanNotification_pkey,p,True,PRIMARY KEY (id)
+PlanSubscription,PlanSubscription_amountPaise_check,c,True,"CHECK ((""amountPaise"" = ANY (ARRAY[24900, 49900])))"
+PlanSubscription,PlanSubscription_billingCycle_check,c,True,"CHECK ((""billingCycle"" = 'MONTHLY'::""BillingCycle""))"
+PlanSubscription,PlanSubscription_instituteId_fkey,f,True,"FOREIGN KEY (""instituteId"") REFERENCES ""Institute""(id) ON UPDATE CASCADE ON DELETE RESTRICT"
+PlanSubscription,PlanSubscription_pkey,p,True,PRIMARY KEY (id)
+PlanSubscription,PlanSubscription_totalCount_check,c,True,"CHECK ((""totalCount"" = 120))"
+PlanSubscriptionCharge,PlanSubscriptionCharge_pkey,p,True,PRIMARY KEY (id)
+PlanSubscriptionCharge,PlanSubscriptionCharge_planSubscriptionId_fkey,f,True,"FOREIGN KEY (""planSubscriptionId"") REFERENCES ""PlanSubscription""(id) ON UPDATE CASCADE ON DELETE RESTRICT"
+PlanTrialClaim,PlanTrialClaim_canonical_plan,c,True,"CHECK (((plan)::text = ANY (ARRAY['QUIZ'::text, 'ENTERPRISE'::text])))"
+PlanTrialClaim,PlanTrialClaim_instituteId_fkey,f,True,"FOREIGN KEY (""instituteId"") REFERENCES ""Institute""(id) ON UPDATE CASCADE ON DELETE RESTRICT"
+PlanTrialClaim,PlanTrialClaim_pkey,p,True,PRIMARY KEY (id)
+QuizAnswer,QuizAnswer_pkey,p,True,PRIMARY KEY (id)
+QuizAnswer,QuizAnswer_questionId_fkey,f,True,"FOREIGN KEY (""questionId"") REFERENCES ""QuizQuestion""(id) ON UPDATE CASCADE ON DELETE CASCADE"
+QuizAnswer,QuizAnswer_submissionId_fkey,f,True,"FOREIGN KEY (""submissionId"") REFERENCES ""QuizSubmission""(id) ON UPDATE CASCADE ON DELETE CASCADE"
+QuizQuestion,QuizQuestion_pkey,p,True,PRIMARY KEY (id)
+QuizQuestion,QuizQuestion_quizId_fkey,f,True,"FOREIGN KEY (""quizId"") REFERENCES ""OnlineQuiz""(id) ON UPDATE CASCADE ON DELETE CASCADE"
+QuizSubmission,QuizSubmission_pkey,p,True,PRIMARY KEY (id)
+QuizSubmission,QuizSubmission_quizId_fkey,f,True,"FOREIGN KEY (""quizId"") REFERENCES ""OnlineQuiz""(id) ON UPDATE CASCADE ON DELETE CASCADE"
+QuizSubmission,QuizSubmission_studentId_fkey,f,True,"FOREIGN KEY (""studentId"") REFERENCES ""Student""(id) ON UPDATE CASCADE ON DELETE CASCADE"
+RefreshToken,RefreshToken_adminId_fkey,f,True,"FOREIGN KEY (""adminId"") REFERENCES ""Admin""(id) ON UPDATE CASCADE ON DELETE CASCADE"
+RefreshToken,RefreshToken_pkey,p,True,PRIMARY KEY (id)
+RefreshToken,RefreshToken_sessionId_fkey,f,True,"FOREIGN KEY (""sessionId"") REFERENCES ""AdminSession""(id) ON UPDATE CASCADE ON DELETE CASCADE"
+Review,Review_instituteId_fkey,f,True,"FOREIGN KEY (""instituteId"") REFERENCES ""Institute""(id) ON UPDATE CASCADE ON DELETE CASCADE"
+Review,Review_pkey,p,True,PRIMARY KEY (id)
+ShortUrl,ShortUrl_pkey,p,True,PRIMARY KEY (id)
+StickerResearchCapture,StickerResearchCapture_pkey,p,True,PRIMARY KEY (id)
+Student,Student_batchId_fkey,f,True,"FOREIGN KEY (""batchId"") REFERENCES ""Batch""(id) ON UPDATE CASCADE ON DELETE SET NULL"
+Student,Student_instituteId_fkey,f,True,"FOREIGN KEY (""instituteId"") REFERENCES ""Institute""(id) ON UPDATE CASCADE ON DELETE SET NULL"
+Student,Student_pkey,p,True,PRIMARY KEY (id)
+StudentBalance,StudentBalance_pkey,p,True,"PRIMARY KEY (""studentId"")"
+StudentBalance,StudentBalance_studentId_fkey,f,True,"FOREIGN KEY (""studentId"") REFERENCES ""Student""(id) ON UPDATE CASCADE ON DELETE CASCADE"
+StudentDeletionAudit,StudentDeletionAudit_actorAdminId_fkey,f,True,"FOREIGN KEY (""actorAdminId"") REFERENCES ""Admin""(id) ON UPDATE CASCADE ON DELETE RESTRICT"
+StudentDeletionAudit,StudentDeletionAudit_instituteId_fkey,f,True,"FOREIGN KEY (""instituteId"") REFERENCES ""Institute""(id) ON UPDATE CASCADE ON DELETE CASCADE"
+StudentDeletionAudit,StudentDeletionAudit_pkey,p,True,PRIMARY KEY (id)
+StudentIdentityReview,StudentIdentityReview_batchId_fkey,f,True,"FOREIGN KEY (""batchId"") REFERENCES ""Batch""(id) ON UPDATE CASCADE ON DELETE CASCADE"
+StudentIdentityReview,StudentIdentityReview_instituteId_fkey,f,True,"FOREIGN KEY (""instituteId"") REFERENCES ""Institute""(id) ON UPDATE CASCADE ON DELETE CASCADE"
+StudentIdentityReview,StudentIdentityReview_pkey,p,True,PRIMARY KEY (id)
+StudentIdentityReview,StudentIdentityReview_resolvedById_fkey,f,True,"FOREIGN KEY (""resolvedById"") REFERENCES ""Admin""(id) ON UPDATE CASCADE ON DELETE SET NULL"
+StudentIdentityReview,StudentIdentityReview_resolvedStudentId_fkey,f,True,"FOREIGN KEY (""resolvedStudentId"") REFERENCES ""Student""(id) ON UPDATE CASCADE ON DELETE SET NULL"
+StudentLead,StudentLead_batchInterestId_fkey,f,True,"FOREIGN KEY (""batchInterestId"") REFERENCES ""Batch""(id) ON UPDATE CASCADE ON DELETE SET NULL"
+StudentLead,StudentLead_instituteId_fkey,f,True,"FOREIGN KEY (""instituteId"") REFERENCES ""Institute""(id) ON UPDATE CASCADE ON DELETE RESTRICT"
+StudentLead,StudentLead_pkey,p,True,PRIMARY KEY (id)
+StudentMonthCoverageProfile,StudentMonthCoverageProfile_batchId_fkey,f,True,"FOREIGN KEY (""batchId"") REFERENCES ""Batch""(id) ON UPDATE CASCADE ON DELETE CASCADE"
+StudentMonthCoverageProfile,StudentMonthCoverageProfile_confirmedById_fkey,f,True,"FOREIGN KEY (""confirmedById"") REFERENCES ""Admin""(id) ON UPDATE CASCADE ON DELETE SET NULL"
+StudentMonthCoverageProfile,StudentMonthCoverageProfile_enrollmentId_fkey,f,True,"FOREIGN KEY (""enrollmentId"") REFERENCES ""Enrollment""(id) ON UPDATE CASCADE ON DELETE CASCADE"
+StudentMonthCoverageProfile,StudentMonthCoverageProfile_instituteId_fkey,f,True,"FOREIGN KEY (""instituteId"") REFERENCES ""Institute""(id) ON UPDATE CASCADE ON DELETE CASCADE"
+StudentMonthCoverageProfile,StudentMonthCoverageProfile_pkey,p,True,PRIMARY KEY (id)
+StudentMonthCoverageProfile,StudentMonthCoverageProfile_studentId_fkey,f,True,"FOREIGN KEY (""studentId"") REFERENCES ""Student""(id) ON UPDATE CASCADE ON DELETE CASCADE"
+SuperAdminAuditLog,SuperAdminAuditLog_actorAdminId_fkey,f,True,"FOREIGN KEY (""actorAdminId"") REFERENCES ""Admin""(id) ON UPDATE CASCADE ON DELETE RESTRICT"
+SuperAdminAuditLog,SuperAdminAuditLog_pkey,p,True,PRIMARY KEY (id)
+SuperAdminBillingOperation,SuperAdminBillingOperation_actorAdminId_fkey,f,True,"FOREIGN KEY (""actorAdminId"") REFERENCES ""Admin""(id) ON UPDATE CASCADE ON DELETE RESTRICT"
+SuperAdminBillingOperation,SuperAdminBillingOperation_instituteId_fkey,f,True,"FOREIGN KEY (""instituteId"") REFERENCES ""Institute""(id) ON UPDATE CASCADE ON DELETE SET NULL"
+SuperAdminBillingOperation,SuperAdminBillingOperation_pkey,p,True,PRIMARY KEY (id)
+SuperAdminDeletionRequest,SuperAdminDeletionRequest_instituteId_fkey,f,True,"FOREIGN KEY (""instituteId"") REFERENCES ""Institute""(id) ON UPDATE CASCADE ON DELETE SET NULL"
+SuperAdminDeletionRequest,SuperAdminDeletionRequest_pkey,p,True,PRIMARY KEY (id)
+SuperAdminDeletionRequest,SuperAdminDeletionRequest_requestedById_fkey,f,True,"FOREIGN KEY (""requestedById"") REFERENCES ""Admin""(id) ON UPDATE CASCADE ON DELETE RESTRICT"
+SuperAdminIdempotencyRecord,SuperAdminIdempotencyRecord_actorAdminId_fkey,f,True,"FOREIGN KEY (""actorAdminId"") REFERENCES ""Admin""(id) ON UPDATE CASCADE ON DELETE CASCADE"
+SuperAdminIdempotencyRecord,SuperAdminIdempotencyRecord_pkey,p,True,PRIMARY KEY (id)
+SuperAdminOnboardingOperation,SuperAdminOnboardingOperation_actorAdminId_fkey,f,True,"FOREIGN KEY (""actorAdminId"") REFERENCES ""Admin""(id) ON UPDATE CASCADE ON DELETE RESTRICT"
+SuperAdminOnboardingOperation,SuperAdminOnboardingOperation_pkey,p,True,PRIMARY KEY (id)
+SuperAdminOnboardingRow,SuperAdminOnboardingRow_operationId_fkey,f,True,"FOREIGN KEY (""operationId"") REFERENCES ""SuperAdminOnboardingOperation""(id) ON UPDATE CASCADE ON DELETE CASCADE"
+SuperAdminOnboardingRow,SuperAdminOnboardingRow_pkey,p,True,PRIMARY KEY (id)
+SuperAdminReauthChallenge,SuperAdminReauthChallenge_adminId_fkey,f,True,"FOREIGN KEY (""adminId"") REFERENCES ""Admin""(id) ON UPDATE CASCADE ON DELETE CASCADE"
+SuperAdminReauthChallenge,SuperAdminReauthChallenge_pkey,p,True,PRIMARY KEY (id)
+SuperAdminSupportSession,SuperAdminSupportSession_adminId_fkey,f,True,"FOREIGN KEY (""adminId"") REFERENCES ""Admin""(id) ON UPDATE CASCADE ON DELETE CASCADE"
+SuperAdminSupportSession,SuperAdminSupportSession_caseId_fkey,f,True,"FOREIGN KEY (""caseId"") REFERENCES ""InternalCase""(id) ON UPDATE CASCADE ON DELETE SET NULL"
+SuperAdminSupportSession,SuperAdminSupportSession_instituteId_fkey,f,True,"FOREIGN KEY (""instituteId"") REFERENCES ""Institute""(id) ON UPDATE CASCADE ON DELETE CASCADE"
+SuperAdminSupportSession,SuperAdminSupportSession_one_link_check,c,True,"CHECK ((NOT ((""ticketId"" IS NOT NULL) AND (""caseId"" IS NOT NULL))))"
+SuperAdminSupportSession,SuperAdminSupportSession_pkey,p,True,PRIMARY KEY (id)
+SuperAdminSupportSession,SuperAdminSupportSession_ticketId_fkey,f,True,"FOREIGN KEY (""ticketId"") REFERENCES ""SupportTicket""(id) ON UPDATE CASCADE ON DELETE SET NULL"
+SupportAttachment,SupportAttachment_pkey,p,True,PRIMARY KEY (id)
+SupportAttachment,SupportAttachment_ticketId_fkey,f,True,"FOREIGN KEY (""ticketId"") REFERENCES ""SupportTicket""(id) ON UPDATE CASCADE ON DELETE CASCADE"
+SupportMessage,SupportMessage_authorAdminId_fkey,f,True,"FOREIGN KEY (""authorAdminId"") REFERENCES ""Admin""(id) ON UPDATE CASCADE ON DELETE SET NULL"
+SupportMessage,SupportMessage_pkey,p,True,PRIMARY KEY (id)
+SupportMessage,SupportMessage_ticketId_fkey,f,True,"FOREIGN KEY (""ticketId"") REFERENCES ""SupportTicket""(id) ON UPDATE CASCADE ON DELETE CASCADE"
+SupportTicket,SupportTicket_instituteId_fkey,f,True,"FOREIGN KEY (""instituteId"") REFERENCES ""Institute""(id) ON UPDATE CASCADE ON DELETE CASCADE"
+SupportTicket,SupportTicket_pkey,p,True,PRIMARY KEY (id)
+SyllabusContext,SyllabusContext_instituteId_fkey,f,True,"FOREIGN KEY (""instituteId"") REFERENCES ""Institute""(id) ON UPDATE CASCADE ON DELETE CASCADE"
+SyllabusContext,SyllabusContext_pkey,p,True,PRIMARY KEY (id)
+SystemAlert,SystemAlert_pkey,p,True,PRIMARY KEY (id)
+SystemLog,SystemLog_instituteId_fkey,f,True,"FOREIGN KEY (""instituteId"") REFERENCES ""Institute""(id) ON UPDATE CASCADE ON DELETE CASCADE"
+SystemLog,SystemLog_pkey,p,True,PRIMARY KEY (id)
+TargetedCommunicationRecipient,TargetedCommunicationRecipient_instituteId_fkey,f,True,"FOREIGN KEY (""instituteId"") REFERENCES ""Institute""(id) ON UPDATE CASCADE ON DELETE SET NULL"
+TargetedCommunicationRecipient,TargetedCommunicationRecipient_pkey,p,True,PRIMARY KEY (id)
+TargetedCommunicationRecipient,TargetedCommunicationRecipient_sendId_fkey,f,True,"FOREIGN KEY (""sendId"") REFERENCES ""TargetedCommunicationSend""(id) ON UPDATE CASCADE ON DELETE CASCADE"
+TargetedCommunicationSend,TargetedCommunicationSend_createdByAdminId_fkey,f,True,"FOREIGN KEY (""createdByAdminId"") REFERENCES ""Admin""(id) ON UPDATE CASCADE ON DELETE RESTRICT"
+TargetedCommunicationSend,TargetedCommunicationSend_pkey,p,True,PRIMARY KEY (id)
+Test,Test_batchId_fkey,f,True,"FOREIGN KEY (""batchId"") REFERENCES ""Batch""(id) ON UPDATE CASCADE ON DELETE SET NULL"
+Test,Test_instituteId_fkey,f,True,"FOREIGN KEY (""instituteId"") REFERENCES ""Institute""(id) ON UPDATE CASCADE ON DELETE SET NULL"
+Test,Test_pkey,p,True,PRIMARY KEY (id)
+Test,Test_teacherId_fkey,f,True,"FOREIGN KEY (""teacherId"") REFERENCES ""Admin""(id) ON UPDATE CASCADE ON DELETE SET NULL"
+UpiPaymentVerification,UpiPaymentVerification_installmentId_fkey,f,True,"FOREIGN KEY (""installmentId"") REFERENCES ""FeeInstallment""(id) ON UPDATE CASCADE ON DELETE SET NULL"
+UpiPaymentVerification,UpiPaymentVerification_instituteId_fkey,f,True,"FOREIGN KEY (""instituteId"") REFERENCES ""Institute""(id) ON UPDATE CASCADE ON DELETE CASCADE"
+UpiPaymentVerification,UpiPaymentVerification_pkey,p,True,PRIMARY KEY (id)
+UpiPaymentVerification,UpiPaymentVerification_studentId_fkey,f,True,"FOREIGN KEY (""studentId"") REFERENCES ""Student""(id) ON UPDATE CASCADE ON DELETE CASCADE"
+WhatsappJob,WhatsappJob_pkey,p,True,PRIMARY KEY (id)
+_OnlineQuizBatches,_OnlineQuizBatches_A_fkey,f,True,"FOREIGN KEY (""A"") REFERENCES ""Batch""(id) ON UPDATE CASCADE ON DELETE CASCADE"
+_OnlineQuizBatches,_OnlineQuizBatches_B_fkey,f,True,"FOREIGN KEY (""B"") REFERENCES ""OnlineQuiz""(id) ON UPDATE CASCADE ON DELETE CASCADE"
+_TestBatches,_TestBatches_A_fkey,f,True,"FOREIGN KEY (""A"") REFERENCES ""Batch""(id) ON UPDATE CASCADE ON DELETE CASCADE"
+_TestBatches,_TestBatches_B_fkey,f,True,"FOREIGN KEY (""B"") REFERENCES ""Test""(id) ON UPDATE CASCADE ON DELETE CASCADE"
+_prisma_migrations,_prisma_migrations_pkey,p,True,PRIMARY KEY (id)

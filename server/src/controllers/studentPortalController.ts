@@ -7,6 +7,7 @@ import { secureLogger } from '../utils/secureLogger';
 import { getJwtSecret } from '../utils/env';
 import { sendOtpWhatsApp } from '../utils/whatsapp';
 import { sendStudentAlertForStudent } from '../services/studentAlertRecipientService';
+import { examInstituteScope } from '../services/markWriteService';
 
 
 const JWT_SECRET = getJwtSecret();
@@ -93,7 +94,8 @@ function createStudentToken(studentId: string, instituteId: string): string {
         {
             studentId,
             instituteId,
-            role: 'STUDENT'
+            role: 'STUDENT',
+            sessionPurpose: 'STUDENT_PORTAL'
         },
         JWT_SECRET,
         { expiresIn: '30d' }
@@ -646,14 +648,18 @@ export const getStudentDashboard = async (req: Request, res: Response): Promise<
             return;
         }
 
-        const studentId = decoded.studentId;
+        const { studentId, instituteId } = decoded ?? {};
+        if (decoded?.role !== 'STUDENT' || typeof studentId !== 'string' || !studentId ||
+            typeof instituteId !== 'string' || !instituteId) {
+            res.status(401).json({ error: 'Unauthorized' });
+            return;
+        }
 
-        // PERF: Parallelize student data and all associated lookups (fees, tests)
-        const [student, batchInstallments, batchTests] = await Promise.all([
-            prisma.student.findUnique({
-                where: { id: studentId },
+        const [student, batchInstallments] = await Promise.all([
+            prisma.student.findFirst({
+                where: { id: studentId, instituteId },
                 include: {
-                    enrollments: { where: { status: 'ACTIVE' }, include: { batch: true } },
+                    enrollments: { where: { status: 'ACTIVE', instituteId, batch: { instituteId } }, include: { batch: true } },
                     balance: true,
                     institute: { select: { isQuizOnly: true } },
                     feePayments: {
@@ -664,12 +670,13 @@ export const getStudentDashboard = async (req: Request, res: Response): Promise<
                         select: { installmentId: true }
                     },
                     marks: {
+                        where: { test: { instituteId } },
                         include: { test: true }
                     }
                 }
             }),
             prisma.feeInstallment.findMany({
-                where: { 
+                where: {
                     OR: [
                         { studentId },
                         { batch: { enrollments: { some: { studentId, status: 'ACTIVE' } } } }
@@ -679,34 +686,32 @@ export const getStudentDashboard = async (req: Request, res: Response): Promise<
                     payments: { where: { studentId } }
                 }
             }),
-            prisma.enrollment.findMany({ where: { studentId, status: 'ACTIVE' }, select: { batchId: true } }).then(enrollments => {
-                const batchIds = enrollments.map(enrollment => enrollment.batchId);
-                if (batchIds.length === 0) return [];
-                return prisma.test.findMany({
-                    where: {
-                        OR: [
-                            { batchId: { in: batchIds } },
-                            { batches: { some: { id: { in: batchIds } } } },
-                            { marks: { some: { studentId } } }
-                        ]
-                    },
-                    orderBy: { date: 'asc' }
-                });
-            })
-        ]) as [any, any[], any[]];
+        ]);
 
         if (!student) {
             res.status(404).json({ error: 'Student not found' });
             return;
         }
 
+        const batchIds = student.enrollments.map(enrollment => enrollment.batchId);
+        const batchTests = await prisma.test.findMany({
+            where: {
+                instituteId,
+                OR: [
+                    { batchId: { in: batchIds } },
+                    { batches: { some: { id: { in: batchIds } } } },
+                    { marks: { some: { studentId } } },
+                ],
+            },
+            orderBy: { date: 'asc' },
+        });
         const assignedIds = new Set((student.feeAssignments || []).map((a: any) => a.installmentId));
         
         const eligibleInstallments = batchInstallments.filter((inst: any) => {
             if (inst.studentId && inst.studentId !== studentId) return false;
             if (inst.studentId === studentId) return true;
             const enrollment = student.enrollments.find((item: any) => item.batchId === inst.batchId);
-            return Boolean(enrollment) && ((enrollment.feeDecision === 'LEGACY' && new Date(inst.createdAt) >= new Date(enrollment.startedAt)) || inst.payments.length > 0 || assignedIds.has(inst.id));
+            return !!enrollment && ((enrollment.feeDecision === 'LEGACY' && new Date(inst.createdAt) >= new Date(enrollment.startedAt)) || inst.payments.length > 0 || assignedIds.has(inst.id));
         });
 
         // Build a map of testId -> mark for fast lookup
@@ -770,7 +775,7 @@ export const getStudentDashboard = async (req: Request, res: Response): Promise<
             },
             fees: {
                 balance: student.balance?.balance || 0,
-                totalFees: student.balance?.totalFees || 0,
+                totalFees: (student.balance as { totalFees?: number } | null)?.totalFees || 0,
                 totalPaid: student.balance?.totalPaid || 0,
                 transactions: student.feePayments.map((payment: any) => ({
                     id: payment.id,
@@ -810,7 +815,7 @@ export const getStudentQuizzes = async (req: Request, res: Response): Promise<vo
         const student = await prisma.student.findUnique({
             where: { id: studentId },
             select: { 
-                enrollments: { where: { status: 'ACTIVE' }, select: { batchId: true } },
+                enrollments: { where: { status: 'ACTIVE' }, select: { batchId: true, instituteId: true, batch: { select: { instituteId: true } } } },
                 createdAt: true,
                 instituteId: true
             }
@@ -827,13 +832,17 @@ export const getStudentQuizzes = async (req: Request, res: Response): Promise<vo
         }
 
         let quizzes: any[];
+        const { instituteId } = student;
 
-        const activeBatchIds = student.enrollments.map(enrollment => enrollment.batchId);
+        const activeBatchIds = student.enrollments
+            .filter(enrollment => enrollment.instituteId === instituteId && enrollment.batch.instituteId === instituteId)
+            .map(enrollment => enrollment.batchId);
         if (activeBatchIds.length > 0) {
             // Normal student with a batch — existing logic
             // Auto-finalize any expired submissions for assigned quizzes in parallel
             const candidateQuizzes = await prisma.onlineQuiz.findMany({
                 where: {
+                    instituteId,
                     OR: [
                         { batchId: { in: activeBatchIds } },
                         { batches: { some: { id: { in: activeBatchIds } } } },
@@ -842,10 +851,11 @@ export const getStudentQuizzes = async (req: Request, res: Response): Promise<vo
                 },
                 select: { id: true }
             });
-            await Promise.all(candidateQuizzes.map((q: { id: string }) => autoFinalizeExpiredSubmissions(q.id)));
+            await Promise.all(candidateQuizzes.map(q => autoFinalizeExpiredSubmissions(q.id, { instituteId, studentId })));
 
             quizzes = await prisma.onlineQuiz.findMany({
                 where: {
+                    instituteId,
                     OR: [
                         { batchId: { in: activeBatchIds } },
                         { batches: { some: { id: { in: activeBatchIds } } } },
@@ -954,14 +964,11 @@ export const startOnlineQuiz = async (req: Request, res: Response): Promise<void
             return;
         }
 
-        // Auto-finalize before starting/resuming to clean up database state
-        await autoFinalizeExpiredSubmissions(quizId);
-
         // PERF: Combined student and submission lookup to save one DB roundtrip
         const student = await prisma.student.findUnique({
             where: { id: studentId },
             include: {
-                enrollments: { where: { status: 'ACTIVE' }, select: { batchId: true } },
+                enrollments: { where: { status: 'ACTIVE' }, select: { batchId: true, instituteId: true, batch: { select: { instituteId: true } } } },
                 quizSubmissions: {
                     where: { quizId },
                     include: { cheatingEvents: { select: { id: true } } }
@@ -998,7 +1005,9 @@ export const startOnlineQuiz = async (req: Request, res: Response): Promise<void
             return;
         }
 
-        const activeBatchIds = student.enrollments.map(enrollment => enrollment.batchId);
+        const activeBatchIds = student.enrollments
+            .filter(enrollment => enrollment.instituteId === student.instituteId && enrollment.batch.instituteId === student.instituteId)
+            .map(enrollment => enrollment.batchId);
         if (activeBatchIds.length === 0 && !quiz.isPublic) {
             res.status(404).json({ error: 'Student batch not found' });
             return;
@@ -1006,14 +1015,15 @@ export const startOnlineQuiz = async (req: Request, res: Response): Promise<void
 
         // Security: Check if student has access to this quiz (multi-batch aware)
         const quizBatches = Array.isArray((quiz as any).batches) ? (quiz as any).batches : [];
-        const hasAccess = quiz.isPublic ||
-                          activeBatchIds.includes(quiz.batchId) ||
-                          quizBatches.some((batch: any) => activeBatchIds.includes(batch.id));
+        const hasAccess = quiz.isPublic || (student.instituteId === quiz.instituteId &&
+            (activeBatchIds.includes(quiz.batchId) || quizBatches.some((batch: any) => activeBatchIds.includes(batch.id))));
 
         if (!hasAccess) {
             res.status(404).json({ error: 'Quiz not found or no access' });
             return;
         }
+
+        await autoFinalizeExpiredSubmissions(quizId, { instituteId: quiz.instituteId, studentId });
 
         const preview = Boolean(req.body?.preview);
         const now = new Date();
@@ -1517,10 +1527,15 @@ export const getOnlineQuizResult = async (req: Request, res: Response): Promise<
     }
 };
 
-export const autoFinalizeExpiredSubmissions = async (quizId: string): Promise<void> => {
+export const autoFinalizeExpiredSubmissions = async (
+    quizId: string, scope: { instituteId: string; teacherId?: string; studentId?: string },
+): Promise<void> => {
     try {
-        const quiz = await prisma.onlineQuiz.findUnique({
-            where: { id: quizId },
+        const quizScope = scope.teacherId
+            ? { id: quizId, teacherId: scope.teacherId, ...examInstituteScope({ id: scope.teacherId, instituteId: scope.instituteId }) }
+            : { id: quizId, instituteId: scope.instituteId };
+        const quiz = await prisma.onlineQuiz.findFirst({
+            where: quizScope,
             select: { timeLimitMins: true }
         });
         if (!quiz || !quiz.timeLimitMins) return;
@@ -1529,12 +1544,14 @@ export const autoFinalizeExpiredSubmissions = async (quizId: string): Promise<vo
         // Allow a 2 minute grace period for submissions to fly in safely
         const expirationCutoff = new Date(now.getTime() - (quiz.timeLimitMins + 2) * 60 * 1000);
 
+        const submissionScope = {
+            quiz: quizScope, student: { instituteId: scope.instituteId },
+            ...(scope.studentId ? { studentId: scope.studentId } : {}),
+            submittedAt: null,
+            startedAt: { lt: expirationCutoff },
+        };
         const expiredSubmissions = await prisma.quizSubmission.findMany({
-            where: {
-                quizId,
-                submittedAt: null,
-                startedAt: { lt: expirationCutoff }
-            },
+            where: submissionScope,
             include: {
                 cheatingEvents: { select: { id: true } }
             }
@@ -1568,13 +1585,14 @@ export const autoFinalizeExpiredSubmissions = async (quizId: string): Promise<vo
                 // Set submittedAt to startedAt + timeLimitMins (so it matches their actual elapsed time)
                 const submittedAt = new Date(sub.startedAt.getTime() + quiz.timeLimitMins * 60 * 1000);
 
-                await tx.quizSubmission.update({
-                    where: { id: sub.id },
+                const updated = await tx.quizSubmission.updateMany({
+                    where: { id: sub.id, ...submissionScope },
                     data: {
                         score: totalScore,
                         submittedAt
                     }
                 });
+                if (!updated.count) return;
 
                 await tx.quizAnswer.deleteMany({ where: { submissionId: sub.id } });
                 await tx.quizAnswer.createMany({

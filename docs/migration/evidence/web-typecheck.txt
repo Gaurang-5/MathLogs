@@ -1,0 +1,167 @@
+src/App.tsx(49,7): error TS6133: 'TeacherRegistration' is declared but its value is never read.
+src/components/AITestGeneratorModal.tsx(302,18): error TS18046: 'initialRes' is of type 'unknown'.
+src/components/AITestGeneratorModal.tsx(306,27): error TS18046: 'initialRes' is of type 'unknown'.
+src/components/AITestGeneratorModal.tsx(311,25): error TS18046: 'statusRes' is of type 'unknown'.
+src/components/AITestGeneratorModal.tsx(312,37): error TS18046: 'statusRes' is of type 'unknown'.
+src/components/AITestGeneratorModal.tsx(322,32): error TS18046: 'statusRes' is of type 'unknown'.
+src/components/AITestGeneratorModal.tsx(323,41): error TS18046: 'statusRes' is of type 'unknown'.
+src/components/AITestGeneratorModal.tsx(342,11): error TS6133: 'toggleKept' is declared but its value is never read.
+src/components/AITestGeneratorModal.tsx(379,37): error TS2698: Spread types may only be created from object types.
+src/components/AITestGeneratorModal.tsx(385,39): error TS18046: 'res' is of type 'unknown'.
+src/components/AITestGeneratorModal.tsx(388,37): error TS2698: Spread types may only be created from object types.
+src/components/AITestGeneratorModal.tsx(435,34): error TS2698: Spread types may only be created from object types.
+src/components/AITestGeneratorModal.tsx(479,41): error TS2698: Spread types may only be created from object types.
+src/components/AITestGeneratorModal.tsx(480,35): error TS18046: 'res' is of type 'unknown'.
+src/components/AITestGeneratorModal.tsx(799,51): error TS6133: 'isVariantB' is declared but its value is never read.
+src/components/AITestGeneratorModal.tsx(952,64): error TS2339: Property 'regenId' does not exist on type 'GeneratedQuestion'.
+src/components/AITestGeneratorModal.tsx(956,111): error TS2339: Property 'regenId' does not exist on type 'GeneratedQuestion'.
+src/components/AITestGeneratorModal.tsx(963,116): error TS2339: Property 'regenId' does not exist on type 'GeneratedQuestion'.
+src/components/GooglePlaceConnectModal.tsx(3,59): error TS6133: 'ExternalLink' is declared but its value is never read.
+src/components/GooglePlaceConnectModal.tsx(31,5): error TS6133: 'currentMapsUrl' is declared but its value is never read.
+src/components/ManualQuizModal.tsx(1,8): error TS6133: 'React' is declared but its value is never read.
+src/components/ManualQuizModal.tsx(1,47): error TS6133: 'useCallback' is declared but its value is never read.
+src/components/ManualQuizModal.tsx(3,27): error TS6133: 'Image' is declared but its value is never read.
+src/components/ManualQuizModal.tsx(3,87): error TS6133: 'BookOpen' is declared but its value is never read.
+src/components/ManualQuizModal.tsx(3,97): error TS6133: 'Clock' is declared but its value is never read.
+src/components/ManualQuizModal.tsx(124,11): error TS6133: 'batchOptions' is declared but its value is never read.
+src/components/ManualQuizModal.tsx(443,34): error TS2741: Property 'label' is missing in type '{ options: { value: string; label: string; }[]; value: string; onChange: Dispatch<SetStateAction<string>>; }' but required in type 'DropdownProps'.
+src/components/QuickFeeModal.tsx(4,56): error TS6133: 'Sparkles' is declared but its value is never read.
+src/components/QuickFeeModal.tsx(40,12): error TS6133: 'scanningImage' is declared but its value is never read.
+src/components/QuickFeeModal.tsx(106,11): error TS6133: 'handleFileUpload' is declared but its value is never read.
+src/components/QuizLiveMonitor.tsx(46,34): error TS6133: 'timeLimitMins' is declared but its value is never read.
+src/components/QuizLiveMonitor.tsx(128,23): error TS2554: Expected 2-3 arguments, but got 1.
+src/components/QuizLiveMonitor.tsx(334,88): error TS18047: 'data' is possibly 'null'.
+src/components/StudentProfileDrawer.tsx(11,5): error TS6133: 'Award' is declared but its value is never read.
+src/components/StudentProfileDrawer.tsx(11,12): error TS6133: 'Check' is declared but its value is never read.
+src/components/StudentProfileDrawer.tsx(11,19): error TS6133: 'Clock' is declared but its value is never read.
+src/features/month-coverage/MonthCoverageFeesView.tsx(4,56): error TS6133: 'IndianRupee' is declared but its value is never read.
+src/features/plans/PlanCards.tsx(20,43): error TS6133: 'currentBillingCycle' is declared but its value is never read.
+src/features/plans/PlanCards.tsx(71,15): error TS6133: 'isHigher' is declared but its value is never read.
+src/features/superadmin-institutes/api.ts(13,15): error TS1294: This syntax is not allowed when 'erasableSyntaxOnly' is enabled.
+src/features/superadmin-marketplace/ClaimDetailDrawer.tsx(15,1614): error TS2345: Argument of type '"reject"' is not assignable to parameter of type 'never'.
+src/features/superadmin-marketplace/ClaimDetailDrawer.tsx(15,1989): error TS2345: Argument of type '"contact"' is not assignable to parameter of type 'never'.
+src/features/superadmin-marketplace/ClaimDetailDrawer.tsx(15,2151): error TS2345: Argument of type '"approve"' is not assignable to parameter of type 'never'.
+src/features/superadmin-marketplace/ClaimDetailDrawer.tsx(15,2334): error TS2345: Argument of type '"reject"' is not assignable to parameter of type 'never'.
+src/features/superadmin-support/api.ts(32,89): error TS2304: Cannot find name 'SupportPriority'.
+src/features/superadmin-support/api.ts(41,87): error TS2304: Cannot find name 'SupportPriority'.
+src/pages/AdminLogin.tsx(430,45): error TS2322: Type '(el: HTMLInputElement | null) => HTMLInputElement | null' is not assignable to type 'Ref<HTMLInputElement> | undefined'.
+  Type '(el: HTMLInputElement | null) => HTMLInputElement | null' is not assignable to type '(instance: HTMLInputElement | null) => void | (() => VoidOrUndefinedOnly)'.
+    Type 'HTMLInputElement | null' is not assignable to type 'void | (() => VoidOrUndefinedOnly)'.
+      Type 'null' is not assignable to type 'void | (() => VoidOrUndefinedOnly)'.
+src/pages/AdminLogin.tsx(508,34): error TS18048: 'accounts' is possibly 'undefined'.
+src/pages/BatchDetails.tsx(8,145): error TS6133: 'MoreVertical' is declared but its value is never read.
+src/pages/BatchDetails.tsx(8,159): error TS6133: 'Pause' is declared but its value is never read.
+src/pages/BatchDetails.tsx(8,166): error TS6133: 'Play' is declared but its value is never read.
+src/pages/BatchDetails.tsx(8,172): error TS6133: 'Archive' is declared but its value is never read.
+src/pages/BatchDetails.tsx(8,186): error TS6133: 'FileText' is declared but its value is never read.
+src/pages/BatchDetails.tsx(8,247): error TS6133: 'Monitor' is declared but its value is never read.
+src/pages/BatchDetails.tsx(8,256): error TS6133: 'Copy' is declared but its value is never read.
+src/pages/BatchDetails.tsx(8,270): error TS6133: 'Sparkles' is declared but its value is never read.
+src/pages/BatchDetails.tsx(10,1): error TS6133: 'QRCode' is declared but its value is never read.
+src/pages/BatchDetails.tsx(19,10): error TS6133: 'formatCoverageRange' is declared but its value is never read.
+src/pages/BatchDetails.tsx(120,12): error TS6133: 'showRegMenu' is declared but its value is never read.
+src/pages/BatchDetails.tsx(120,25): error TS6133: 'setShowRegMenu' is declared but its value is never read.
+src/pages/BatchDetails.tsx(1834,69): error TS6133: 'i' is declared but its value is never read.
+src/pages/BatchDetails.tsx(2231,308): error TS2304: Cannot find name 'student'.
+src/pages/BatchList.tsx(7,62): error TS6133: 'Hash' is declared but its value is never read.
+src/pages/Dashboard.tsx(1,8): error TS6133: 'React' is declared but its value is never read.
+src/pages/Dashboard.tsx(7,69): error TS6133: 'Line' is declared but its value is never read.
+src/pages/Dashboard.tsx(7,75): error TS6133: 'LineChart' is declared but its value is never read.
+src/pages/Dashboard.tsx(11,1): error TS6133: 'cn' is declared but its value is never read.
+src/pages/Dashboard.tsx(124,11): error TS6133: 'toggleFeePrivacy' is declared but its value is never read.
+src/pages/Dashboard.tsx(358,41): error TS2322: Type '(value: number) => [string, string]' is not assignable to type 'Formatter<ValueType, NameType> & ((value: ValueType, name: NameType, item: TooltipPayloadEntry, index: number, payload: TooltipPayload) => ReactNode | [...])'.
+  Type '(value: number) => [string, string]' is not assignable to type 'Formatter<ValueType, NameType>'.
+    Types of parameters 'value' and 'value' are incompatible.
+      Type 'ValueType | undefined' is not assignable to type 'number'.
+        Type 'undefined' is not assignable to type 'number'.
+src/pages/Dashboard.tsx(441,45): error TS2322: Type '(value: number | string, name: string) => [string, string]' is not assignable to type 'Formatter<ValueType, NameType> & ((value: ValueType, name: NameType, item: TooltipPayloadEntry, index: number, payload: TooltipPayload) => ReactNode | [...])'.
+  Type '(value: number | string, name: string) => [string, string]' is not assignable to type 'Formatter<ValueType, NameType>'.
+    Types of parameters 'value' and 'value' are incompatible.
+      Type 'ValueType | undefined' is not assignable to type 'string | number'.
+        Type 'undefined' is not assignable to type 'string | number'.
+src/pages/Fees.tsx(8,29): error TS6133: 'TrendingUp' is declared but its value is never read.
+src/pages/Fees.tsx(8,106): error TS6133: 'ArrowUpRight' is declared but its value is never read.
+src/pages/Fees.tsx(8,172): error TS6133: 'MessageSquare' is declared but its value is never read.
+src/pages/Fees.tsx(8,207): error TS6133: 'AlertCircle' is declared but its value is never read.
+src/pages/Fees.tsx(8,220): error TS6133: 'Phone' is declared but its value is never read.
+src/pages/Fees.tsx(8,227): error TS6133: 'Calendar' is declared but its value is never read.
+src/pages/Home.tsx(7,54): error TS6133: 'LineChart' is declared but its value is never read.
+src/pages/MarketplaceHome.tsx(5,59): error TS6133: 'Phone' is declared but its value is never read.
+src/pages/MarketplaceHome.tsx(5,66): error TS6133: 'MessageCircle' is declared but its value is never read.
+src/pages/QuizBilling.tsx(1,20): error TS6133: 'useEffect' is declared but its value is never read.
+src/pages/QuizBilling.tsx(2,32): error TS6133: 'AlertCircle' is declared but its value is never read.
+src/pages/QuizList.tsx(145,23): error TS2345: Argument of type '{ id: undefined; title: string; isFinalized: boolean; submissions: never[]; _count: { submissions: number; }; topic?: string | null; difficulty?: string | null; timeLimitMins: number; totalMarks: number; ... 6 more ...; questions?: QuizQuestion[]; }' is not assignable to parameter of type 'SetStateAction<OnlineQuiz | null>'.
+  Type '{ id: undefined; title: string; isFinalized: boolean; submissions: never[]; _count: { submissions: number; }; topic?: string | null; difficulty?: string | null; timeLimitMins: number; totalMarks: number; ... 6 more ...; questions?: QuizQuestion[]; }' is not assignable to type 'OnlineQuiz'.
+    Types of property 'id' are incompatible.
+      Type 'undefined' is not assignable to type 'string'.
+src/pages/QuizList.tsx(389,18): error TS2551: Property 'batches' does not exist on type 'OnlineQuiz'. Did you mean 'batch'?
+src/pages/QuizList.tsx(390,18): error TS2551: Property 'batches' does not exist on type 'OnlineQuiz'. Did you mean 'batch'?
+src/pages/QuizList.tsx(745,63): error TS2339: Property 'isPublic' does not exist on type 'OnlineQuiz'.
+src/pages/QuizList.tsx(1005,57): error TS6133: 'isMissed' is declared but its value is never read.
+src/pages/Register.tsx(376,34): error TS2367: This comparison appears to be unintentional because the types '"standard"' and '"kiosk"' have no overlap.
+src/pages/Register.tsx(423,33): error TS2304: Cannot find name 'setStudentName'.
+src/pages/Register.tsx(424,33): error TS2304: Cannot find name 'setParentName'.
+src/pages/Register.tsx(425,33): error TS2304: Cannot find name 'setWhatsapp'.
+src/pages/Register.tsx(426,33): error TS2304: Cannot find name 'setEmail'.
+src/pages/Register.tsx(427,33): error TS2304: Cannot find name 'setSchoolName'.
+src/pages/ScanMarks.capture.test.tsx(58,67): error TS2339: Property 'value' does not exist on type 'Element'.
+src/pages/ScanMarks.capture.test.tsx(109,77): error TS2339: Property 'value' does not exist on type 'Element'.
+src/pages/ScanMarks.capture.test.tsx(120,67): error TS2339: Property 'value' does not exist on type 'Element'.
+src/pages/ScanMarks.capture.test.tsx(126,67): error TS2339: Property 'value' does not exist on type 'Element'.
+src/pages/ScanMarks.capture.test.tsx(173,67): error TS2339: Property 'value' does not exist on type 'Element'.
+src/pages/ScanMarks.capture.test.tsx(180,77): error TS2339: Property 'value' does not exist on type 'Element'.
+src/pages/ScanMarks.capture.test.tsx(205,77): error TS2339: Property 'value' does not exist on type 'Element'.
+src/pages/ScanMarks.capture.test.tsx(217,77): error TS2339: Property 'value' does not exist on type 'Element'.
+src/pages/ScanMarks.capture.test.tsx(219,77): error TS2339: Property 'value' does not exist on type 'Element'.
+src/pages/ScanMarks.capture.test.tsx(239,67): error TS2339: Property 'value' does not exist on type 'Element'.
+src/pages/ScanMarks.capture.test.tsx(273,77): error TS2339: Property 'value' does not exist on type 'Element'.
+src/pages/ScanMarks.tsx(429,25): error TS2322: Type '{ ref: RefObject<HTMLInputElement | null>; type: "file"; accept: string; capture: "environment"; hidden: true; onCancel: () => void; onChange: (event: ChangeEvent<HTMLInputElement, HTMLInputElement>) => void; }' is not assignable to type 'DetailedHTMLProps<InputHTMLAttributes<HTMLInputElement>, HTMLInputElement>'.
+  Property 'onCancel' does not exist on type 'DetailedHTMLProps<InputHTMLAttributes<HTMLInputElement>, HTMLInputElement>'.
+src/pages/Settings.tsx(230,25): error TS2304: Cannot find name 'getErrorMessage'.
+src/pages/Settings.tsx(333,25): error TS2304: Cannot find name 'getErrorMessage'.
+src/pages/SetupAccount.tsx(4,18): error TS6133: 'AnimatePresence' is declared but its value is never read.
+src/pages/SetupAccount.tsx(6,43): error TS6133: 'Building2' is declared but its value is never read.
+src/pages/SetupAccount.tsx(7,15): error TS6133: 'Users' is declared but its value is never read.
+src/pages/SetupAccount.tsx(7,61): error TS6133: 'MapPin' is declared but its value is never read.
+src/pages/SetupAccount.tsx(83,12): error TS6133: 'teacherName' is declared but its value is never read.
+src/pages/SetupAccount.tsx(85,12): error TS6133: 'plan' is declared but its value is never read.
+src/pages/student/TakeQuiz.tsx(511,9): error TS2322: Type 'Record<string, AnswerValue>' is not assignable to type 'Record<string, string>'.
+  'string' index signatures are incompatible.
+    Type 'AnswerValue' is not assignable to type 'string'.
+      Type 'string[]' is not assignable to type 'string'.
+src/pages/student/TakeQuiz.tsx(660,37): error TS6133: 'e' is declared but its value is never read.
+src/pages/student/TakeQuiz.tsx(1480,33): error TS2339: Property 'imageUrl' does not exist on type 'QuizQuestion'.
+src/pages/student/TakeQuiz.tsx(1480,47): error TS2339: Property 'figureUrl' does not exist on type 'QuizQuestion'.
+src/pages/student/TakeQuiz.tsx(1483,48): error TS2339: Property 'imageUrl' does not exist on type 'QuizQuestion'.
+src/pages/student/TakeQuiz.tsx(1483,62): error TS2339: Property 'figureUrl' does not exist on type 'QuizQuestion'.
+src/pages/StudentPaymentPortal.tsx(5,119): error TS6133: 'PartyPopper' is declared but its value is never read.
+src/pages/StudentPortalDashboard.tsx(135,11): error TS6133: 'scheduledQuizzes' is declared but its value is never read.
+src/pages/StudentPortalDashboard.tsx(218,53): error TS2322: Type '(v: number) => [string, string]' is not assignable to type 'Formatter<ValueType, NameType> & ((value: ValueType, name: NameType, item: TooltipPayloadEntry, index: number, payload: TooltipPayload) => ReactNode | [...])'.
+  Type '(v: number) => [string, string]' is not assignable to type 'Formatter<ValueType, NameType>'.
+    Types of parameters 'v' and 'value' are incompatible.
+      Type 'ValueType | undefined' is not assignable to type 'number'.
+        Type 'undefined' is not assignable to type 'number'.
+src/pages/StudentProfile.tsx(5,132): error TS6133: 'Mail' is declared but its value is never read.
+src/pages/StudentProfile.tsx(5,146): error TS6133: 'AlertCircle' is declared but its value is never read.
+src/pages/StudentProfile.tsx(102,11): error TS6133: 'feeCollectionPercent' is declared but its value is never read.
+src/pages/superadmin/SuperAdminRevenue.tsx(18,481): error TS2345: Argument of type 'SubscriptionItem | { instituteId: string; name: string; teacherName: null; status: string; plan: ""; planStartDate: null; planExpiryDate: null; updatedAt: string; }' is not assignable to parameter of type 'SetStateAction<SubscriptionItem | null>'.
+  Type '{ instituteId: string; name: string; teacherName: null; status: string; plan: ""; planStartDate: null; planExpiryDate: null; updatedAt: string; }' is not assignable to type 'SetStateAction<SubscriptionItem | null>'.
+    Types of property 'plan' are incompatible.
+      Type '""' is not assignable to type 'CanonicalPlan | undefined'.
+src/pages/SuperAdminMarketplace.tsx(77,62): error TS2339: Property 'claims' does not exist on type '{}'.
+src/pages/SuperAdminMarketplace.tsx(78,54): error TS2339: Property 'reviews' does not exist on type '{}'.
+src/pages/SuperAdminMarketplace.tsx(79,58): error TS2339: Property 'leads' does not exist on type '{}'.
+src/pages/TeacherRegistration.tsx(3,10): error TS6133: 'GraduationCap' is declared but its value is never read.
+src/pages/TestDetails.tsx(10,1): error TS6133: 'Dropdown' is declared but its value is never read.
+src/pages/TestList.tsx(4,10): error TS6133: 'API_URL' is declared but its value is never read.
+src/utils/cv.ts(60,35): error TS2538: Type 'undefined' cannot be used as an index type.
+src/utils/cv.ts(66,33): error TS2538: Type 'undefined' cannot be used as an index type.
+src/workers/cv.worker.ts(59,32): error TS2304: Cannot find name 'DedicatedWorkerGlobalScope'.
+src/workers/cv.worker.ts(271,16): error TS2769: No overload matches this call.
+  Overload 1 of 2, '(message: any, targetOrigin: string, transfer?: Transferable[] | undefined): void', gave the following error.
+    Argument of type 'ArrayBuffer[]' is not assignable to parameter of type 'string'.
+  Overload 2 of 2, '(message: any, options?: WindowPostMessageOptions | undefined): void', gave the following error.
+    Type 'ArrayBuffer[]' has no properties in common with type 'WindowPostMessageOptions'.
+vite.config.ts(23,3): error TS2769: No overload matches this call.
+  The last overload gave the following error.
+    Object literal may only specify known properties, and 'test' does not exist in type 'UserConfigExport'.

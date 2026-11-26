@@ -1,0 +1,8 @@
+relname,tgname,tgenabled,pg_get_triggerdef
+Enrollment,refresh_balance_after_enrollment,O,"CREATE TRIGGER refresh_balance_after_enrollment AFTER INSERT OR DELETE OR UPDATE ON public.""Enrollment"" FOR EACH ROW EXECUTE FUNCTION refresh_enrollment_fee_balance()"
+FeeInstallment,protect_invited_installment,O,"CREATE TRIGGER protect_invited_installment BEFORE DELETE OR UPDATE ON public.""FeeInstallment"" FOR EACH ROW EXECUTE FUNCTION protect_invited_installment()"
+FeeInstallmentAssignment,refresh_balance_after_assignment,O,"CREATE TRIGGER refresh_balance_after_assignment AFTER INSERT OR DELETE OR UPDATE ON public.""FeeInstallmentAssignment"" FOR EACH ROW EXECUTE FUNCTION refresh_enrollment_fee_balance()"
+FeePayment,update_balance_after_fee_payment,O,"CREATE TRIGGER update_balance_after_fee_payment AFTER INSERT OR DELETE OR UPDATE ON public.""FeePayment"" FOR EACH ROW EXECUTE FUNCTION trigger_update_balance_fee_payment()"
+LearningAsset,learning_asset_delete,O,"CREATE TRIGGER learning_asset_delete AFTER DELETE ON public.""LearningAsset"" FOR EACH ROW EXECUTE FUNCTION learning_queue_storage_deletion()"
+SuperAdminAuditLog,SuperAdminAuditLog_immutable,O,"CREATE TRIGGER ""SuperAdminAuditLog_immutable"" BEFORE DELETE OR UPDATE ON public.""SuperAdminAuditLog"" FOR EACH ROW EXECUTE FUNCTION prevent_superadmin_audit_mutation()"
+WhatsappJob,whatsapp_job_insert_trigger,O,"CREATE TRIGGER whatsapp_job_insert_trigger AFTER INSERT ON public.""WhatsappJob"" FOR EACH ROW EXECUTE FUNCTION notify_whatsapp_job()"

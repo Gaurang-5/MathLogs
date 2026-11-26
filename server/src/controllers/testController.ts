@@ -1,14 +1,17 @@
 import { Request, Response } from 'express';
+import { Prisma } from '@prisma/client';
 import { prisma } from '../prisma';
 import { quizCache } from '../utils/redis';
 // const PDFDocument = require('pdfkit');
 import { addMathLogsHeader } from '../utils/pdfUtils';
-import { generateTest, generateSingleQuestion, generateTestWithVariants, generateVariantQuestion } from '../utils/ai/test-generator';
+import { generateTest, generateSingleQuestion, generateTestWithVariants, generateVariantQuestion, type GeneratedTest } from '../utils/ai/test-generator';
 import { sendQuizMarksBroadcast, sendQuizScheduleBroadcast } from '../utils/quizBroadcasts';
 import { secureLogger } from '../utils/secureLogger';
 import { QuizCreditWalletError, consumeQuizCreditsInTransaction } from '../services/quizCreditWalletService';
-import { sendStudentAlertForStudent } from '../services/studentAlertRecipientService';
+import { sendStudentAlert, type AlertRegistrationField } from '../services/studentAlertRecipientService';
 import { finalizeStickerResearchCapture } from '../services/stickerResearchService';
+import { authorizeMarkWrite, examInstituteScope, MarkWriteError, markRosterWhere, markTestAccess, markTestWhere, writeMark } from '../services/markWriteService';
+import { QuizGenerationJobs } from '../services/quizGenerationJobs';
 
 function normalizeCorrectAnswer(value: unknown): string | string[] {
     if (Array.isArray(value)) {
@@ -34,6 +37,15 @@ function formatCorrectAnswer(value: unknown): string {
     return Array.isArray(normalized) ? normalized.join(', ') : normalized;
 }
 
+function isMissingRelation(error: unknown): boolean {
+    return error instanceof Prisma.PrismaClientKnownRequestError &&
+        (error.code === 'P2025' || error.code === 'P2018');
+}
+
+function visiblePrimaryBatch(batch: { instituteId: string | null; name: string; className: string | null } | null, instituteId: string) {
+    return batch?.instituteId === instituteId ? { name: batch.name, className: batch.className } : null;
+}
+
 export const createTest = async (req: Request, res: Response) => {
     const { name, subject, date, maxMarks, className, batchId, batchIds } = req.body;
     const teacherId = req.user?.id;
@@ -43,6 +55,9 @@ export const createTest = async (req: Request, res: Response) => {
     if (!user.instituteId) return res.status(401).json({ error: 'No institute assigned' });
 
     try {
+        const primaryBatchId = batchId || batchIds?.[0];
+        const linkedBatchIds: string[] = batchIds?.length ? batchIds : batchId ? [batchId] : [];
+        const scopedBatch = (id: string) => ({ id, instituteId: user.instituteId });
         const test = await prisma.test.create({
             data: {
                 name,
@@ -50,117 +65,82 @@ export const createTest = async (req: Request, res: Response) => {
                 className,
                 date: new Date(date),
                 maxMarks: parseFloat(maxMarks),
-                teacherId,
-                instituteId: user.instituteId, // ✅ SECURITY: Multi-tenant isolation
-                batchId: batchId || (batchIds && batchIds.length > 0 ? batchIds[0] : null),
-                ...(batchIds && batchIds.length > 0 ? {
-                    batches: { connect: batchIds.map((id: string) => ({ id })) }
-                } : batchId ? {
-                    batches: { connect: [{ id: batchId }] }
-                } : {})
+                teacher: { connect: { id: teacherId, instituteId: user.instituteId } },
+                institute: { connect: { id: user.instituteId } },
+                ...(primaryBatchId ? { batch: { connect: scopedBatch(primaryBatchId) } } : {}),
+                ...(linkedBatchIds.length ? { batches: { connect: linkedBatchIds.map(scopedBatch) } } : {}),
             }
         });
         res.json(test);
     } catch (e) {
+        if (isMissingRelation(e)) return res.status(404).json({ error: 'Test institute, teacher or batch not found' });
         console.error("Error creating test/quiz:", e);
         res.status(500).json({ error: 'Failed to create test' });
     }
 };
 
 export const getTests = async (req: Request, res: Response) => {
+    const actor = req.user;
+    if (!actor?.id || !actor.instituteId) return res.status(401).json({ error: 'Unauthorized' });
     try {
-        const teacherId = req.user?.id;
-
         const tests = await prisma.test.findMany({
             where: {
-                teacherId
+                teacherId: actor.id,
+                ...examInstituteScope(actor),
             },
             orderBy: { date: 'desc' },
             include: {
                 _count: {
-                    select: { marks: true }
+                    select: { marks: { where: { student: { instituteId: actor.instituteId } } } }
                 },
                 batch: {
-                    select: { name: true, className: true }
+                    select: { instituteId: true, name: true, className: true }
                 },
                 batches: {
+                    where: { instituteId: actor.instituteId },
                     select: { id: true, name: true, className: true }
                 }
             }
         });
-        res.json(tests);
+        res.json(tests.map(test => ({ ...test, batch: visiblePrimaryBatch(test.batch, actor.instituteId) })));
     } catch (e) {
         res.status(500).json({ error: 'Failed to fetch tests' });
     }
 }
 
+export async function authorizeMarkReplay(req: Request, res: Response): Promise<boolean> {
+    const { testId, studentId, score } = req.body;
+    try {
+        await authorizeMarkWrite(prisma, req.user, { testId, studentId, score: Number(score) });
+        return true;
+    } catch (error) {
+        if (!(error instanceof MarkWriteError)) throw error;
+        res.status(error.status).json({ error: error.message });
+        return false;
+    }
+}
+
 export const submitMark = async (req: Request, res: Response) => {
     const { testId, studentId, score } = req.body;
-    const teacherId = req.user?.id;
-
+    const actor = req.user;
     try {
-        // Verify test ownership
-        const test = await prisma.test.findUnique({ where: { id: testId }, include: { batches: { select: { id: true } } } });
-        if (!test) return res.status(404).json({ error: 'Test not found' });
-        if (test.teacherId && test.teacherId !== teacherId) return res.status(403).json({ error: 'Unauthorized' });
-
-        // Validate score doesn't exceed maxMarks
-        const numericScore = parseFloat(score);
-        if (numericScore > test.maxMarks) {
-            return res.status(400).json({
-                error: `Score (${numericScore}) cannot exceed maximum marks (${test.maxMarks})`
-            });
-        }
-        if (numericScore < 0) {
-            return res.status(400).json({ error: 'Score cannot be negative' });
-        }
-
-        // Verify Student Eligibility (Security Check)
-        const student = await prisma.student.findUnique({
-            where: { id: studentId },
-            select: {
-                id: true, instituteId: true, humanId: true, name: true,
-                enrollments: { where: { status: 'ACTIVE' }, select: { batchId: true, batch: { select: { name: true } } } },
-            }
-        });
-
-        if (!student) return res.status(404).json({ error: 'Student not found' });
-
-        // Ensure student belongs to same institute (redundant but safe)
-        if (student.instituteId && test.instituteId && student.instituteId !== test.instituteId) {
-            return res.status(403).json({ error: 'Student belongs to a different institute' });
-        }
-
-        // Upsert allows updating if already exists
-        const priorMark = await prisma.mark.findUnique({ where: { studentId_testId: { studentId, testId } }, select: { id: true } });
-        const mark = await prisma.mark.upsert({
-            where: {
-                studentId_testId: {
-                    studentId,
-                    testId
-                }
-            },
-            update: { score: numericScore },
-            create: {
-                studentId,
-                testId,
-                score: numericScore
-            },
-            include: { student: true, test: true }
-        });
+        const { mark, priorMark, student, test } = await writeMark(actor, { testId, studentId, score: Number(score) });
         await finalizeStickerResearchCapture({
             id: req.body.researchCaptureId,
-            teacherId: String(teacherId),
+            instituteId: actor.instituteId,
+            teacherId: actor.id,
+            supportSessionId: actor.supportSessionId,
             student,
             test,
-            finalScore: numericScore,
+            finalScore: mark.score,
             reviewDurationMs: req.body.researchReviewDurationMs,
             identitySource: req.body.researchIdentitySource,
             wasOverwrite: !!priorMark,
         }).catch(error => secureLogger.error('[Sticker research] Finalization failed.', { error: error instanceof Error ? error.message : String(error) }));
         res.json(mark);
-    } catch (e) {
-        console.error(e);
+    } catch (error) {
+        if (error instanceof MarkWriteError) return res.status(error.status).json({ error: error.message });
+        console.error(error);
         res.status(500).json({ error: 'Failed to save mark' });
     }
 };
@@ -175,18 +155,23 @@ export const getStudentByHumanId = async (req: Request, res: Response) => {
 
     try {
         const selectedTestId = typeof testId === 'string' ? testId : undefined;
+        const member = await prisma.admin.findFirst({
+            where: { id: teacherId, instituteId: user.instituteId }, select: { role: true },
+        });
+        if (!member) return res.status(403).json({ error: 'Unauthorized' });
+        const roster = markRosterWhere({ ...user, role: member.role }, { batchId: null, batches: [], className: null });
         const [student, selectedTest] = await Promise.all([prisma.student.findFirst({
             where: {
                 humanId: String(humanId).trim(),
-                instituteId: user.instituteId
+                instituteId: user.instituteId,
+                institute: { admins: { some: { id: teacherId } } },
             },
             include: {
-                enrollments: { where: { status: 'ACTIVE' }, include: { batch: true } },
-                marks: selectedTestId ? { where: { testId: selectedTestId } } : true
+                enrollments: { where: roster, include: { batch: true } },
+                marks: { where: { test: selectedTestId ? markTestWhere(user, selectedTestId) : markTestAccess(user) } }
             }
         }), selectedTestId ? prisma.test.findFirst({
-            where: { id: selectedTestId, instituteId: user.instituteId,
-                OR: [{ teacherId }, { teacherId: null }] },
+            where: markTestWhere(user, selectedTestId),
             select: { batchId: true, className: true, batches: { select: { id: true } } }
         }) : null]);
 
@@ -196,12 +181,7 @@ export const getStudentByHumanId = async (req: Request, res: Response) => {
             res.status(404).json({ error: 'Student not found' });
             return;
         }
-        const accessible = student.enrollments.filter(enrollment =>
-            !enrollment.batch.teacherId || enrollment.batch.teacherId === teacherId);
-        if (accessible.length === 0) {
-            res.status(403).json({ error: 'Unauthorized' });
-            return;
-        }
+        const accessible = student.enrollments;
         // Match the same enrollment rules as the test's eligible-student list.
         // A student's first enrollment (or a test's legacy className) may be unrelated.
         const batchIds = selectedTest
@@ -209,8 +189,12 @@ export const getStudentByHumanId = async (req: Request, res: Response) => {
         const enrollment = accessible.find(enrollment => !selectedTest || (batchIds.length > 0
             ? batchIds.includes(enrollment.batchId)
             : !selectedTest.className || enrollment.batch.className === selectedTest.className));
-        if (!enrollment) return res.status(409).json({ error: 'Student is not enrolled in a batch for this test. Select the correct test or student.' });
-        res.json({ ...student, enrollments: accessible, batch: enrollment.batch, testEligible: !!selectedTest });
+        const hasHistoricalMark = Boolean(selectedTest && student.marks.length > 0);
+        if (!enrollment && !hasHistoricalMark) {
+            if (accessible.length === 0) return res.status(403).json({ error: 'Unauthorized' });
+            return res.status(409).json({ error: 'Student is not enrolled in a batch for this test. Select the correct test or student.' });
+        }
+        res.json({ ...student, batch: enrollment?.batch ?? null, testEligible: !!selectedTest });
     } catch (e) {
         console.error('Student lookup error:', e);
         res.status(500).json({ error: 'Lookup failed' });
@@ -219,25 +203,27 @@ export const getStudentByHumanId = async (req: Request, res: Response) => {
 
 export const getTestDetails = async (req: Request, res: Response) => {
     const { id } = req.params;
-    const teacherId = req.user?.id;
+    const actor = req.user;
+    if (!actor?.id || !actor.instituteId) return res.status(401).json({ error: 'Unauthorized' });
     try {
-        const test = await prisma.test.findUnique({
-            where: { id: String(id) },
+        const test = await prisma.test.findFirst({
+            where: markTestWhere(actor, String(id)),
             include: {
                 marks: {
+                    where: { student: { instituteId: actor.instituteId } },
                     include: { student: true }
                 },
                 batch: {
-                    select: { name: true, className: true }
+                    select: { instituteId: true, name: true, className: true }
                 },
                 batches: {
+                    where: { instituteId: actor.instituteId },
                     select: { id: true, name: true, className: true }
                 }
             }
         });
         if (!test) return res.status(404).json({ error: 'Test not found' });
-        if (test.teacherId && test.teacherId !== teacherId) return res.status(403).json({ error: 'Unauthorized' });
-        res.json(test);
+        res.json({ ...test, batch: visiblePrimaryBatch(test.batch, actor.instituteId) });
     } catch (e) {
         res.status(500).json({ error: 'Failed to fetch test details' });
     }
@@ -246,15 +232,12 @@ export const getTestDetails = async (req: Request, res: Response) => {
 export const updateTest = async (req: Request, res: Response) => {
     const { id } = req.params;
     const { name, date, maxMarks } = req.body;
-    const teacherId = req.user?.id;
+    const actor = req.user;
+    if (!actor?.id || !actor.instituteId) return res.status(401).json({ error: 'Unauthorized' });
 
     try {
-        const test = await prisma.test.findUnique({ where: { id: String(id) } });
-        if (!test) return res.status(404).json({ error: 'Test not found' });
-        if (test.teacherId && test.teacherId !== teacherId) return res.status(403).json({ error: 'Unauthorized' });
-
         const updated = await prisma.test.update({
-            where: { id: String(id) },
+            where: markTestWhere(actor, String(id)),
             data: {
                 name,
                 date: date ? new Date(date) : undefined,
@@ -263,6 +246,7 @@ export const updateTest = async (req: Request, res: Response) => {
         });
         res.json(updated);
     } catch (e) {
+        if (isMissingRelation(e)) return res.status(404).json({ error: 'Test not found' });
         console.error('Error updating test:', e);
         res.status(500).json({ error: 'Failed to update test' });
     }
@@ -270,40 +254,35 @@ export const updateTest = async (req: Request, res: Response) => {
 
 export const deleteTest = async (req: Request, res: Response) => {
     const { id } = req.params;
-    const teacherId = req.user?.id;
+    const actor = req.user;
+    if (!actor?.id || !actor.instituteId) return res.status(401).json({ error: 'Unauthorized' });
 
     try {
-        const test = await prisma.test.findUnique({ where: { id: String(id) } });
-        if (!test) return res.status(404).json({ error: 'Test not found' });
-        if (test.teacherId && test.teacherId !== teacherId) return res.status(403).json({ error: 'Unauthorized' });
-
         await prisma.test.delete({
-            where: { id: String(id) }
+            where: markTestWhere(actor, String(id))
         });
         res.json({ success: true });
     } catch (e) {
+        if (isMissingRelation(e)) return res.status(404).json({ error: 'Test not found' });
         res.status(500).json({ error: 'Failed to delete test' });
     }
 };
 
 export const downloadTestReport = async (req: Request, res: Response) => {
     const { id } = req.params;
-    const teacherId = req.user?.id;
+    const actor = req.user;
+    if (!actor?.id || !actor.instituteId) return res.status(401).send('Unauthorized');
     try {
-        const test = await prisma.test.findUnique({
-            where: { id: String(id) },
+        const test = await prisma.test.findFirst({
+            where: markTestWhere(actor, String(id)),
             include: {
                 marks: {
-                    include: { student: true },
+                    where: { student: { instituteId: actor.instituteId } },
+                    include: { student: { select: { name: true } } },
                     orderBy: { score: 'desc' }
                 }
             }
         });
-
-        if (test?.teacherId && test?.teacherId !== teacherId) {
-            res.status(403).send('Unauthorized');
-            return;
-        }
 
         if (!test) {
             res.status(404).send('Test not found');
@@ -368,88 +347,50 @@ export const downloadTestReport = async (req: Request, res: Response) => {
 };
 
 export const getTestEligibleStudents = async (req: Request, res: Response) => {
-    const { id } = req.params;
-    const teacherId = req.user?.id;
-
+    const actor = req.user;
+    if (!actor?.id || !actor.instituteId) return res.status(401).json({ error: 'Unauthorized' });
     try {
-        // Fetch test details (lightweight query)
-        const test = await prisma.test.findUnique({
-            where: { id: String(id) },
-            select: { teacherId: true, batchId: true, className: true, batches: { select: { id: true } } } // Fetch batchId and batches
+        const test = await prisma.test.findFirst({
+            where: markTestWhere(actor, String(req.params.id)),
+            select: { id: true, batchId: true, className: true, batches: { select: { id: true } } },
         });
-
         if (!test) return res.status(404).json({ error: 'Test not found' });
-        // Basic permission check
-        if (test.teacherId && test.teacherId !== teacherId) {
-            return res.status(403).json({ error: 'Unauthorized' });
-        }
 
-        const students = await prisma.test.findUnique({ where: { id: String(id) }, include: { batches: true } }).then(async (testData) => {
-            if(!testData) return [];
-            
-            const linkedBatchIds = testData.batches?.map((b: any) => b.id) || [];
-            if (testData.batchId && !linkedBatchIds.includes(testData.batchId)) {
-                linkedBatchIds.push(testData.batchId);
-            }
-
-            // If test has specific batchIds, ONLY show students from those batches
-            if (linkedBatchIds.length > 0) {
-                return prisma.student.findMany({
-                    where: {
-                        enrollments: { some: { batchId: { in: linkedBatchIds }, status: 'ACTIVE' } },
-                        marks: {
-                            none: {
-                                testId: String(id)
-                            }
-                        }
-                    },
-                    include: {
-                        enrollments: { where: { batchId: { in: linkedBatchIds }, status: 'ACTIVE' }, select: { batch: { select: { name: true } } } }
-                    },
-                    orderBy: { name: 'asc' }
-                });
-            } else {
-                // Fallback for older tests that only had className
-                return prisma.student.findMany({
-                    where: {
-                        enrollments: { some: { status: 'ACTIVE', batch: { className: testData.className || undefined } } },
-                        marks: {
-                            none: {
-                                testId: String(id)
-                            }
-                        }
-                    },
-                    include: {
-                        enrollments: { where: { status: 'ACTIVE', batch: { className: testData.className || undefined } }, select: { batch: { select: { name: true } } } }
-                    },
-                    orderBy: { name: 'asc' }
-                });
-            }
+        const member = await prisma.admin.findFirst({
+            where: { id: actor.id, instituteId: actor.instituteId }, select: { role: true },
         });
-
-        const eligibleStudents = students.map((s: any) => ({
-            id: s.id,
-            name: s.name,
-            batchName: s.enrollments?.map((enrollment: any) => enrollment.batch.name).join(', '),
-            humanId: s.humanId,
-            parentWhatsapp: s.parentWhatsapp
-        }));
-
-        res.json(eligibleStudents);
-    } catch (e) {
-        console.error(e);
+        if (!member) return res.status(404).json({ error: 'Test not found' });
+        const roster = markRosterWhere({ ...actor, role: member.role }, test);
+        const students = await prisma.student.findMany({
+            where: {
+                instituteId: actor.instituteId,
+                enrollments: { some: roster },
+                marks: { none: { testId: test.id } },
+            },
+            select: {
+                id: true, name: true, humanId: true, parentWhatsapp: true,
+                enrollments: { where: roster, select: { batch: { select: { name: true } } } },
+            },
+            orderBy: { name: 'asc' },
+        });
+        res.json(students.map(({ enrollments, ...student }) => ({
+            ...student,
+            batchName: enrollments.map(enrollment => enrollment.batch.name).join(', '),
+        })));
+    } catch (error) {
+        console.error(error);
         res.status(500).json({ error: 'Failed to fetch eligible students' });
     }
-}
+};
 
 export const sendTestResultsEmail = async (req: Request, res: Response) => {
     const { id } = req.params;
-    const teacherId = req.user?.id;
+    const actor = req.user;
+    if (!actor?.id || !actor.instituteId) return res.status(401).json({ error: 'Unauthorized' });
 
     try {
-        // 1. Fetch Test Details
-        const test = await prisma.test.findUnique({
-            where: { id: String(id) },
+        const test = await prisma.test.findFirst({
+            where: markTestWhere(actor, String(id)),
             select: {
                 id: true,
                 name: true,
@@ -457,67 +398,43 @@ export const sendTestResultsEmail = async (req: Request, res: Response) => {
                 date: true,
                 maxMarks: true,
                 className: true,
-                teacherId: true,
                 instituteId: true,
                 batchId: true,
                 batches: { select: { id: true } },
-                institute: { select: { name: true } }
+                institute: { select: { name: true, config: true } }
             }
         });
 
         if (!test) return res.status(404).json({ error: 'Test not found' });
-        if (test.teacherId && test.teacherId !== teacherId) {
-            return res.status(403).json({ error: 'Unauthorized' });
-        }
+        const member = await prisma.admin.findFirst({
+            where: { id: actor.id, instituteId: actor.instituteId }, select: { role: true },
+        });
+        if (!member) return res.status(404).json({ error: 'Test not found' });
+        let roster = markRosterWhere({ ...actor, role: member.role }, test);
 
-        let students = [];
-
-        const testBatchIds = test.batches?.map(b => b.id) || [];
-        if (test.batchId && !testBatchIds.includes(test.batchId)) {
-            testBatchIds.push(test.batchId);
-        }
-
-        if (testBatchIds.length > 0) {
-            // Precise batch scoped tests don't need marks to know who should get messages!
-            students = await prisma.student.findMany({
-                where: {
-                    enrollments: { some: { batchId: { in: testBatchIds }, status: 'ACTIVE' } }
-                },
-                include: {
-                    marks: {
-                        where: { testId: test.id },
-                        select: { score: true }
-                    }
-                }
-            });
-        } else {
-            // Legacy tests without strict batchId bounding 
-            // We have to trace backwards from who has marks to figure out which batches to message
+        if (!test.batchId && !test.batches.length) {
+            // Legacy exams infer batches from scored students, including past enrollments.
+            const historicalRoster = { ...roster, status: undefined };
             const testMarks = await prisma.mark.findMany({
-                where: { testId: test.id },
-                select: { student: { select: { enrollments: { select: { batchId: true } } } } }
+                where: { test: markTestWhere(actor, test.id), student: { instituteId: actor.instituteId } },
+                select: { student: { select: { enrollments: { where: historicalRoster, select: { batchId: true } } } } }
             });
 
-            const fallbackBatchIds = Array.from(new Set(
-                testMarks.flatMap(mark => mark.student?.enrollments.map(enrollment => enrollment.batchId) || [])
-            )) as string[];
+            const fallbackBatchIds = [...new Set(testMarks.flatMap(mark => mark.student.enrollments.map(enrollment => enrollment.batchId)))];
 
             if (fallbackBatchIds.length === 0) {
                 return res.status(400).json({ error: 'No marks found for this legacy test. Cannot determine batches to message.' });
             }
-
-            students = await prisma.student.findMany({
-                where: {
-                    enrollments: { some: { batchId: { in: fallbackBatchIds }, status: 'ACTIVE' } }
-                },
-                include: {
-                    marks: {
-                        where: { testId: test.id },
-                        select: { score: true }
-                    }
-                }
-            });
+            roster = { ...roster, batchId: { in: fallbackBatchIds } };
         }
+
+        const students = await prisma.student.findMany({
+            where: { instituteId: actor.instituteId, enrollments: { some: roster } },
+            select: {
+                id: true, name: true, parentEmail: true, parentWhatsapp: true, additionalData: true,
+                marks: { where: { testId: test.id }, select: { score: true } },
+            },
+        });
 
         if (students.length === 0) {
             return res.status(400).json({ error: 'No students found for this test.' });
@@ -577,6 +494,7 @@ export const sendTestResultsEmail = async (req: Request, res: Response) => {
         // WhatsApp Integration (Meta Graph API via DB Queue)
         // Enqueueing to DB happens rapidly without blocking or rate-limit concerns.
         const { sendTestMarksWhatsApp } = await import('../utils/whatsapp');
+        const config = test.institute?.config as { registrationForm?: { fields?: AlertRegistrationField[] } } | null;
         let whatsappSent = 0;
         let whatsappFailed = 0;
 
@@ -587,9 +505,13 @@ export const sendTestResultsEmail = async (req: Request, res: Response) => {
             const scoreValue = mark ? String(mark.score) : "ABSENT";
 
             try {
-                const delivery = await sendStudentAlertForStudent(student.id, phone => sendTestMarksWhatsApp(phone, {
+                const delivery = await sendStudentAlert({
+                    parentWhatsapp: student.parentWhatsapp,
+                    additionalData: student.additionalData as Record<string, unknown> | null,
+                    registrationFields: config?.registrationForm?.fields,
+                }, phone => sendTestMarksWhatsApp(phone, {
                     studentName: student.name,
-                    instituteName: (test as any).institute?.name || "our institute",
+                    instituteName: test.institute?.name || "our institute",
                     testName: test.name,
                     totalMarks: String(test.maxMarks),
                     marksObtained: scoreValue
@@ -630,12 +552,13 @@ export const sendTestResultsEmail = async (req: Request, res: Response) => {
     }
 };
 
-import crypto from 'crypto';
-
-// In-memory job store for long-running AI tasks
-const aiJobs = new Map<string, { status: 'pending' | 'completed' | 'error'; result?: any; error?: string }>();
+const aiJobs = new QuizGenerationJobs<GeneratedTest & { warnings: string[] }>();
 
 export const generateAITest = async (req: Request, res: Response) => {
+    const actor = req.user;
+    if (!actor?.id || !actor.instituteId) return res.status(401).json({ error: 'Unauthorized' });
+    res.setHeader('Cache-Control', 'no-store');
+
     const { topic, grade, difficulty, questionCount, comments, withVariants } = req.body;
     const parsedQuestionCount = Number.parseInt(String(questionCount), 10);
     
@@ -644,6 +567,10 @@ export const generateAITest = async (req: Request, res: Response) => {
     }
     
     try {
+        const member = await prisma.admin.findFirst({
+            where: { id: actor.id, instituteId: actor.instituteId }, select: { id: true },
+        });
+        if (!member) return res.status(403).json({ error: 'Unauthorized' });
         const warnings: string[] = [];
         const validFiles: Array<{ buffer: Buffer; mimetype: string }> = [];
 
@@ -671,8 +598,7 @@ export const generateAITest = async (req: Request, res: Response) => {
 
         const filesArg = validFiles.length > 0 ? validFiles : undefined;
 
-        const jobId = crypto.randomUUID();
-        aiJobs.set(jobId, { status: 'pending' });
+        const jobId = aiJobs.start(actor);
 
         // Return immediately to avoid Heroku 30s timeout
         res.json({ jobId });
@@ -688,10 +614,10 @@ export const generateAITest = async (req: Request, res: Response) => {
                     const targetAICount = filesArg ? parsedQuestionCount : parsedQuestionCount * 2;
                     testData = await generateTest(topic, grade, difficulty, targetAICount, filesArg, comments);
                 }
-                aiJobs.set(jobId, { status: 'completed', result: { ...testData, warnings } });
-            } catch (e: any) {
-                console.error("AI Background Gen Error:", e);
-                aiJobs.set(jobId, { status: 'error', error: e.message || 'Unknown generation error' });
+                aiJobs.finish(jobId, { status: 'completed', result: { ...testData, warnings } });
+            } catch {
+                secureLogger.error('AI quiz generation failed', { jobId });
+                aiJobs.finish(jobId, { status: 'error', error: 'Failed to generate quiz. Try again.' });
             }
         })();
 
@@ -702,19 +628,23 @@ export const generateAITest = async (req: Request, res: Response) => {
 };
 
 export const getAITestJobStatus = async (req: Request, res: Response) => {
-    const jobId = req.params.jobId as string;
-    const job = aiJobs.get(jobId);
-    
-    if (!job) {
+    res.setHeader('Cache-Control', 'no-store');
+    const actor = req.user;
+    if (!actor?.id || !actor.instituteId) return res.status(401).json({ error: 'Unauthorized' });
+
+    try {
+        const id = String(req.params.jobId);
+        if (aiJobs.get(id, actor)) {
+            const member = await prisma.admin.findFirst({
+                where: { id: actor.id, instituteId: actor.instituteId }, select: { id: true },
+            });
+            const job = member && aiJobs.get(id, actor);
+            if (job) return res.json(job);
+        }
         return res.status(404).json({ error: 'Job not found or expired' });
+    } catch {
+        return res.status(500).json({ error: 'Could not check quiz job status' });
     }
-    
-    // Automatically clean up memory after job completes/fails
-    if (job.status === 'completed' || job.status === 'error') {
-        setTimeout(() => aiJobs.delete(jobId), 300000); // 5 mins cleanup buffer
-    }
-    
-    res.json(job);
 };
 
 export const generateSingleQuestionRoute = async (req: Request, res: Response) => {
@@ -887,7 +817,7 @@ export const saveOnlineQuiz = async (req: Request, res: Response) => {
         });
 
         if (!isDraft && process.env.NODE_ENV !== 'test') {
-            void sendQuizScheduleBroadcast(quiz.id).catch((error) => {
+            void sendQuizScheduleBroadcast(quiz.id, quiz.instituteId).catch((error) => {
                 console.error(`[Quiz Schedule Broadcast] Failed for quiz ${quiz.id}:`, error);
             });
         }
@@ -910,11 +840,14 @@ export const saveOnlineQuiz = async (req: Request, res: Response) => {
 };
 
 export const getOnlineQuizzes = async (req: Request, res: Response) => {
+    const actor = req.user;
+    if (!actor?.id || !actor.instituteId) return res.status(401).json({ error: 'Unauthorized' });
     try {
-        const teacherId = req.user?.id;
-        const instituteId = req.user?.instituteId;
+        const { instituteId } = actor;
+        const enrollments = { where: { status: 'ACTIVE' as const, instituteId, student: { instituteId } },
+            select: { student: { select: { id: true, name: true, humanId: true } } } };
         const quizzes = await prisma.onlineQuiz.findMany({
-            where: { teacherId, instituteId },
+            where: { teacherId: actor.id, ...examInstituteScope(actor) },
             orderBy: { createdAt: 'desc' },
             include: {
                 batch: {
@@ -922,21 +855,17 @@ export const getOnlineQuizzes = async (req: Request, res: Response) => {
                         id: true,
                         name: true,
                         className: true,
-                        enrollments: {
-                            where: { status: 'ACTIVE' },
-                            select: { student: { select: { id: true, name: true, humanId: true } } }
-                        }
+                        instituteId: true,
+                        enrollments,
                     }
                 },
                 batches: {
+                    where: { instituteId },
                     select: {
                         id: true,
                         name: true,
                         className: true,
-                        enrollments: {
-                            where: { status: 'ACTIVE' },
-                            select: { student: { select: { id: true, name: true, humanId: true } } }
-                        }
+                        enrollments,
                     }
                 },
                 questions: {
@@ -951,6 +880,7 @@ export const getOnlineQuizzes = async (req: Request, res: Response) => {
                     }
                 },
                 submissions: {
+                    where: { student: { instituteId } },
                     select: {
                         id: true,
                         studentId: true,
@@ -975,15 +905,14 @@ export const getOnlineQuizzes = async (req: Request, res: Response) => {
                         }
                     }
                 },
-                _count: { select: { submissions: true } }
+                _count: { select: { submissions: { where: { student: { instituteId } } } } }
             }
         });
         res.json(quizzes.map(quiz => ({
             ...quiz,
-            batch: quiz.batch ? {
-                ...quiz.batch,
+            batch: quiz.batch?.instituteId === instituteId ? {
+                id: quiz.batch.id, name: quiz.batch.name, className: quiz.batch.className,
                 students: quiz.batch.enrollments.map(enrollment => enrollment.student),
-                enrollments: undefined,
             } : null,
             batches: quiz.batches.map(batch => ({
                 ...batch,
@@ -998,15 +927,17 @@ export const getOnlineQuizzes = async (req: Request, res: Response) => {
 };
 
 export const updateOnlineQuiz = async (req: Request, res: Response) => {
+    const actor = req.user;
+    if (!actor?.id || !actor.instituteId) return res.status(401).json({ error: 'Unauthorized' });
     try {
         const quizId = String(req.params.id);
-        const teacherId = req.user?.id;
-        const instituteId = req.user?.instituteId;
+        const { instituteId } = actor;
+        const scope = { id: quizId, teacherId: actor.id, ...examInstituteScope(actor) };
         const { title, topic, difficulty, timeLimitMins, totalMarks, batchIds, studentQuestionCount, questions, availableFrom, availableUntil, isPublic, isDraft } = req.body;
         let normalizedQuestions: any[] | undefined = undefined;
 
         const quiz = await prisma.onlineQuiz.findFirst({
-            where: { id: quizId, teacherId, instituteId },
+            where: scope,
             include: {
                 questions: true,
                 _count: { select: { submissions: true } }
@@ -1060,7 +991,7 @@ export const updateOnlineQuiz = async (req: Request, res: Response) => {
             const targetBatches = await prisma.batch.findMany({
                 where: {
                     id: { in: batchIds },
-                    teacherId,
+                    teacherId: actor.id,
                     instituteId
                 },
                 select: { id: true }
@@ -1109,12 +1040,12 @@ export const updateOnlineQuiz = async (req: Request, res: Response) => {
         if (normalizedQuestions) {
             updatedQuiz = await prisma.$transaction(async (tx) => {
                 if (shouldConsumeCredit) {
-                    const claimed = await tx.onlineQuiz.updateMany({ where: { id: quizId, teacherId, instituteId, isFinalized: false }, data: { isFinalized: true } });
+                    const claimed = await tx.onlineQuiz.updateMany({ where: { ...scope, isFinalized: false }, data: { isFinalized: true } });
                     if (claimed.count === 1) await consumeQuizCreditsInTransaction(tx, instituteId!, 1);
                 }
-                await tx.quizQuestion.deleteMany({ where: { quizId } });
+                await tx.quizQuestion.deleteMany({ where: { quiz: scope } });
                 return await tx.onlineQuiz.update({
-                    where: { id: quizId },
+                    where: scope,
                     data: {
                         title,
                         topic,
@@ -1147,10 +1078,10 @@ export const updateOnlineQuiz = async (req: Request, res: Response) => {
         } else {
             updatedQuiz = await prisma.$transaction(async (tx) => {
                 if (shouldConsumeCredit) {
-                    const claimed = await tx.onlineQuiz.updateMany({ where: { id: quizId, teacherId, instituteId, isFinalized: false }, data: { isFinalized: true } });
+                    const claimed = await tx.onlineQuiz.updateMany({ where: { ...scope, isFinalized: false }, data: { isFinalized: true } });
                     if (claimed.count === 1) await consumeQuizCreditsInTransaction(tx, instituteId!, 1);
                 }
-                return tx.onlineQuiz.update({ where: { id: quizId }, data: {
+                return tx.onlineQuiz.update({ where: scope, data: {
                     title,
                     topic,
                     difficulty,
@@ -1180,6 +1111,7 @@ export const updateOnlineQuiz = async (req: Request, res: Response) => {
         await quizCache.invalidate(quizId);
         res.json(updatedQuiz);
     } catch (e: any) {
+        if (isMissingRelation(e)) return res.status(404).json({ error: 'Quiz not found' });
 
         console.error("Update Online Quiz Error:", e);
         if (e instanceof QuizCreditWalletError) {
@@ -1193,13 +1125,14 @@ export const updateOnlineQuiz = async (req: Request, res: Response) => {
 };
 
 export const deleteOnlineQuiz = async (req: Request, res: Response) => {
+    const actor = req.user;
+    if (!actor?.id || !actor.instituteId) return res.status(401).json({ error: 'Unauthorized' });
     try {
         const quizId = String(req.params.id);
-        const teacherId = req.user?.id;
-        const instituteId = req.user?.instituteId;
+        const scope = { id: quizId, teacherId: actor.id, ...examInstituteScope(actor) };
 
         const quiz = await prisma.onlineQuiz.findFirst({
-            where: { id: quizId, teacherId, instituteId },
+            where: scope,
             include: { _count: { select: { submissions: true } } }
         });
 
@@ -1218,34 +1151,40 @@ export const deleteOnlineQuiz = async (req: Request, res: Response) => {
         }
 
         await prisma.onlineQuiz.delete({
-            where: { id: quizId }
+            where: { ...scope, submissions: { none: {} } }
         });
 
         await quizCache.invalidate(quizId);
         res.json({ success: true, message: 'Quiz deleted successfully' });
     } catch (e: any) {
+        if (isMissingRelation(e)) return res.status(404).json({ error: 'Quiz not found' });
         console.error("Delete Online Quiz Error:", e);
         res.status(500).json({ error: 'Failed to delete online quiz', details: e.message });
     }
 };
 
 export const finalizeOnlineQuiz = async (req: Request, res: Response) => {
+    const actor = req.user;
+    if (!actor?.id || !actor.instituteId) return res.status(401).json({ error: 'Unauthorized' });
+    const teacherId = actor.id;
+    const instituteId = actor.instituteId;
     try {
         const quizId = String(req.params.id);
-        const teacherId = req.user?.id;
-        const instituteId = req.user?.instituteId;
 
         const result = await prisma.$transaction(async (tx) => {
+            const scope = { id: quizId, teacherId, ...examInstituteScope(actor) };
             const quiz = await tx.onlineQuiz.findFirst({
-                where: { id: quizId, teacherId, instituteId },
+                where: scope,
                 include: {
                     batch: {
                         select: {
                             id: true,
-                            className: true
+                            className: true,
+                            instituteId: true,
                         }
                     },
                     batches: {
+                        where: { instituteId },
                         select: {
                             id: true
                         }
@@ -1253,7 +1192,8 @@ export const finalizeOnlineQuiz = async (req: Request, res: Response) => {
                     submissions: {
                         where: {
                             submittedAt: { not: null },
-                            score: { not: null }
+                            score: { not: null },
+                            student: { instituteId },
                         },
                         select: {
                             studentId: true,
@@ -1271,29 +1211,32 @@ export const finalizeOnlineQuiz = async (req: Request, res: Response) => {
                 return { success: true, isFinalized: true, message: 'Quiz was already finalized.' };
             }
 
-            const updated = await tx.onlineQuiz.update({
-                where: { id: quizId },
+            const updated = await tx.onlineQuiz.updateMany({
+                where: { ...scope, isFinalized: false },
                 data: { isFinalized: true },
-                select: { id: true, isFinalized: true }
             });
+            if (!updated.count) {
+                const current = await tx.onlineQuiz.findFirst({ where: scope, select: { isFinalized: true } });
+                if (!current?.isFinalized) throw new Error('QUIZ_NOT_FOUND');
+                return { success: true, isFinalized: true, message: 'Quiz was already finalized.' };
+            }
 
-            const connectedBatchIds = quiz.batches.length > 0 ? quiz.batches.map(b => ({ id: b.id })) : (quiz.batchId ? [{ id: quiz.batchId }] : []);
+            const primaryBatch = quiz.batch?.instituteId === instituteId ? quiz.batch : null;
+            const linkedBatches = quiz.batches.length ? quiz.batches : primaryBatch ? [primaryBatch] : [];
 
             // Create mirrored manual Test record
             const mirroredTest = await tx.test.create({
                 data: {
                     name: quiz.title,
                     subject: quiz.topic || "Quiz",
-                    className: quiz.batch?.className || null,
+                    className: primaryBatch?.className || null,
                     date: quiz.availableFrom || quiz.createdAt,
                     maxMarks: quiz.totalMarks,
-                    teacherId,
-                    instituteId,
-                    batchId: quiz.batchId,
+                    teacher: { connect: { id: teacherId, instituteId } },
+                    institute: { connect: { id: instituteId } },
+                    ...(primaryBatch ? { batch: { connect: { id: primaryBatch.id, instituteId } } } : {}),
                     isQuiz: true,
-                    batches: {
-                        connect: connectedBatchIds
-                    }
+                    batches: { connect: linkedBatches.map(batch => ({ id: batch.id, instituteId })) },
                 }
             });
 
@@ -1317,11 +1260,11 @@ export const finalizeOnlineQuiz = async (req: Request, res: Response) => {
                 });
             }
 
-            return { success: true, ...updated };
+            return { success: true, id: quizId, isFinalized: true };
         }, { maxWait: 20000, timeout: 60000 });
 
         if (process.env.NODE_ENV !== 'test') {
-            void sendQuizMarksBroadcast(quizId).catch((error) => {
+            void sendQuizMarksBroadcast(quizId, instituteId).catch((error) => {
                 console.error(`[Quiz Marks Broadcast] Failed for quiz ${quizId}:`, error);
             });
         }
@@ -1350,15 +1293,16 @@ function formatCsvDate(value?: Date | null) {
 }
 
 export const downloadOnlineQuizReport = async (req: Request, res: Response) => {
+    const actor = req.user;
+    if (!actor?.id || !actor.instituteId) return res.status(401).json({ error: 'Unauthorized' });
     try {
         const quizId = String(req.params.id);
-        const teacherId = req.user?.id;
-        const instituteId = req.user?.instituteId;
 
         const quiz = await prisma.onlineQuiz.findFirst({
-            where: { id: quizId, teacherId, instituteId },
+            where: { id: quizId, teacherId: actor.id, ...examInstituteScope(actor) },
             include: {
                 submissions: {
+                    where: { student: { instituteId: actor.instituteId } },
                     include: {
                         student: {
                             select: { name: true, humanId: true, parentWhatsapp: true, parentEmail: true }
@@ -1433,12 +1377,12 @@ export const downloadOnlineQuizReport = async (req: Request, res: Response) => {
 
 export const downloadOnlineQuizQuestionsPdf = async (req: Request, res: Response) => {
     const { id } = req.params;
-    const teacherId = req.user?.id;
-    const instituteId = req.user?.instituteId;
+    const actor = req.user;
+    if (!actor?.id || !actor.instituteId) return res.status(401).send('Unauthorized');
 
     try {
         const quiz = await prisma.onlineQuiz.findFirst({
-            where: { id: String(id), teacherId, instituteId },
+            where: { id: String(id), teacherId: actor.id, ...examInstituteScope(actor) },
             include: {
                 questions: {
                     orderBy: { orderIndex: 'asc' }
@@ -1546,12 +1490,12 @@ export const downloadOnlineQuizQuestionsPdf = async (req: Request, res: Response
 
 export const downloadOnlineQuizReportPdf = async (req: Request, res: Response) => {
     const { id } = req.params;
-    const teacherId = req.user?.id;
-    const instituteId = req.user?.instituteId;
+    const actor = req.user;
+    if (!actor?.id || !actor.instituteId) return res.status(401).send('Unauthorized');
 
     try {
-        const quiz = await prisma.onlineQuiz.findUnique({
-            where: { id: String(id) },
+        const quiz = await prisma.onlineQuiz.findFirst({
+            where: { id: String(id), ...markTestAccess(actor) },
             include: {
                 questions: {
                     select: {
@@ -1560,6 +1504,7 @@ export const downloadOnlineQuizReportPdf = async (req: Request, res: Response) =
                     }
                 },
                 submissions: {
+                    where: { student: { instituteId: actor.instituteId } },
                     include: {
                         student: {
                             select: {
@@ -1583,10 +1528,6 @@ export const downloadOnlineQuizReportPdf = async (req: Request, res: Response) =
 
         if (!quiz) {
             return res.status(404).send('Quiz not found');
-        }
-
-        if (quiz.teacherId && quiz.teacherId !== teacherId) {
-            return res.status(403).send('Unauthorized');
         }
 
         const completedSubmissions = quiz.submissions.filter(s => s.submittedAt !== null);

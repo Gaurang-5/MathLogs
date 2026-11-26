@@ -1,0 +1,477 @@
+{
+  "run": {
+    "model": "digits",
+    "device": "cpu",
+    "beams": 3,
+    "batch": 4,
+    "dataset_sha256": "16336d5b7e128e70d4284c0ad02a2008f35e5caf091b7eff7cc38627fa2f7400",
+    "seed": 31027,
+    "platform": "macOS-27.2-arm64-arm-64bit",
+    "cpu": 11,
+    "base_git_commit": "a86a36bcacbdfdad46b32560401f720453da3a40",
+    "python": "3.12.7",
+    "revision": null,
+    "assets_sha256": null,
+    "checkpoint": "runs/digits-augmented/best.safetensors",
+    "packages": {
+      "torch": "2.10.0",
+      "transformers": "4.57.6",
+      "onnxruntime": "1.24.2",
+      "pillow": "12.1.1",
+      "numpy": "2.4.2"
+    },
+    "init_ms": 7.702708011493087,
+    "remote_calls": 0,
+    "hosted_cost_usd": 0
+  },
+  "raw": {
+    "records": 112,
+    "first_batch_ms": 19.62995796930045,
+    "median_warm_ms_per_crop": 2.1300832595443353,
+    "p95_warm_ms_per_crop": 2.5132687704171985,
+    "total_s": 0.24675666488474235,
+    "cumulative_process_rss_mib": 263.5625,
+    "test": {
+      "cer": {
+        "n": 0,
+        "d": 0,
+        "rate": null
+      },
+      "wer": {
+        "n": 0,
+        "d": 0,
+        "rate": null
+      },
+      "exact_name": {
+        "n": 0,
+        "d": 0,
+        "rate": null
+      },
+      "raw_exact_name": {
+        "n": 0,
+        "d": 0,
+        "rate": null
+      },
+      "exact_marks_raw_all": {
+        "n": 0,
+        "d": 48,
+        "rate": 0.0
+      },
+      "exact_marks_raw_valid": {
+        "n": 0,
+        "d": 45,
+        "rate": 0.0
+      },
+      "exact_marks_constrained_valid": {
+        "n": 1,
+        "d": 45,
+        "rate": 0.022222222222222223
+      },
+      "invalid_mark_accepted": {
+        "n": 3,
+        "d": 3,
+        "rate": 1.0
+      },
+      "marks_rescued": 1,
+      "marks_degraded": 0
+    },
+    "validation": {
+      "cer": {
+        "n": 0,
+        "d": 0,
+        "rate": null
+      },
+      "wer": {
+        "n": 0,
+        "d": 0,
+        "rate": null
+      },
+      "exact_name": {
+        "n": 0,
+        "d": 0,
+        "rate": null
+      },
+      "raw_exact_name": {
+        "n": 0,
+        "d": 0,
+        "rate": null
+      },
+      "exact_marks_raw_all": {
+        "n": 0,
+        "d": 64,
+        "rate": 0.0
+      },
+      "exact_marks_raw_valid": {
+        "n": 0,
+        "d": 58,
+        "rate": 0.0
+      },
+      "exact_marks_constrained_valid": {
+        "n": 2,
+        "d": 58,
+        "rate": 0.034482758620689655
+      },
+      "invalid_mark_accepted": {
+        "n": 6,
+        "d": 6,
+        "rate": 1.0
+      },
+      "marks_rescued": 2,
+      "marks_degraded": 0
+    },
+    "by_distortion": {
+      "clean": {
+        "cer": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        },
+        "wer": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        },
+        "exact_name": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        },
+        "raw_exact_name": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        },
+        "exact_marks_raw_all": {
+          "n": 0,
+          "d": 6,
+          "rate": 0.0
+        },
+        "exact_marks_raw_valid": {
+          "n": 0,
+          "d": 5,
+          "rate": 0.0
+        },
+        "exact_marks_constrained_valid": {
+          "n": 0,
+          "d": 5,
+          "rate": 0.0
+        },
+        "invalid_mark_accepted": {
+          "n": 1,
+          "d": 1,
+          "rate": 1.0
+        },
+        "marks_rescued": 0,
+        "marks_degraded": 0
+      },
+      "shadow": {
+        "cer": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        },
+        "wer": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        },
+        "exact_name": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        },
+        "raw_exact_name": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        },
+        "exact_marks_raw_all": {
+          "n": 0,
+          "d": 6,
+          "rate": 0.0
+        },
+        "exact_marks_raw_valid": {
+          "n": 0,
+          "d": 6,
+          "rate": 0.0
+        },
+        "exact_marks_constrained_valid": {
+          "n": 0,
+          "d": 6,
+          "rate": 0.0
+        },
+        "invalid_mark_accepted": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        },
+        "marks_rescued": 0,
+        "marks_degraded": 0
+      },
+      "blur": {
+        "cer": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        },
+        "wer": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        },
+        "exact_name": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        },
+        "raw_exact_name": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        },
+        "exact_marks_raw_all": {
+          "n": 0,
+          "d": 6,
+          "rate": 0.0
+        },
+        "exact_marks_raw_valid": {
+          "n": 0,
+          "d": 6,
+          "rate": 0.0
+        },
+        "exact_marks_constrained_valid": {
+          "n": 0,
+          "d": 6,
+          "rate": 0.0
+        },
+        "invalid_mark_accepted": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        },
+        "marks_rescued": 0,
+        "marks_degraded": 0
+      },
+      "rotation": {
+        "cer": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        },
+        "wer": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        },
+        "exact_name": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        },
+        "raw_exact_name": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        },
+        "exact_marks_raw_all": {
+          "n": 0,
+          "d": 6,
+          "rate": 0.0
+        },
+        "exact_marks_raw_valid": {
+          "n": 0,
+          "d": 6,
+          "rate": 0.0
+        },
+        "exact_marks_constrained_valid": {
+          "n": 0,
+          "d": 6,
+          "rate": 0.0
+        },
+        "invalid_mark_accepted": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        },
+        "marks_rescued": 0,
+        "marks_degraded": 0
+      },
+      "perspective": {
+        "cer": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        },
+        "wer": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        },
+        "exact_name": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        },
+        "raw_exact_name": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        },
+        "exact_marks_raw_all": {
+          "n": 0,
+          "d": 6,
+          "rate": 0.0
+        },
+        "exact_marks_raw_valid": {
+          "n": 0,
+          "d": 6,
+          "rate": 0.0
+        },
+        "exact_marks_constrained_valid": {
+          "n": 0,
+          "d": 6,
+          "rate": 0.0
+        },
+        "invalid_mark_accepted": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        },
+        "marks_rescued": 0,
+        "marks_degraded": 0
+      },
+      "noise": {
+        "cer": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        },
+        "wer": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        },
+        "exact_name": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        },
+        "raw_exact_name": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        },
+        "exact_marks_raw_all": {
+          "n": 0,
+          "d": 6,
+          "rate": 0.0
+        },
+        "exact_marks_raw_valid": {
+          "n": 0,
+          "d": 6,
+          "rate": 0.0
+        },
+        "exact_marks_constrained_valid": {
+          "n": 1,
+          "d": 6,
+          "rate": 0.16666666666666666
+        },
+        "invalid_mark_accepted": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        },
+        "marks_rescued": 1,
+        "marks_degraded": 0
+      },
+      "distance": {
+        "cer": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        },
+        "wer": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        },
+        "exact_name": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        },
+        "raw_exact_name": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        },
+        "exact_marks_raw_all": {
+          "n": 0,
+          "d": 6,
+          "rate": 0.0
+        },
+        "exact_marks_raw_valid": {
+          "n": 0,
+          "d": 5,
+          "rate": 0.0
+        },
+        "exact_marks_constrained_valid": {
+          "n": 0,
+          "d": 5,
+          "rate": 0.0
+        },
+        "invalid_mark_accepted": {
+          "n": 1,
+          "d": 1,
+          "rate": 1.0
+        },
+        "marks_rescued": 0,
+        "marks_degraded": 0
+      },
+      "combined": {
+        "cer": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        },
+        "wer": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        },
+        "exact_name": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        },
+        "raw_exact_name": {
+          "n": 0,
+          "d": 0,
+          "rate": null
+        },
+        "exact_marks_raw_all": {
+          "n": 0,
+          "d": 6,
+          "rate": 0.0
+        },
+        "exact_marks_raw_valid": {
+          "n": 0,
+          "d": 5,
+          "rate": 0.0
+        },
+        "exact_marks_constrained_valid": {
+          "n": 0,
+          "d": 5,
+          "rate": 0.0
+        },
+        "invalid_mark_accepted": {
+          "n": 1,
+          "d": 1,
+          "rate": 1.0
+        },
+        "marks_rescued": 0,
+        "marks_degraded": 0
+      }
+    }
+  }
+}

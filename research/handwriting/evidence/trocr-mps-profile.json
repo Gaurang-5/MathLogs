@@ -1,0 +1,47 @@
+{
+  "run": {
+    "model": "trocr",
+    "device": "mps",
+    "beams": 3,
+    "batch": 1,
+    "dataset_sha256": "16336d5b7e128e70d4284c0ad02a2008f35e5caf091b7eff7cc38627fa2f7400",
+    "seed": 31027,
+    "platform": "macOS-27.2-arm64-arm-64bit",
+    "cpu": 11,
+    "base_git_commit": "a86a36bcacbdfdad46b32560401f720453da3a40",
+    "python": "3.12.7",
+    "revision": "eaacaf452b06415df8f10bb6fad3a4c11e609406",
+    "assets_sha256": {
+      "README.md": "9f808e1fc12dcb61c89a38f00303506dbc85db8ea988cec441a9324e0c8f2843",
+      "config.json": "4c779f24e063c437c3dafd5b2e6c9f59f2fa2bd1dbb4ae6a30153bbbbf19e647",
+      "generation_config.json": "41149cdcffec4d657f32dfcddd9b208037f01286c9e07945c724908c58ed0193",
+      "merges.txt": "1ce1664773c50f3e0cc8842619a93edc4624525b728b188a9e0be33b7726adc5",
+      "model.safetensors": "25a40cddc7e6120140a3d5b9e3dd3878a92ada7b4f312953ab22edc19c2a5acc",
+      "preprocessor_config.json": "2fcc0da9466ee00be0403b26027373039e032820ebac409e207b32e52e52119d",
+      "special_tokens_map.json": "c611b1f7d416eb001ee4f293d903ea8c88e703463f1d403f1866a0352743fd00",
+      "tokenizer_config.json": "5a1356884c6ae736a621841535264ba7c5bebd52f169258add2c48fcbb32d50a",
+      "vocab.json": "06b4d46c8e752d410213d9548eb27a54db70fda0319b6271fb8d59dead5e1cab"
+    },
+    "checkpoint": null,
+    "checkpoint_sha256": null,
+    "packages": {
+      "torch": "2.10.0",
+      "transformers": "4.57.6",
+      "onnxruntime": "1.24.2",
+      "pillow": "12.1.1",
+      "numpy": "2.4.2"
+    },
+    "init_ms": 2816.112291009631,
+    "remote_calls": 0,
+    "hosted_cost_usd": 0
+  },
+  "raw": {
+    "records": 10,
+    "first_batch_ms": 849.4609580375254,
+    "median_warm_ms_per_crop": 427.2580000106245,
+    "p95_warm_ms_per_crop": 533.3147833822295,
+    "total_s": 4.623873625998385,
+    "cumulative_process_rss_mib": 347.390625,
+    "max_sampled_mps_driver_mib": 1493.875
+  }
+}

@@ -1,3 +1,4 @@
+import QuestionReview from '../features/question-intelligence/QuestionReview';
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Plus, Trash2, Image, Upload, Check, ArrowUp, ArrowDown, Sparkles, Layers, BookOpen, Clock, Loader2, Globe, Lock } from 'lucide-react';
@@ -840,6 +841,7 @@ export default function ManualQuizModal({ isOpen, onClose, batches, onSaved, qui
                             {/* ── STEP 1: Quiz list ── */}
                             {!selectedQuiz && (
                                 <div className="p-4 overflow-y-auto flex-1 space-y-2.5">
+                                    {import.meta.env.VITE_QUESTION_PREVIEW_ENABLED === 'true' && <QuestionReview />}
                                     {loadingBank ? (
                                         <div className="py-14 flex flex-col items-center gap-3 text-neutral-400">
                                             <Loader2 className="w-6 h-6 animate-spin" />

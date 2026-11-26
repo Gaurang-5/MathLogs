@@ -2,10 +2,13 @@ import express from 'express';
 import { loginStudent, verifyStudentLoginOtp, selectStudentAccount, lookupPublicStudent, registerPublicQuiz, getPublicQuizInfo, getStudentDashboard, getInstituteBranding, getStudentQuizzes, startOnlineQuiz, autosaveOnlineQuiz, logQuizCheatingEvent, submitOnlineQuiz, getOnlineQuizResult, sendQuizHeartbeat } from '../controllers/studentPortalController';
 import { studentLoginLimiter, quizActivityLimiter, studentPortalLimiter } from '../middleware/security';
 
+import { studentLearningRoutes } from './learningLibraryRoutes';
+
 const router = express.Router();
 
 // Apply general limiter to all student portal routes
 router.use(studentPortalLimiter);
+router.use('/intelligence/v1', studentLearningRoutes);
 
 router.get('/branding/:slug', getInstituteBranding); // public — no auth
 router.get('/quizzes/:id/info-public', getPublicQuizInfo); // public

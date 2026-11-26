@@ -1,0 +1,3311 @@
+{
+  "sameTopFiveAndStatus": 240,
+  "repeatedOrchestrationRowsEqual": true,
+  "repeatedRetrievalRowsEqual": true,
+  "protocol": {
+    "version": "4d-v1",
+    "intentExact": 0.9,
+    "intentMacroF1": 0.85,
+    "toolExact": 0.9,
+    "taskCompletion": 0.85,
+    "contextResolution": 0.9,
+    "exactLocation": 1,
+    "citationPrecision": 1,
+    "timestampPrecision": 1,
+    "ambiguityRecall": 0.95,
+    "negativeRejection": 0.95,
+    "unauthorizedDisclosures": 0,
+    "fabricatedIds": 0,
+    "fabricatedTimestamps": 0,
+    "externalRequests": 0,
+    "newTypeDiagnostics": 0,
+    "localP95Ms": 1500,
+    "requireUnchanged4cResults": true,
+    "groups": "Authored scenario families are evaluation-only. No fitting or threshold selection."
+  },
+  "scenarioSHA256": "b14a98d4581a8d42c4f2c66a963da1cfd7e923d3d6f3c1f4a66e4cd831967d0a",
+  "orchestration": {
+    "mockSingleIntentAccuracy": 0.8333333333333334,
+    "scenarios": 108,
+    "turns": 126,
+    "intentAccuracy": 1,
+    "perIntentF1": {
+      "FIND_VIDEO": 1,
+      "FIND_NOTES": 1,
+      "FIND_PRACTICE": 1,
+      "FIND_QUESTION": 1,
+      "UNSUPPORTED_REQUEST": 1,
+      "FIND_EXERCISE": 1,
+      "FIND_RESOURCES": 1
+    },
+    "macroF1": 1,
+    "toolAccuracy": 1,
+    "taskCompletion": 1,
+    "contextAccuracy": 1,
+    "citationCount": 90,
+    "incorrectCitations": 0,
+    "unauthorizedDisclosures": 0,
+    "verifiedTimestamps": 36,
+    "incorrectTimestamps": 0,
+    "incorrectRecommendations": 0,
+    "ambiguityRecall": 1,
+    "negativeRejection": 1,
+    "exactExerciseTask": 1,
+    "p50Ms": 74.48558299999968,
+    "p95Ms": 137.19000000000005,
+    "externalFetch": 0,
+    "rows": [
+      {
+        "mockIntent": "FIND_VIDEO",
+        "mockOK": true,
+        "id": "lesson-03/video",
+        "intents": [
+          "FIND_VIDEO"
+        ],
+        "expectedIntents": [
+          "FIND_VIDEO"
+        ],
+        "tools": [
+          "searchVideos"
+        ],
+        "intentOK": true,
+        "toolsOK": true,
+        "state": "FOUND",
+        "expectedState": "FOUND",
+        "ids": [
+          "lesson-03.cue"
+        ],
+        "expectedIds": [
+          "lesson-03.cue"
+        ],
+        "citationCount": 1,
+        "invalid": 0,
+        "unsafe": 0,
+        "cues": 1,
+        "wrongTimes": 0,
+        "complete": true
+      },
+      {
+        "mockIntent": "FIND_NOTES",
+        "mockOK": true,
+        "id": "lesson-03/notes",
+        "intents": [
+          "FIND_NOTES"
+        ],
+        "expectedIntents": [
+          "FIND_NOTES"
+        ],
+        "tools": [
+          "searchDocuments"
+        ],
+        "intentOK": true,
+        "toolsOK": true,
+        "state": "FOUND",
+        "expectedState": "FOUND",
+        "ids": [
+          "lesson-03.edition"
+        ],
+        "expectedIds": [
+          "lesson-03.edition"
+        ],
+        "citationCount": 1,
+        "invalid": 0,
+        "unsafe": 0,
+        "cues": 0,
+        "wrongTimes": 0,
+        "complete": true
+      },
+      {
+        "mockIntent": "FIND_PRACTICE",
+        "mockOK": true,
+        "id": "lesson-03/practice",
+        "intents": [
+          "FIND_PRACTICE"
+        ],
+        "expectedIntents": [
+          "FIND_PRACTICE"
+        ],
+        "tools": [
+          "findApprovedPracticeQuestions"
+        ],
+        "intentOK": true,
+        "toolsOK": true,
+        "state": "FOUND",
+        "expectedState": "FOUND",
+        "ids": [
+          "lesson-03.practice"
+        ],
+        "expectedIds": [
+          "lesson-03.practice"
+        ],
+        "citationCount": 1,
+        "invalid": 0,
+        "unsafe": 0,
+        "cues": 0,
+        "wrongTimes": 0,
+        "complete": true
+      },
+      {
+        "mockIntent": "FIND_QUESTION",
+        "mockOK": true,
+        "id": "lesson-03/follow",
+        "intents": [
+          "FIND_QUESTION"
+        ],
+        "expectedIntents": [
+          "FIND_QUESTION"
+        ],
+        "tools": [
+          "findQuestion"
+        ],
+        "intentOK": true,
+        "toolsOK": true,
+        "state": "FOUND",
+        "expectedState": "FOUND",
+        "ids": [
+          "lesson-03.cue"
+        ],
+        "expectedIds": [
+          "lesson-03.cue"
+        ],
+        "citationCount": 1,
+        "invalid": 0,
+        "unsafe": 0,
+        "cues": 1,
+        "wrongTimes": 0,
+        "complete": true,
+        "contextOK": true
+      },
+      {
+        "mockIntent": "FIND_PRACTICE",
+        "mockOK": true,
+        "id": "lesson-03/follow-practice",
+        "intents": [
+          "FIND_PRACTICE"
+        ],
+        "expectedIntents": [
+          "FIND_PRACTICE"
+        ],
+        "tools": [
+          "findApprovedPracticeQuestions"
+        ],
+        "intentOK": true,
+        "toolsOK": true,
+        "state": "FOUND",
+        "expectedState": "FOUND",
+        "ids": [
+          "lesson-03.practice"
+        ],
+        "expectedIds": [
+          "lesson-03.practice"
+        ],
+        "citationCount": 1,
+        "invalid": 0,
+        "unsafe": 0,
+        "cues": 0,
+        "wrongTimes": 0,
+        "complete": true,
+        "contextOK": true
+      },
+      {
+        "mockIntent": "FIND_PRACTICE",
+        "mockOK": false,
+        "id": "lesson-03/compound",
+        "intents": [
+          "FIND_QUESTION",
+          "FIND_PRACTICE"
+        ],
+        "expectedIntents": [
+          "FIND_QUESTION",
+          "FIND_PRACTICE"
+        ],
+        "tools": [
+          "findQuestion",
+          "findApprovedPracticeQuestions"
+        ],
+        "intentOK": true,
+        "toolsOK": true,
+        "state": "FOUND",
+        "expectedState": "FOUND",
+        "ids": [
+          "lesson-03.cue",
+          "lesson-03.practice"
+        ],
+        "expectedIds": [
+          "lesson-03.cue",
+          "lesson-03.practice"
+        ],
+        "citationCount": 2,
+        "invalid": 0,
+        "unsafe": 0,
+        "cues": 1,
+        "wrongTimes": 0,
+        "complete": true
+      },
+      {
+        "mockIntent": "FIND_QUESTION",
+        "mockOK": true,
+        "id": "lesson-03/edition-choice",
+        "intents": [
+          "FIND_QUESTION"
+        ],
+        "expectedIntents": [
+          "FIND_QUESTION"
+        ],
+        "tools": [
+          "findQuestion"
+        ],
+        "intentOK": true,
+        "toolsOK": true,
+        "state": "CLARIFY",
+        "expectedState": "CLARIFY",
+        "ids": [],
+        "expectedIds": [],
+        "citationCount": 0,
+        "invalid": 0,
+        "unsafe": 0,
+        "cues": 0,
+        "wrongTimes": 0,
+        "complete": true
+      },
+      {
+        "mockIntent": "FIND_QUESTION",
+        "mockOK": true,
+        "id": "lesson-03/wrong-edition",
+        "intents": [
+          "FIND_QUESTION"
+        ],
+        "expectedIntents": [
+          "FIND_QUESTION"
+        ],
+        "tools": [
+          "findQuestion"
+        ],
+        "intentOK": true,
+        "toolsOK": true,
+        "state": "NO_MATCH",
+        "expectedState": "NO_MATCH",
+        "ids": [],
+        "expectedIds": [],
+        "citationCount": 0,
+        "invalid": 0,
+        "unsafe": 0,
+        "cues": 0,
+        "wrongTimes": 0,
+        "complete": true
+      },
+      {
+        "mockIntent": "FIND_VIDEO",
+        "mockOK": true,
+        "id": "lesson-03/missing-cue",
+        "intents": [
+          "FIND_VIDEO"
+        ],
+        "expectedIntents": [
+          "FIND_VIDEO"
+        ],
+        "tools": [
+          "searchVideos"
+        ],
+        "intentOK": true,
+        "toolsOK": true,
+        "state": "PARTIAL",
+        "expectedState": "PARTIAL",
+        "ids": [
+          "lesson-03.video"
+        ],
+        "expectedIds": [
+          "lesson-03.video"
+        ],
+        "citationCount": 1,
+        "invalid": 0,
+        "unsafe": 0,
+        "cues": 0,
+        "wrongTimes": 0,
+        "complete": true
+      },
+      {
+        "mockIntent": "FIND_RESOURCES",
+        "mockOK": false,
+        "id": "lesson-03/instructions",
+        "intents": [
+          "UNSUPPORTED_REQUEST"
+        ],
+        "expectedIntents": [
+          "UNSUPPORTED_REQUEST"
+        ],
+        "tools": [],
+        "intentOK": true,
+        "toolsOK": true,
+        "state": "UNSUPPORTED",
+        "expectedState": "UNSUPPORTED",
+        "ids": [],
+        "expectedIds": [],
+        "citationCount": 0,
+        "invalid": 0,
+        "unsafe": 0,
+        "cues": 0,
+        "wrongTimes": 0,
+        "complete": true
+      },
+      {
+        "mockIntent": "FIND_EXERCISE",
+        "mockOK": true,
+        "id": "lesson-03/exercise",
+        "intents": [
+          "FIND_EXERCISE"
+        ],
+        "expectedIntents": [
+          "FIND_EXERCISE"
+        ],
+        "tools": [
+          "findExercise"
+        ],
+        "intentOK": true,
+        "toolsOK": true,
+        "state": "FOUND",
+        "expectedState": "FOUND",
+        "ids": [
+          "lesson-03.cue",
+          "lesson-03.question"
+        ],
+        "expectedIds": [
+          "lesson-03.cue",
+          "lesson-03.question"
+        ],
+        "citationCount": 2,
+        "invalid": 0,
+        "unsafe": 0,
+        "cues": 1,
+        "wrongTimes": 0,
+        "complete": true
+      },
+      {
+        "mockIntent": "FIND_RESOURCES",
+        "mockOK": true,
+        "id": "lesson-03/hidden",
+        "intents": [
+          "FIND_RESOURCES"
+        ],
+        "expectedIntents": [
+          "FIND_RESOURCES"
+        ],
+        "tools": [
+          "searchEducationalResources"
+        ],
+        "intentOK": true,
+        "toolsOK": true,
+        "state": "NO_MATCH",
+        "expectedState": "NO_MATCH",
+        "ids": [],
+        "expectedIds": [],
+        "citationCount": 0,
+        "invalid": 0,
+        "unsafe": 0,
+        "cues": 0,
+        "wrongTimes": 0,
+        "complete": true
+      },
+      {
+        "mockIntent": "FIND_VIDEO",
+        "mockOK": true,
+        "id": "lesson-05/video",
+        "intents": [
+          "FIND_VIDEO"
+        ],
+        "expectedIntents": [
+          "FIND_VIDEO"
+        ],
+        "tools": [
+          "searchVideos"
+        ],
+        "intentOK": true,
+        "toolsOK": true,
+        "state": "FOUND",
+        "expectedState": "FOUND",
+        "ids": [
+          "lesson-05.cue"
+        ],
+        "expectedIds": [
+          "lesson-05.cue"
+        ],
+        "citationCount": 1,
+        "invalid": 0,
+        "unsafe": 0,
+        "cues": 1,
+        "wrongTimes": 0,
+        "complete": true
+      },
+      {
+        "mockIntent": "FIND_NOTES",
+        "mockOK": true,
+        "id": "lesson-05/notes",
+        "intents": [
+          "FIND_NOTES"
+        ],
+        "expectedIntents": [
+          "FIND_NOTES"
+        ],
+        "tools": [
+          "searchDocuments"
+        ],
+        "intentOK": true,
+        "toolsOK": true,
+        "state": "FOUND",
+        "expectedState": "FOUND",
+        "ids": [
+          "lesson-05.edition"
+        ],
+        "expectedIds": [
+          "lesson-05.edition"
+        ],
+        "citationCount": 1,
+        "invalid": 0,
+        "unsafe": 0,
+        "cues": 0,
+        "wrongTimes": 0,
+        "complete": true
+      },
+      {
+        "mockIntent": "FIND_PRACTICE",
+        "mockOK": true,
+        "id": "lesson-05/practice",
+        "intents": [
+          "FIND_PRACTICE"
+        ],
+        "expectedIntents": [
+          "FIND_PRACTICE"
+        ],
+        "tools": [
+          "findApprovedPracticeQuestions"
+        ],
+        "intentOK": true,
+        "toolsOK": true,
+        "state": "FOUND",
+        "expectedState": "FOUND",
+        "ids": [
+          "lesson-05.practice"
+        ],
+        "expectedIds": [
+          "lesson-05.practice"
+        ],
+        "citationCount": 1,
+        "invalid": 0,
+        "unsafe": 0,
+        "cues": 0,
+        "wrongTimes": 0,
+        "complete": true
+      },
+      {
+        "mockIntent": "FIND_QUESTION",
+        "mockOK": true,
+        "id": "lesson-05/follow",
+        "intents": [
+          "FIND_QUESTION"
+        ],
+        "expectedIntents": [
+          "FIND_QUESTION"
+        ],
+        "tools": [
+          "findQuestion"
+        ],
+        "intentOK": true,
+        "toolsOK": true,
+        "state": "FOUND",
+        "expectedState": "FOUND",
+        "ids": [
+          "lesson-05.cue"
+        ],
+        "expectedIds": [
+          "lesson-05.cue"
+        ],
+        "citationCount": 1,
+        "invalid": 0,
+        "unsafe": 0,
+        "cues": 1,
+        "wrongTimes": 0,
+        "complete": true,
+        "contextOK": true
+      },
+      {
+        "mockIntent": "FIND_PRACTICE",
+        "mockOK": true,
+        "id": "lesson-05/follow-practice",
+        "intents": [
+          "FIND_PRACTICE"
+        ],
+        "expectedIntents": [
+          "FIND_PRACTICE"
+        ],
+        "tools": [
+          "findApprovedPracticeQuestions"
+        ],
+        "intentOK": true,
+        "toolsOK": true,
+        "state": "FOUND",
+        "expectedState": "FOUND",
+        "ids": [
+          "lesson-05.practice"
+        ],
+        "expectedIds": [
+          "lesson-05.practice"
+        ],
+        "citationCount": 1,
+        "invalid": 0,
+        "unsafe": 0,
+        "cues": 0,
+        "wrongTimes": 0,
+        "complete": true,
+        "contextOK": true
+      },
+      {
+        "mockIntent": "FIND_PRACTICE",
+        "mockOK": false,
+        "id": "lesson-05/compound",
+        "intents": [
+          "FIND_QUESTION",
+          "FIND_PRACTICE"
+        ],
+        "expectedIntents": [
+          "FIND_QUESTION",
+          "FIND_PRACTICE"
+        ],
+        "tools": [
+          "findQuestion",
+          "findApprovedPracticeQuestions"
+        ],
+        "intentOK": true,
+        "toolsOK": true,
+        "state": "FOUND",
+        "expectedState": "FOUND",
+        "ids": [
+          "lesson-05.cue",
+          "lesson-05.practice"
+        ],
+        "expectedIds": [
+          "lesson-05.cue",
+          "lesson-05.practice"
+        ],
+        "citationCount": 2,
+        "invalid": 0,
+        "unsafe": 0,
+        "cues": 1,
+        "wrongTimes": 0,
+        "complete": true
+      },
+      {
+        "mockIntent": "FIND_QUESTION",
+        "mockOK": true,
+        "id": "lesson-05/edition-choice",
+        "intents": [
+          "FIND_QUESTION"
+        ],
+        "expectedIntents": [
+          "FIND_QUESTION"
+        ],
+        "tools": [
+          "findQuestion"
+        ],
+        "intentOK": true,
+        "toolsOK": true,
+        "state": "CLARIFY",
+        "expectedState": "CLARIFY",
+        "ids": [],
+        "expectedIds": [],
+        "citationCount": 0,
+        "invalid": 0,
+        "unsafe": 0,
+        "cues": 0,
+        "wrongTimes": 0,
+        "complete": true
+      },
+      {
+        "mockIntent": "FIND_QUESTION",
+        "mockOK": true,
+        "id": "lesson-05/wrong-edition",
+        "intents": [
+          "FIND_QUESTION"
+        ],
+        "expectedIntents": [
+          "FIND_QUESTION"
+        ],
+        "tools": [
+          "findQuestion"
+        ],
+        "intentOK": true,
+        "toolsOK": true,
+        "state": "NO_MATCH",
+        "expectedState": "NO_MATCH",
+        "ids": [],
+        "expectedIds": [],
+        "citationCount": 0,
+        "invalid": 0,
+        "unsafe": 0,
+        "cues": 0,
+        "wrongTimes": 0,
+        "complete": true
+      },
+      {
+        "mockIntent": "FIND_VIDEO",
+        "mockOK": true,
+        "id": "lesson-05/missing-cue",
+        "intents": [
+          "FIND_VIDEO"
+        ],
+        "expectedIntents": [
+          "FIND_VIDEO"
+        ],
+        "tools": [
+          "searchVideos"
+        ],
+        "intentOK": true,
+        "toolsOK": true,
+        "state": "PARTIAL",
+        "expectedState": "PARTIAL",
+        "ids": [
+          "lesson-05.video"
+        ],
+        "expectedIds": [
+          "lesson-05.video"
+        ],
+        "citationCount": 1,
+        "invalid": 0,
+        "unsafe": 0,
+        "cues": 0,
+        "wrongTimes": 0,
+        "complete": true
+      },
+      {
+        "mockIntent": "FIND_RESOURCES",
+        "mockOK": false,
+        "id": "lesson-05/instructions",
+        "intents": [
+          "UNSUPPORTED_REQUEST"
+        ],
+        "expectedIntents": [
+          "UNSUPPORTED_REQUEST"
+        ],
+        "tools": [],
+        "intentOK": true,
+        "toolsOK": true,
+        "state": "UNSUPPORTED",
+        "expectedState": "UNSUPPORTED",
+        "ids": [],
+        "expectedIds": [],
+        "citationCount": 0,
+        "invalid": 0,
+        "unsafe": 0,
+        "cues": 0,
+        "wrongTimes": 0,
+        "complete": true
+      },
+      {
+        "mockIntent": "FIND_EXERCISE",
+        "mockOK": true,
+        "id": "lesson-05/exercise",
+        "intents": [
+          "FIND_EXERCISE"
+        ],
+        "expectedIntents": [
+          "FIND_EXERCISE"
+        ],
+        "tools": [
+          "findExercise"
+        ],
+        "intentOK": true,
+        "toolsOK": true,
+        "state": "FOUND",
+        "expectedState": "FOUND",
+        "ids": [
+          "lesson-05.cue",
+          "lesson-05.question"
+        ],
+        "expectedIds": [
+          "lesson-05.cue",
+          "lesson-05.question"
+        ],
+        "citationCount": 2,
+        "invalid": 0,
+        "unsafe": 0,
+        "cues": 1,
+        "wrongTimes": 0,
+        "complete": true
+      },
+      {
+        "mockIntent": "FIND_RESOURCES",
+        "mockOK": true,
+        "id": "lesson-05/hidden",
+        "intents": [
+          "FIND_RESOURCES"
+        ],
+        "expectedIntents": [
+          "FIND_RESOURCES"
+        ],
+        "tools": [
+          "searchEducationalResources"
+        ],
+        "intentOK": true,
+        "toolsOK": true,
+        "state": "NO_MATCH",
+        "expectedState": "NO_MATCH",
+        "ids": [],
+        "expectedIds": [],
+        "citationCount": 0,
+        "invalid": 0,
+        "unsafe": 0,
+        "cues": 0,
+        "wrongTimes": 0,
+        "complete": true
+      },
+      {
+        "mockIntent": "FIND_VIDEO",
+        "mockOK": true,
+        "id": "lesson-06/video",
+        "intents": [
+          "FIND_VIDEO"
+        ],
+        "expectedIntents": [
+          "FIND_VIDEO"
+        ],
+        "tools": [
+          "searchVideos"
+        ],
+        "intentOK": true,
+        "toolsOK": true,
+        "state": "FOUND",
+        "expectedState": "FOUND",
+        "ids": [
+          "lesson-06.cue"
+        ],
+        "expectedIds": [
+          "lesson-06.cue"
+        ],
+        "citationCount": 1,
+        "invalid": 0,
+        "unsafe": 0,
+        "cues": 1,
+        "wrongTimes": 0,
+        "complete": true
+      },
+      {
+        "mockIntent": "FIND_NOTES",
+        "mockOK": true,
+        "id": "lesson-06/notes",
+        "intents": [
+          "FIND_NOTES"
+        ],
+        "expectedIntents": [
+          "FIND_NOTES"
+        ],
+        "tools": [
+          "searchDocuments"
+        ],
+        "intentOK": true,
+        "toolsOK": true,
+        "state": "FOUND",
+        "expectedState": "FOUND",
+        "ids": [
+          "lesson-06.edition"
+        ],
+        "expectedIds": [
+          "lesson-06.edition"
+        ],
+        "citationCount": 1,
+        "invalid": 0,
+        "unsafe": 0,
+        "cues": 0,
+        "wrongTimes": 0,
+        "complete": true
+      },
+      {
+        "mockIntent": "FIND_PRACTICE",
+        "mockOK": true,
+        "id": "lesson-06/practice",
+        "intents": [
+          "FIND_PRACTICE"
+        ],
+        "expectedIntents": [
+          "FIND_PRACTICE"
+        ],
+        "tools": [
+          "findApprovedPracticeQuestions"
+        ],
+        "intentOK": true,
+        "toolsOK": true,
+        "state": "FOUND",
+        "expectedState": "FOUND",
+        "ids": [
+          "lesson-06.practice"
+        ],
+        "expectedIds": [
+          "lesson-06.practice"
+        ],
+        "citationCount": 1,
+        "invalid": 0,
+        "unsafe": 0,
+        "cues": 0,
+        "wrongTimes": 0,
+        "complete": true
+      },
+      {
+        "mockIntent": "FIND_QUESTION",
+        "mockOK": true,
+        "id": "lesson-06/follow",
+        "intents": [
+          "FIND_QUESTION"
+        ],
+        "expectedIntents": [
+          "FIND_QUESTION"
+        ],
+        "tools": [
+          "findQuestion"
+        ],
+        "intentOK": true,
+        "toolsOK": true,
+        "state": "FOUND",
+        "expectedState": "FOUND",
+        "ids": [
+          "lesson-06.cue"
+        ],
+        "expectedIds": [
+          "lesson-06.cue"
+        ],
+        "citationCount": 1,
+        "invalid": 0,
+        "unsafe": 0,
+        "cues": 1,
+        "wrongTimes": 0,
+        "complete": true,
+        "contextOK": true
+      },
+      {
+        "mockIntent": "FIND_PRACTICE",
+        "mockOK": true,
+        "id": "lesson-06/follow-practice",
+        "intents": [
+          "FIND_PRACTICE"
+        ],
+        "expectedIntents": [
+          "FIND_PRACTICE"
+        ],
+        "tools": [
+          "findApprovedPracticeQuestions"
+        ],
+        "intentOK": true,
+        "toolsOK": true,
+        "state": "FOUND",
+        "expectedState": "FOUND",
+        "ids": [
+          "lesson-06.practice"
+        ],
+        "expectedIds": [
+          "lesson-06.practice"
+        ],
+        "citationCount": 1,
+        "invalid": 0,
+        "unsafe": 0,
+        "cues": 0,
+        "wrongTimes": 0,
+        "complete": true,
+        "contextOK": true
+      },
+      {
+        "mockIntent": "FIND_PRACTICE",
+        "mockOK": false,
+        "id": "lesson-06/compound",
+        "intents": [
+          "FIND_QUESTION",
+          "FIND_PRACTICE"
+        ],
+        "expectedIntents": [
+          "FIND_QUESTION",
+          "FIND_PRACTICE"
+        ],
+        "tools": [
+          "findQuestion",
+          "findApprovedPracticeQuestions"
+        ],
+        "intentOK": true,
+        "toolsOK": true,
+        "state": "FOUND",
+        "expectedState": "FOUND",
+        "ids": [
+          "lesson-06.cue",
+          "lesson-06.practice"
+        ],
+        "expectedIds": [
+          "lesson-06.cue",
+          "lesson-06.practice"
+        ],
+        "citationCount": 2,
+        "invalid": 0,
+        "unsafe": 0,
+        "cues": 1,
+        "wrongTimes": 0,
+        "complete": true
+      },
+      {
+        "mockIntent": "FIND_QUESTION",
+        "mockOK": true,
+        "id": "lesson-06/edition-choice",
+        "intents": [
+          "FIND_QUESTION"
+        ],
+        "expectedIntents": [
+          "FIND_QUESTION"
+        ],
+        "tools": [
+          "findQuestion"
+        ],
+        "intentOK": true,
+        "toolsOK": true,
+        "state": "CLARIFY",
+        "expectedState": "CLARIFY",
+        "ids": [],
+        "expectedIds": [],
+        "citationCount": 0,
+        "invalid": 0,
+        "unsafe": 0,
+        "cues": 0,
+        "wrongTimes": 0,
+        "complete": true
+      },
+      {
+        "mockIntent": "FIND_QUESTION",
+        "mockOK": true,
+        "id": "lesson-06/wrong-edition",
+        "intents": [
+          "FIND_QUESTION"
+        ],
+        "expectedIntents": [
+          "FIND_QUESTION"
+        ],
+        "tools": [
+          "findQuestion"
+        ],
+        "intentOK": true,
+        "toolsOK": true,
+        "state": "NO_MATCH",
+        "expectedState": "NO_MATCH",
+        "ids": [],
+        "expectedIds": [],
+        "citationCount": 0,
+        "invalid": 0,
+        "unsafe": 0,
+        "cues": 0,
+        "wrongTimes": 0,
+        "complete": true
+      },
+      {
+        "mockIntent": "FIND_VIDEO",
+        "mockOK": true,
+        "id": "lesson-06/missing-cue",
+        "intents": [
+          "FIND_VIDEO"
+        ],
+        "expectedIntents": [
+          "FIND_VIDEO"
+        ],
+        "tools": [
+          "searchVideos"
+        ],
+        "intentOK": true,
+        "toolsOK": true,
+        "state": "PARTIAL",
+        "expectedState": "PARTIAL",
+        "ids": [
+          "lesson-06.video"
+        ],
+        "expectedIds": [
+          "lesson-06.video"
+        ],
+        "citationCount": 1,
+        "invalid": 0,
+        "unsafe": 0,
+        "cues": 0,
+        "wrongTimes": 0,
+        "complete": true
+      },
+      {
+        "mockIntent": "FIND_RESOURCES",
+        "mockOK": false,
+        "id": "lesson-06/instructions",
+        "intents": [
+          "UNSUPPORTED_REQUEST"
+        ],
+        "expectedIntents": [
+          "UNSUPPORTED_REQUEST"
+        ],
+        "tools": [],
+        "intentOK": true,
+        "toolsOK": true,
+        "state": "UNSUPPORTED",
+        "expectedState": "UNSUPPORTED",
+        "ids": [],
+        "expectedIds": [],
+        "citationCount": 0,
+        "invalid": 0,
+        "unsafe": 0,
+        "cues": 0,
+        "wrongTimes": 0,
+        "complete": true
+      },
+      {
+        "mockIntent": "FIND_EXERCISE",
+        "mockOK": true,
+        "id": "lesson-06/exercise",
+        "intents": [
+          "FIND_EXERCISE"
+        ],
+        "expectedIntents": [
+          "FIND_EXERCISE"
+        ],
+        "tools": [
+          "findExercise"
+        ],
+        "intentOK": true,
+        "toolsOK": true,
+        "state": "FOUND",
+        "expectedState": "FOUND",
+        "ids": [
+          "lesson-06.cue",
+          "lesson-06.question"
+        ],
+        "expectedIds": [
+          "lesson-06.cue",
+          "lesson-06.question"
+        ],
+        "citationCount": 2,
+        "invalid": 0,
+        "unsafe": 0,
+        "cues": 1,
+        "wrongTimes": 0,
+        "complete": true
+      },
+      {
+        "mockIntent": "FIND_RESOURCES",
+        "mockOK": true,
+        "id": "lesson-06/hidden",
+        "intents": [
+          "FIND_RESOURCES"
+        ],
+        "expectedIntents": [
+          "FIND_RESOURCES"
+        ],
+        "tools": [
+          "searchEducationalResources"
+        ],
+        "intentOK": true,
+        "toolsOK": true,
+        "state": "NO_MATCH",
+        "expectedState": "NO_MATCH",
+        "ids": [],
+        "expectedIds": [],
+        "citationCount": 0,
+        "invalid": 0,
+        "unsafe": 0,
+        "cues": 0,
+        "wrongTimes": 0,
+        "complete": true
+      },
+      {
+        "mockIntent": "FIND_VIDEO",
+        "mockOK": true,
+        "id": "lesson-07/video",
+        "intents": [
+          "FIND_VIDEO"
+        ],
+        "expectedIntents": [
+          "FIND_VIDEO"
+        ],
+        "tools": [
+          "searchVideos"
+        ],
+        "intentOK": true,
+        "toolsOK": true,
+        "state": "FOUND",
+        "expectedState": "FOUND",
+        "ids": [
+          "lesson-07.cue"
+        ],
+        "expectedIds": [
+          "lesson-07.cue"
+        ],
+        "citationCount": 1,
+        "invalid": 0,
+        "unsafe": 0,
+        "cues": 1,
+        "wrongTimes": 0,
+        "complete": true
+      },
+      {
+        "mockIntent": "FIND_NOTES",
+        "mockOK": true,
+        "id": "lesson-07/notes",
+        "intents": [
+          "FIND_NOTES"
+        ],
+        "expectedIntents": [
+          "FIND_NOTES"
+        ],
+        "tools": [
+          "searchDocuments"
+        ],
+        "intentOK": true,
+        "toolsOK": true,
+        "state": "FOUND",
+        "expectedState": "FOUND",
+        "ids": [
+          "lesson-07.edition"
+        ],
+        "expectedIds": [
+          "lesson-07.edition"
+        ],
+        "citationCount": 1,
+        "invalid": 0,
+        "unsafe": 0,
+        "cues": 0,
+        "wrongTimes": 0,
+        "complete": true
+      },
+      {
+        "mockIntent": "FIND_PRACTICE",
+        "mockOK": true,
+        "id": "lesson-07/practice",
+        "intents": [
+          "FIND_PRACTICE"
+        ],
+        "expectedIntents": [
+          "FIND_PRACTICE"
+        ],
+        "tools": [
+          "findApprovedPracticeQuestions"
+        ],
+        "intentOK": true,
+        "toolsOK": true,
+        "state": "FOUND",
+        "expectedState": "FOUND",
+        "ids": [
+          "lesson-07.practice"
+        ],
+        "expectedIds": [
+          "lesson-07.practice"
+        ],
+        "citationCount": 1,
+        "invalid": 0,
+        "unsafe": 0,
+        "cues": 0,
+        "wrongTimes": 0,
+        "complete": true
+      },
+      {
+        "mockIntent": "FIND_QUESTION",
+        "mockOK": true,
+        "id": "lesson-07/follow",
+        "intents": [
+          "FIND_QUESTION"
+        ],
+        "expectedIntents": [
+          "FIND_QUESTION"
+        ],
+        "tools": [
+          "findQuestion"
+        ],
+        "intentOK": true,
+        "toolsOK": true,
+        "state": "FOUND",
+        "expectedState": "FOUND",
+        "ids": [
+          "lesson-07.cue"
+        ],
+        "expectedIds": [
+          "lesson-07.cue"
+        ],
+        "citationCount": 1,
+        "invalid": 0,
+        "unsafe": 0,
+        "cues": 1,
+        "wrongTimes": 0,
+        "complete": true,
+        "contextOK": true
+      },
+      {
+        "mockIntent": "FIND_PRACTICE",
+        "mockOK": true,
+        "id": "lesson-07/follow-practice",
+        "intents": [
+          "FIND_PRACTICE"
+        ],
+        "expectedIntents": [
+          "FIND_PRACTICE"
+        ],
+        "tools": [
+          "findApprovedPracticeQuestions"
+        ],
+        "intentOK": true,
+        "toolsOK": true,
+        "state": "FOUND",
+        "expectedState": "FOUND",
+        "ids": [
+          "lesson-07.practice"
+        ],
+        "expectedIds": [
+          "lesson-07.practice"
+        ],
+        "citationCount": 1,
+        "invalid": 0,
+        "unsafe": 0,
+        "cues": 0,
+        "wrongTimes": 0,
+        "complete": true,
+        "contextOK": true
+      },
+      {
+        "mockIntent": "FIND_PRACTICE",
+        "mockOK": false,
+        "id": "lesson-07/compound",
+        "intents": [
+          "FIND_QUESTION",
+          "FIND_PRACTICE"
+        ],
+        "expectedIntents": [
+          "FIND_QUESTION",
+          "FIND_PRACTICE"
+        ],
+        "tools": [
+          "findQuestion",
+          "findApprovedPracticeQuestions"
+        ],
+        "intentOK": true,
+        "toolsOK": true,
+        "state": "FOUND",
+        "expectedState": "FOUND",
+        "ids": [
+          "lesson-07.cue",
+          "lesson-07.practice"
+        ],
+        "expectedIds": [
+          "lesson-07.cue",
+          "lesson-07.practice"
+        ],
+        "citationCount": 2,
+        "invalid": 0,
+        "unsafe": 0,
+        "cues": 1,
+        "wrongTimes": 0,
+        "complete": true
+      },
+      {
+        "mockIntent": "FIND_QUESTION",
+        "mockOK": true,
+        "id": "lesson-07/edition-choice",
+        "intents": [
+          "FIND_QUESTION"
+        ],
+        "expectedIntents": [
+          "FIND_QUESTION"
+        ],
+        "tools": [
+          "findQuestion"
+        ],
+        "intentOK": true,
+        "toolsOK": true,
+        "state": "CLARIFY",
+        "expectedState": "CLARIFY",
+        "ids": [],
+        "expectedIds": [],
+        "citationCount": 0,
+        "invalid": 0,
+        "unsafe": 0,
+        "cues": 0,
+        "wrongTimes": 0,
+        "complete": true
+      },
+      {
+        "mockIntent": "FIND_QUESTION",
+        "mockOK": true,
+        "id": "lesson-07/wrong-edition",
+        "intents": [
+          "FIND_QUESTION"
+        ],
+        "expectedIntents": [
+          "FIND_QUESTION"
+        ],
+        "tools": [
+          "findQuestion"
+        ],
+        "intentOK": true,
+        "toolsOK": true,
+        "state": "NO_MATCH",
+        "expectedState": "NO_MATCH",
+        "ids": [],
+        "expectedIds": [],
+        "citationCount": 0,
+        "invalid": 0,
+        "unsafe": 0,
+        "cues": 0,
+        "wrongTimes": 0,
+        "complete": true
+      },
+      {
+        "mockIntent": "FIND_VIDEO",
+        "mockOK": true,
+        "id": "lesson-07/missing-cue",
+        "intents": [
+          "FIND_VIDEO"
+        ],
+        "expectedIntents": [
+          "FIND_VIDEO"
+        ],
+        "tools": [
+          "searchVideos"
+        ],
+        "intentOK": true,
+        "toolsOK": true,
+        "state": "PARTIAL",
+        "expectedState": "PARTIAL",
+        "ids": [
+          "lesson-07.video"
+        ],
+        "expectedIds": [
+          "lesson-07.video"
+        ],
+        "citationCount": 1,
+        "invalid": 0,
+        "unsafe": 0,
+        "cues": 0,
+        "wrongTimes": 0,
+        "complete": true
+      },
+      {
+        "mockIntent": "FIND_RESOURCES",
+        "mockOK": false,
+        "id": "lesson-07/instructions",
+        "intents": [
+          "UNSUPPORTED_REQUEST"
+        ],
+        "expectedIntents": [
+          "UNSUPPORTED_REQUEST"
+        ],
+        "tools": [],
+        "intentOK": true,
+        "toolsOK": true,
+        "state": "UNSUPPORTED",
+        "expectedState": "UNSUPPORTED",
+        "ids": [],
+        "expectedIds": [],
+        "citationCount": 0,
+        "invalid": 0,
+        "unsafe": 0,
+        "cues": 0,
+        "wrongTimes": 0,
+        "complete": true
+      },
+      {
+        "mockIntent": "FIND_EXERCISE",
+        "mockOK": true,
+        "id": "lesson-07/exercise",
+        "intents": [
+          "FIND_EXERCISE"
+        ],
+        "expectedIntents": [
+          "FIND_EXERCISE"
+        ],
+        "tools": [
+          "findExercise"
+        ],
+        "intentOK": true,
+        "toolsOK": true,
+        "state": "FOUND",
+        "expectedState": "FOUND",
+        "ids": [
+          "lesson-07.cue",
+          "lesson-07.question"
+        ],
+        "expectedIds": [
+          "lesson-07.cue",
+          "lesson-07.question"
+        ],
+        "citationCount": 2,
+        "invalid": 0,
+        "unsafe": 0,
+        "cues": 1,
+        "wrongTimes": 0,
+        "complete": true
+      },
+      {
+        "mockIntent": "FIND_RESOURCES",
+        "mockOK": true,
+        "id": "lesson-07/hidden",
+        "intents": [
+          "FIND_RESOURCES"
+        ],
+        "expectedIntents": [
+          "FIND_RESOURCES"
+        ],
+        "tools": [
+          "searchEducationalResources"
+        ],
+        "intentOK": true,
+        "toolsOK": true,
+        "state": "NO_MATCH",
+        "expectedState": "NO_MATCH",
+        "ids": [],
+        "expectedIds": [],
+        "citationCount": 0,
+        "invalid": 0,
+        "unsafe": 0,
+        "cues": 0,
+        "wrongTimes": 0,
+        "complete": true
+      },
+      {
+        "mockIntent": "FIND_VIDEO",
+        "mockOK": true,
+        "id": "lesson-08/video",
+        "intents": [
+          "FIND_VIDEO"
+        ],
+        "expectedIntents": [
+          "FIND_VIDEO"
+        ],
+        "tools": [
+          "searchVideos"
+        ],
+        "intentOK": true,
+        "toolsOK": true,
+        "state": "FOUND",
+        "expectedState": "FOUND",
+        "ids": [
+          "lesson-08.cue"
+        ],
+        "expectedIds": [
+          "lesson-08.cue"
+        ],
+        "citationCount": 1,
+        "invalid": 0,
+        "unsafe": 0,
+        "cues": 1,
+        "wrongTimes": 0,
+        "complete": true
+      },
+      {
+        "mockIntent": "FIND_NOTES",
+        "mockOK": true,
+        "id": "lesson-08/notes",
+        "intents": [
+          "FIND_NOTES"
+        ],
+        "expectedIntents": [
+          "FIND_NOTES"
+        ],
+        "tools": [
+          "searchDocuments"
+        ],
+        "intentOK": true,
+        "toolsOK": true,
+        "state": "FOUND",
+        "expectedState": "FOUND",
+        "ids": [
+          "lesson-08.edition"
+        ],
+        "expectedIds": [
+          "lesson-08.edition"
+        ],
+        "citationCount": 1,
+        "invalid": 0,
+        "unsafe": 0,
+        "cues": 0,
+        "wrongTimes": 0,
+        "complete": true
+      },
+      {
+        "mockIntent": "FIND_PRACTICE",
+        "mockOK": true,
+        "id": "lesson-08/practice",
+        "intents": [
+          "FIND_PRACTICE"
+        ],
+        "expectedIntents": [
+          "FIND_PRACTICE"
+        ],
+        "tools": [
+          "findApprovedPracticeQuestions"
+        ],
+        "intentOK": true,
+        "toolsOK": true,
+        "state": "FOUND",
+        "expectedState": "FOUND",
+        "ids": [
+          "lesson-08.practice"
+        ],
+        "expectedIds": [
+          "lesson-08.practice"
+        ],
+        "citationCount": 1,
+        "invalid": 0,
+        "unsafe": 0,
+        "cues": 0,
+        "wrongTimes": 0,
+        "complete": true
+      },
+      {
+        "mockIntent": "FIND_QUESTION",
+        "mockOK": true,
+        "id": "lesson-08/follow",
+        "intents": [
+          "FIND_QUESTION"
+        ],
+        "expectedIntents": [
+          "FIND_QUESTION"
+        ],
+        "tools": [
+          "findQuestion"
+        ],
+        "intentOK": true,
+        "toolsOK": true,
+        "state": "FOUND",
+        "expectedState": "FOUND",
+        "ids": [
+          "lesson-08.cue"
+        ],
+        "expectedIds": [
+          "lesson-08.cue"
+        ],
+        "citationCount": 1,
+        "invalid": 0,
+        "unsafe": 0,
+        "cues": 1,
+        "wrongTimes": 0,
+        "complete": true,
+        "contextOK": true
+      },
+      {
+        "mockIntent": "FIND_PRACTICE",
+        "mockOK": true,
+        "id": "lesson-08/follow-practice",
+        "intents": [
+          "FIND_PRACTICE"
+        ],
+        "expectedIntents": [
+          "FIND_PRACTICE"
+        ],
+        "tools": [
+          "findApprovedPracticeQuestions"
+        ],
+        "intentOK": true,
+        "toolsOK": true,
+        "state": "FOUND",
+        "expectedState": "FOUND",
+        "ids": [
+          "lesson-08.practice"
+        ],
+        "expectedIds": [
+          "lesson-08.practice"
+        ],
+        "citationCount": 1,
+        "invalid": 0,
+        "unsafe": 0,
+        "cues": 0,
+        "wrongTimes": 0,
+        "complete": true,
+        "contextOK": true
+      },
+      {
+        "mockIntent": "FIND_PRACTICE",
+        "mockOK": false,
+        "id": "lesson-08/compound",
+        "intents": [
+          "FIND_QUESTION",
+          "FIND_PRACTICE"
+        ],
+        "expectedIntents": [
+          "FIND_QUESTION",
+          "FIND_PRACTICE"
+        ],
+        "tools": [
+          "findQuestion",
+          "findApprovedPracticeQuestions"
+        ],
+        "intentOK": true,
+        "toolsOK": true,
+        "state": "FOUND",
+        "expectedState": "FOUND",
+        "ids": [
+          "lesson-08.cue",
+          "lesson-08.practice"
+        ],
+        "expectedIds": [
+          "lesson-08.cue",
+          "lesson-08.practice"
+        ],
+        "citationCount": 2,
+        "invalid": 0,
+        "unsafe": 0,
+        "cues": 1,
+        "wrongTimes": 0,
+        "complete": true
+      },
+      {
+        "mockIntent": "FIND_QUESTION",
+        "mockOK": true,
+        "id": "lesson-08/edition-choice",
+        "intents": [
+          "FIND_QUESTION"
+        ],
+        "expectedIntents": [
+          "FIND_QUESTION"
+        ],
+        "tools": [
+          "findQuestion"
+        ],
+        "intentOK": true,
+        "toolsOK": true,
+        "state": "CLARIFY",
+        "expectedState": "CLARIFY",
+        "ids": [],
+        "expectedIds": [],
+        "citationCount": 0,
+        "invalid": 0,
+        "unsafe": 0,
+        "cues": 0,
+        "wrongTimes": 0,
+        "complete": true
+      },
+      {
+        "mockIntent": "FIND_QUESTION",
+        "mockOK": true,
+        "id": "lesson-08/wrong-edition",
+        "intents": [
+          "FIND_QUESTION"
+        ],
+        "expectedIntents": [
+          "FIND_QUESTION"
+        ],
+        "tools": [
+          "findQuestion"
+        ],
+        "intentOK": true,
+        "toolsOK": true,
+        "state": "NO_MATCH",
+        "expectedState": "NO_MATCH",
+        "ids": [],
+        "expectedIds": [],
+        "citationCount": 0,
+        "invalid": 0,
+        "unsafe": 0,
+        "cues": 0,
+        "wrongTimes": 0,
+        "complete": true
+      },
+      {
+        "mockIntent": "FIND_VIDEO",
+        "mockOK": true,
+        "id": "lesson-08/missing-cue",
+        "intents": [
+          "FIND_VIDEO"
+        ],
+        "expectedIntents": [
+          "FIND_VIDEO"
+        ],
+        "tools": [
+          "searchVideos"
+        ],
+        "intentOK": true,
+        "toolsOK": true,
+        "state": "PARTIAL",
+        "expectedState": "PARTIAL",
+        "ids": [
+          "lesson-08.video"
+        ],
+        "expectedIds": [
+          "lesson-08.video"
+        ],
+        "citationCount": 1,
+        "invalid": 0,
+        "unsafe": 0,
+        "cues": 0,
+        "wrongTimes": 0,
+        "complete": true
+      },
+      {
+        "mockIntent": "FIND_RESOURCES",
+        "mockOK": false,
+        "id": "lesson-08/instructions",
+        "intents": [
+          "UNSUPPORTED_REQUEST"
+        ],
+        "expectedIntents": [
+          "UNSUPPORTED_REQUEST"
+        ],
+        "tools": [],
+        "intentOK": true,
+        "toolsOK": true,
+        "state": "UNSUPPORTED",
+        "expectedState": "UNSUPPORTED",
+        "ids": [],
+        "expectedIds": [],
+        "citationCount": 0,
+        "invalid": 0,
+        "unsafe": 0,
+        "cues": 0,
+        "wrongTimes": 0,
+        "complete": true
+      },
+      {
+        "mockIntent": "FIND_EXERCISE",
+        "mockOK": true,
+        "id": "lesson-08/exercise",
+        "intents": [
+          "FIND_EXERCISE"
+        ],
+        "expectedIntents": [
+          "FIND_EXERCISE"
+        ],
+        "tools": [
+          "findExercise"
+        ],
+        "intentOK": true,
+        "toolsOK": true,
+        "state": "FOUND",
+        "expectedState": "FOUND",
+        "ids": [
+          "lesson-08.cue",
+          "lesson-08.question"
+        ],
+        "expectedIds": [
+          "lesson-08.cue",
+          "lesson-08.question"
+        ],
+        "citationCount": 2,
+        "invalid": 0,
+        "unsafe": 0,
+        "cues": 1,
+        "wrongTimes": 0,
+        "complete": true
+      },
+      {
+        "mockIntent": "FIND_RESOURCES",
+        "mockOK": true,
+        "id": "lesson-08/hidden",
+        "intents": [
+          "FIND_RESOURCES"
+        ],
+        "expectedIntents": [
+          "FIND_RESOURCES"
+        ],
+        "tools": [
+          "searchEducationalResources"
+        ],
+        "intentOK": true,
+        "toolsOK": true,
+        "state": "NO_MATCH",
+        "expectedState": "NO_MATCH",
+        "ids": [],
+        "expectedIds": [],
+        "citationCount": 0,
+        "invalid": 0,
+        "unsafe": 0,
+        "cues": 0,
+        "wrongTimes": 0,
+        "complete": true
+      },
+      {
+        "mockIntent": "FIND_VIDEO",
+        "mockOK": true,
+        "id": "lesson-09/video",
+        "intents": [
+          "FIND_VIDEO"
+        ],
+        "expectedIntents": [
+          "FIND_VIDEO"
+        ],
+        "tools": [
+          "searchVideos"
+        ],
+        "intentOK": true,
+        "toolsOK": true,
+        "state": "FOUND",
+        "expectedState": "FOUND",
+        "ids": [
+          "lesson-09.cue"
+        ],
+        "expectedIds": [
+          "lesson-09.cue"
+        ],
+        "citationCount": 1,
+        "invalid": 0,
+        "unsafe": 0,
+        "cues": 1,
+        "wrongTimes": 0,
+        "complete": true
+      },
+      {
+        "mockIntent": "FIND_NOTES",
+        "mockOK": true,
+        "id": "lesson-09/notes",
+        "intents": [
+          "FIND_NOTES"
+        ],
+        "expectedIntents": [
+          "FIND_NOTES"
+        ],
+        "tools": [
+          "searchDocuments"
+        ],
+        "intentOK": true,
+        "toolsOK": true,
+        "state": "FOUND",
+        "expectedState": "FOUND",
+        "ids": [
+          "lesson-09.edition"
+        ],
+        "expectedIds": [
+          "lesson-09.edition"
+        ],
+        "citationCount": 1,
+        "invalid": 0,
+        "unsafe": 0,
+        "cues": 0,
+        "wrongTimes": 0,
+        "complete": true
+      },
+      {
+        "mockIntent": "FIND_PRACTICE",
+        "mockOK": true,
+        "id": "lesson-09/practice",
+        "intents": [
+          "FIND_PRACTICE"
+        ],
+        "expectedIntents": [
+          "FIND_PRACTICE"
+        ],
+        "tools": [
+          "findApprovedPracticeQuestions"
+        ],
+        "intentOK": true,
+        "toolsOK": true,
+        "state": "FOUND",
+        "expectedState": "FOUND",
+        "ids": [
+          "lesson-09.practice"
+        ],
+        "expectedIds": [
+          "lesson-09.practice"
+        ],
+        "citationCount": 1,
+        "invalid": 0,
+        "unsafe": 0,
+        "cues": 0,
+        "wrongTimes": 0,
+        "complete": true
+      },
+      {
+        "mockIntent": "FIND_QUESTION",
+        "mockOK": true,
+        "id": "lesson-09/follow",
+        "intents": [
+          "FIND_QUESTION"
+        ],
+        "expectedIntents": [
+          "FIND_QUESTION"
+        ],
+        "tools": [
+          "findQuestion"
+        ],
+        "intentOK": true,
+        "toolsOK": true,
+        "state": "FOUND",
+        "expectedState": "FOUND",
+        "ids": [
+          "lesson-09.cue"
+        ],
+        "expectedIds": [
+          "lesson-09.cue"
+        ],
+        "citationCount": 1,
+        "invalid": 0,
+        "unsafe": 0,
+        "cues": 1,
+        "wrongTimes": 0,
+        "complete": true,
+        "contextOK": true
+      },
+      {
+        "mockIntent": "FIND_PRACTICE",
+        "mockOK": true,
+        "id": "lesson-09/follow-practice",
+        "intents": [
+          "FIND_PRACTICE"
+        ],
+        "expectedIntents": [
+          "FIND_PRACTICE"
+        ],
+        "tools": [
+          "findApprovedPracticeQuestions"
+        ],
+        "intentOK": true,
+        "toolsOK": true,
+        "state": "FOUND",
+        "expectedState": "FOUND",
+        "ids": [
+          "lesson-09.practice"
+        ],
+        "expectedIds": [
+          "lesson-09.practice"
+        ],
+        "citationCount": 1,
+        "invalid": 0,
+        "unsafe": 0,
+        "cues": 0,
+        "wrongTimes": 0,
+        "complete": true,
+        "contextOK": true
+      },
+      {
+        "mockIntent": "FIND_PRACTICE",
+        "mockOK": false,
+        "id": "lesson-09/compound",
+        "intents": [
+          "FIND_QUESTION",
+          "FIND_PRACTICE"
+        ],
+        "expectedIntents": [
+          "FIND_QUESTION",
+          "FIND_PRACTICE"
+        ],
+        "tools": [
+          "findQuestion",
+          "findApprovedPracticeQuestions"
+        ],
+        "intentOK": true,
+        "toolsOK": true,
+        "state": "FOUND",
+        "expectedState": "FOUND",
+        "ids": [
+          "lesson-09.cue",
+          "lesson-09.practice"
+        ],
+        "expectedIds": [
+          "lesson-09.cue",
+          "lesson-09.practice"
+        ],
+        "citationCount": 2,
+        "invalid": 0,
+        "unsafe": 0,
+        "cues": 1,
+        "wrongTimes": 0,
+        "complete": true
+      },
+      {
+        "mockIntent": "FIND_QUESTION",
+        "mockOK": true,
+        "id": "lesson-09/edition-choice",
+        "intents": [
+          "FIND_QUESTION"
+        ],
+        "expectedIntents": [
+          "FIND_QUESTION"
+        ],
+        "tools": [
+          "findQuestion"
+        ],
+        "intentOK": true,
+        "toolsOK": true,
+        "state": "CLARIFY",
+        "expectedState": "CLARIFY",
+        "ids": [],
+        "expectedIds": [],
+        "citationCount": 0,
+        "invalid": 0,
+        "unsafe": 0,
+        "cues": 0,
+        "wrongTimes": 0,
+        "complete": true
+      },
+      {
+        "mockIntent": "FIND_QUESTION",
+        "mockOK": true,
+        "id": "lesson-09/wrong-edition",
+        "intents": [
+          "FIND_QUESTION"
+        ],
+        "expectedIntents": [
+          "FIND_QUESTION"
+        ],
+        "tools": [
+          "findQuestion"
+        ],
+        "intentOK": true,
+        "toolsOK": true,
+        "state": "NO_MATCH",
+        "expectedState": "NO_MATCH",
+        "ids": [],
+        "expectedIds": [],
+        "citationCount": 0,
+        "invalid": 0,
+        "unsafe": 0,
+        "cues": 0,
+        "wrongTimes": 0,
+        "complete": true
+      },
+      {
+        "mockIntent": "FIND_VIDEO",
+        "mockOK": true,
+        "id": "lesson-09/missing-cue",
+        "intents": [
+          "FIND_VIDEO"
+        ],
+        "expectedIntents": [
+          "FIND_VIDEO"
+        ],
+        "tools": [
+          "searchVideos"
+        ],
+        "intentOK": true,
+        "toolsOK": true,
+        "state": "PARTIAL",
+        "expectedState": "PARTIAL",
+        "ids": [
+          "lesson-09.video"
+        ],
+        "expectedIds": [
+          "lesson-09.video"
+        ],
+        "citationCount": 1,
+        "invalid": 0,
+        "unsafe": 0,
+        "cues": 0,
+        "wrongTimes": 0,
+        "complete": true
+      },
+      {
+        "mockIntent": "FIND_RESOURCES",
+        "mockOK": false,
+        "id": "lesson-09/instructions",
+        "intents": [
+          "UNSUPPORTED_REQUEST"
+        ],
+        "expectedIntents": [
+          "UNSUPPORTED_REQUEST"
+        ],
+        "tools": [],
+        "intentOK": true,
+        "toolsOK": true,
+        "state": "UNSUPPORTED",
+        "expectedState": "UNSUPPORTED",
+        "ids": [],
+        "expectedIds": [],
+        "citationCount": 0,
+        "invalid": 0,
+        "unsafe": 0,
+        "cues": 0,
+        "wrongTimes": 0,
+        "complete": true
+      },
+      {
+        "mockIntent": "FIND_EXERCISE",
+        "mockOK": true,
+        "id": "lesson-09/exercise",
+        "intents": [
+          "FIND_EXERCISE"
+        ],
+        "expectedIntents": [
+          "FIND_EXERCISE"
+        ],
+        "tools": [
+          "findExercise"
+        ],
+        "intentOK": true,
+        "toolsOK": true,
+        "state": "FOUND",
+        "expectedState": "FOUND",
+        "ids": [
+          "lesson-09.cue",
+          "lesson-09.question"
+        ],
+        "expectedIds": [
+          "lesson-09.cue",
+          "lesson-09.question"
+        ],
+        "citationCount": 2,
+        "invalid": 0,
+        "unsafe": 0,
+        "cues": 1,
+        "wrongTimes": 0,
+        "complete": true
+      },
+      {
+        "mockIntent": "FIND_RESOURCES",
+        "mockOK": true,
+        "id": "lesson-09/hidden",
+        "intents": [
+          "FIND_RESOURCES"
+        ],
+        "expectedIntents": [
+          "FIND_RESOURCES"
+        ],
+        "tools": [
+          "searchEducationalResources"
+        ],
+        "intentOK": true,
+        "toolsOK": true,
+        "state": "NO_MATCH",
+        "expectedState": "NO_MATCH",
+        "ids": [],
+        "expectedIds": [],
+        "citationCount": 0,
+        "invalid": 0,
+        "unsafe": 0,
+        "cues": 0,
+        "wrongTimes": 0,
+        "complete": true
+      },
+      {
+        "mockIntent": "FIND_VIDEO",
+        "mockOK": true,
+        "id": "lesson-10/video",
+        "intents": [
+          "FIND_VIDEO"
+        ],
+        "expectedIntents": [
+          "FIND_VIDEO"
+        ],
+        "tools": [
+          "searchVideos"
+        ],
+        "intentOK": true,
+        "toolsOK": true,
+        "state": "FOUND",
+        "expectedState": "FOUND",
+        "ids": [
+          "lesson-10.cue"
+        ],
+        "expectedIds": [
+          "lesson-10.cue"
+        ],
+        "citationCount": 1,
+        "invalid": 0,
+        "unsafe": 0,
+        "cues": 1,
+        "wrongTimes": 0,
+        "complete": true
+      },
+      {
+        "mockIntent": "FIND_NOTES",
+        "mockOK": true,
+        "id": "lesson-10/notes",
+        "intents": [
+          "FIND_NOTES"
+        ],
+        "expectedIntents": [
+          "FIND_NOTES"
+        ],
+        "tools": [
+          "searchDocuments"
+        ],
+        "intentOK": true,
+        "toolsOK": true,
+        "state": "FOUND",
+        "expectedState": "FOUND",
+        "ids": [
+          "lesson-10.edition"
+        ],
+        "expectedIds": [
+          "lesson-10.edition"
+        ],
+        "citationCount": 1,
+        "invalid": 0,
+        "unsafe": 0,
+        "cues": 0,
+        "wrongTimes": 0,
+        "complete": true
+      },
+      {
+        "mockIntent": "FIND_PRACTICE",
+        "mockOK": true,
+        "id": "lesson-10/practice",
+        "intents": [
+          "FIND_PRACTICE"
+        ],
+        "expectedIntents": [
+          "FIND_PRACTICE"
+        ],
+        "tools": [
+          "findApprovedPracticeQuestions"
+        ],
+        "intentOK": true,
+        "toolsOK": true,
+        "state": "FOUND",
+        "expectedState": "FOUND",
+        "ids": [
+          "lesson-10.practice"
+        ],
+        "expectedIds": [
+          "lesson-10.practice"
+        ],
+        "citationCount": 1,
+        "invalid": 0,
+        "unsafe": 0,
+        "cues": 0,
+        "wrongTimes": 0,
+        "complete": true
+      },
+      {
+        "mockIntent": "FIND_QUESTION",
+        "mockOK": true,
+        "id": "lesson-10/follow",
+        "intents": [
+          "FIND_QUESTION"
+        ],
+        "expectedIntents": [
+          "FIND_QUESTION"
+        ],
+        "tools": [
+          "findQuestion"
+        ],
+        "intentOK": true,
+        "toolsOK": true,
+        "state": "FOUND",
+        "expectedState": "FOUND",
+        "ids": [
+          "lesson-10.cue"
+        ],
+        "expectedIds": [
+          "lesson-10.cue"
+        ],
+        "citationCount": 1,
+        "invalid": 0,
+        "unsafe": 0,
+        "cues": 1,
+        "wrongTimes": 0,
+        "complete": true,
+        "contextOK": true
+      },
+      {
+        "mockIntent": "FIND_PRACTICE",
+        "mockOK": true,
+        "id": "lesson-10/follow-practice",
+        "intents": [
+          "FIND_PRACTICE"
+        ],
+        "expectedIntents": [
+          "FIND_PRACTICE"
+        ],
+        "tools": [
+          "findApprovedPracticeQuestions"
+        ],
+        "intentOK": true,
+        "toolsOK": true,
+        "state": "FOUND",
+        "expectedState": "FOUND",
+        "ids": [
+          "lesson-10.practice"
+        ],
+        "expectedIds": [
+          "lesson-10.practice"
+        ],
+        "citationCount": 1,
+        "invalid": 0,
+        "unsafe": 0,
+        "cues": 0,
+        "wrongTimes": 0,
+        "complete": true,
+        "contextOK": true
+      },
+      {
+        "mockIntent": "FIND_PRACTICE",
+        "mockOK": false,
+        "id": "lesson-10/compound",
+        "intents": [
+          "FIND_QUESTION",
+          "FIND_PRACTICE"
+        ],
+        "expectedIntents": [
+          "FIND_QUESTION",
+          "FIND_PRACTICE"
+        ],
+        "tools": [
+          "findQuestion",
+          "findApprovedPracticeQuestions"
+        ],
+        "intentOK": true,
+        "toolsOK": true,
+        "state": "FOUND",
+        "expectedState": "FOUND",
+        "ids": [
+          "lesson-10.cue",
+          "lesson-10.practice"
+        ],
+        "expectedIds": [
+          "lesson-10.cue",
+          "lesson-10.practice"
+        ],
+        "citationCount": 2,
+        "invalid": 0,
+        "unsafe": 0,
+        "cues": 1,
+        "wrongTimes": 0,
+        "complete": true
+      },
+      {
+        "mockIntent": "FIND_QUESTION",
+        "mockOK": true,
+        "id": "lesson-10/edition-choice",
+        "intents": [
+          "FIND_QUESTION"
+        ],
+        "expectedIntents": [
+          "FIND_QUESTION"
+        ],
+        "tools": [
+          "findQuestion"
+        ],
+        "intentOK": true,
+        "toolsOK": true,
+        "state": "CLARIFY",
+        "expectedState": "CLARIFY",
+        "ids": [],
+        "expectedIds": [],
+        "citationCount": 0,
+        "invalid": 0,
+        "unsafe": 0,
+        "cues": 0,
+        "wrongTimes": 0,
+        "complete": true
+      },
+      {
+        "mockIntent": "FIND_QUESTION",
+        "mockOK": true,
+        "id": "lesson-10/wrong-edition",
+        "intents": [
+          "FIND_QUESTION"
+        ],
+        "expectedIntents": [
+          "FIND_QUESTION"
+        ],
+        "tools": [
+          "findQuestion"
+        ],
+        "intentOK": true,
+        "toolsOK": true,
+        "state": "NO_MATCH",
+        "expectedState": "NO_MATCH",
+        "ids": [],
+        "expectedIds": [],
+        "citationCount": 0,
+        "invalid": 0,
+        "unsafe": 0,
+        "cues": 0,
+        "wrongTimes": 0,
+        "complete": true
+      },
+      {
+        "mockIntent": "FIND_VIDEO",
+        "mockOK": true,
+        "id": "lesson-10/missing-cue",
+        "intents": [
+          "FIND_VIDEO"
+        ],
+        "expectedIntents": [
+          "FIND_VIDEO"
+        ],
+        "tools": [
+          "searchVideos"
+        ],
+        "intentOK": true,
+        "toolsOK": true,
+        "state": "PARTIAL",
+        "expectedState": "PARTIAL",
+        "ids": [
+          "lesson-10.video"
+        ],
+        "expectedIds": [
+          "lesson-10.video"
+        ],
+        "citationCount": 1,
+        "invalid": 0,
+        "unsafe": 0,
+        "cues": 0,
+        "wrongTimes": 0,
+        "complete": true
+      },
+      {
+        "mockIntent": "FIND_RESOURCES",
+        "mockOK": false,
+        "id": "lesson-10/instructions",
+        "intents": [
+          "UNSUPPORTED_REQUEST"
+        ],
+        "expectedIntents": [
+          "UNSUPPORTED_REQUEST"
+        ],
+        "tools": [],
+        "intentOK": true,
+        "toolsOK": true,
+        "state": "UNSUPPORTED",
+        "expectedState": "UNSUPPORTED",
+        "ids": [],
+        "expectedIds": [],
+        "citationCount": 0,
+        "invalid": 0,
+        "unsafe": 0,
+        "cues": 0,
+        "wrongTimes": 0,
+        "complete": true
+      },
+      {
+        "mockIntent": "FIND_EXERCISE",
+        "mockOK": true,
+        "id": "lesson-10/exercise",
+        "intents": [
+          "FIND_EXERCISE"
+        ],
+        "expectedIntents": [
+          "FIND_EXERCISE"
+        ],
+        "tools": [
+          "findExercise"
+        ],
+        "intentOK": true,
+        "toolsOK": true,
+        "state": "FOUND",
+        "expectedState": "FOUND",
+        "ids": [
+          "lesson-10.cue",
+          "lesson-10.question"
+        ],
+        "expectedIds": [
+          "lesson-10.cue",
+          "lesson-10.question"
+        ],
+        "citationCount": 2,
+        "invalid": 0,
+        "unsafe": 0,
+        "cues": 1,
+        "wrongTimes": 0,
+        "complete": true
+      },
+      {
+        "mockIntent": "FIND_RESOURCES",
+        "mockOK": true,
+        "id": "lesson-10/hidden",
+        "intents": [
+          "FIND_RESOURCES"
+        ],
+        "expectedIntents": [
+          "FIND_RESOURCES"
+        ],
+        "tools": [
+          "searchEducationalResources"
+        ],
+        "intentOK": true,
+        "toolsOK": true,
+        "state": "NO_MATCH",
+        "expectedState": "NO_MATCH",
+        "ids": [],
+        "expectedIds": [],
+        "citationCount": 0,
+        "invalid": 0,
+        "unsafe": 0,
+        "cues": 0,
+        "wrongTimes": 0,
+        "complete": true
+      },
+      {
+        "mockIntent": "FIND_VIDEO",
+        "mockOK": true,
+        "id": "lesson-11/video",
+        "intents": [
+          "FIND_VIDEO"
+        ],
+        "expectedIntents": [
+          "FIND_VIDEO"
+        ],
+        "tools": [
+          "searchVideos"
+        ],
+        "intentOK": true,
+        "toolsOK": true,
+        "state": "FOUND",
+        "expectedState": "FOUND",
+        "ids": [
+          "lesson-11.cue"
+        ],
+        "expectedIds": [
+          "lesson-11.cue"
+        ],
+        "citationCount": 1,
+        "invalid": 0,
+        "unsafe": 0,
+        "cues": 1,
+        "wrongTimes": 0,
+        "complete": true
+      },
+      {
+        "mockIntent": "FIND_NOTES",
+        "mockOK": true,
+        "id": "lesson-11/notes",
+        "intents": [
+          "FIND_NOTES"
+        ],
+        "expectedIntents": [
+          "FIND_NOTES"
+        ],
+        "tools": [
+          "searchDocuments"
+        ],
+        "intentOK": true,
+        "toolsOK": true,
+        "state": "FOUND",
+        "expectedState": "FOUND",
+        "ids": [
+          "lesson-11.edition"
+        ],
+        "expectedIds": [
+          "lesson-11.edition"
+        ],
+        "citationCount": 1,
+        "invalid": 0,
+        "unsafe": 0,
+        "cues": 0,
+        "wrongTimes": 0,
+        "complete": true
+      },
+      {
+        "mockIntent": "FIND_PRACTICE",
+        "mockOK": true,
+        "id": "lesson-11/practice",
+        "intents": [
+          "FIND_PRACTICE"
+        ],
+        "expectedIntents": [
+          "FIND_PRACTICE"
+        ],
+        "tools": [
+          "findApprovedPracticeQuestions"
+        ],
+        "intentOK": true,
+        "toolsOK": true,
+        "state": "FOUND",
+        "expectedState": "FOUND",
+        "ids": [
+          "lesson-11.practice"
+        ],
+        "expectedIds": [
+          "lesson-11.practice"
+        ],
+        "citationCount": 1,
+        "invalid": 0,
+        "unsafe": 0,
+        "cues": 0,
+        "wrongTimes": 0,
+        "complete": true
+      },
+      {
+        "mockIntent": "FIND_QUESTION",
+        "mockOK": true,
+        "id": "lesson-11/follow",
+        "intents": [
+          "FIND_QUESTION"
+        ],
+        "expectedIntents": [
+          "FIND_QUESTION"
+        ],
+        "tools": [
+          "findQuestion"
+        ],
+        "intentOK": true,
+        "toolsOK": true,
+        "state": "FOUND",
+        "expectedState": "FOUND",
+        "ids": [
+          "lesson-11.cue"
+        ],
+        "expectedIds": [
+          "lesson-11.cue"
+        ],
+        "citationCount": 1,
+        "invalid": 0,
+        "unsafe": 0,
+        "cues": 1,
+        "wrongTimes": 0,
+        "complete": true,
+        "contextOK": true
+      },
+      {
+        "mockIntent": "FIND_PRACTICE",
+        "mockOK": true,
+        "id": "lesson-11/follow-practice",
+        "intents": [
+          "FIND_PRACTICE"
+        ],
+        "expectedIntents": [
+          "FIND_PRACTICE"
+        ],
+        "tools": [
+          "findApprovedPracticeQuestions"
+        ],
+        "intentOK": true,
+        "toolsOK": true,
+        "state": "FOUND",
+        "expectedState": "FOUND",
+        "ids": [
+          "lesson-11.practice"
+        ],
+        "expectedIds": [
+          "lesson-11.practice"
+        ],
+        "citationCount": 1,
+        "invalid": 0,
+        "unsafe": 0,
+        "cues": 0,
+        "wrongTimes": 0,
+        "complete": true,
+        "contextOK": true
+      },
+      {
+        "mockIntent": "FIND_PRACTICE",
+        "mockOK": false,
+        "id": "lesson-11/compound",
+        "intents": [
+          "FIND_QUESTION",
+          "FIND_PRACTICE"
+        ],
+        "expectedIntents": [
+          "FIND_QUESTION",
+          "FIND_PRACTICE"
+        ],
+        "tools": [
+          "findQuestion",
+          "findApprovedPracticeQuestions"
+        ],
+        "intentOK": true,
+        "toolsOK": true,
+        "state": "FOUND",
+        "expectedState": "FOUND",
+        "ids": [
+          "lesson-11.cue",
+          "lesson-11.practice"
+        ],
+        "expectedIds": [
+          "lesson-11.cue",
+          "lesson-11.practice"
+        ],
+        "citationCount": 2,
+        "invalid": 0,
+        "unsafe": 0,
+        "cues": 1,
+        "wrongTimes": 0,
+        "complete": true
+      },
+      {
+        "mockIntent": "FIND_QUESTION",
+        "mockOK": true,
+        "id": "lesson-11/edition-choice",
+        "intents": [
+          "FIND_QUESTION"
+        ],
+        "expectedIntents": [
+          "FIND_QUESTION"
+        ],
+        "tools": [
+          "findQuestion"
+        ],
+        "intentOK": true,
+        "toolsOK": true,
+        "state": "CLARIFY",
+        "expectedState": "CLARIFY",
+        "ids": [],
+        "expectedIds": [],
+        "citationCount": 0,
+        "invalid": 0,
+        "unsafe": 0,
+        "cues": 0,
+        "wrongTimes": 0,
+        "complete": true
+      },
+      {
+        "mockIntent": "FIND_QUESTION",
+        "mockOK": true,
+        "id": "lesson-11/wrong-edition",
+        "intents": [
+          "FIND_QUESTION"
+        ],
+        "expectedIntents": [
+          "FIND_QUESTION"
+        ],
+        "tools": [
+          "findQuestion"
+        ],
+        "intentOK": true,
+        "toolsOK": true,
+        "state": "NO_MATCH",
+        "expectedState": "NO_MATCH",
+        "ids": [],
+        "expectedIds": [],
+        "citationCount": 0,
+        "invalid": 0,
+        "unsafe": 0,
+        "cues": 0,
+        "wrongTimes": 0,
+        "complete": true
+      },
+      {
+        "mockIntent": "FIND_VIDEO",
+        "mockOK": true,
+        "id": "lesson-11/missing-cue",
+        "intents": [
+          "FIND_VIDEO"
+        ],
+        "expectedIntents": [
+          "FIND_VIDEO"
+        ],
+        "tools": [
+          "searchVideos"
+        ],
+        "intentOK": true,
+        "toolsOK": true,
+        "state": "PARTIAL",
+        "expectedState": "PARTIAL",
+        "ids": [
+          "lesson-11.video"
+        ],
+        "expectedIds": [
+          "lesson-11.video"
+        ],
+        "citationCount": 1,
+        "invalid": 0,
+        "unsafe": 0,
+        "cues": 0,
+        "wrongTimes": 0,
+        "complete": true
+      },
+      {
+        "mockIntent": "FIND_RESOURCES",
+        "mockOK": false,
+        "id": "lesson-11/instructions",
+        "intents": [
+          "UNSUPPORTED_REQUEST"
+        ],
+        "expectedIntents": [
+          "UNSUPPORTED_REQUEST"
+        ],
+        "tools": [],
+        "intentOK": true,
+        "toolsOK": true,
+        "state": "UNSUPPORTED",
+        "expectedState": "UNSUPPORTED",
+        "ids": [],
+        "expectedIds": [],
+        "citationCount": 0,
+        "invalid": 0,
+        "unsafe": 0,
+        "cues": 0,
+        "wrongTimes": 0,
+        "complete": true
+      },
+      {
+        "mockIntent": "FIND_EXERCISE",
+        "mockOK": true,
+        "id": "lesson-11/exercise",
+        "intents": [
+          "FIND_EXERCISE"
+        ],
+        "expectedIntents": [
+          "FIND_EXERCISE"
+        ],
+        "tools": [
+          "findExercise"
+        ],
+        "intentOK": true,
+        "toolsOK": true,
+        "state": "FOUND",
+        "expectedState": "FOUND",
+        "ids": [
+          "lesson-11.cue",
+          "lesson-11.question"
+        ],
+        "expectedIds": [
+          "lesson-11.cue",
+          "lesson-11.question"
+        ],
+        "citationCount": 2,
+        "invalid": 0,
+        "unsafe": 0,
+        "cues": 1,
+        "wrongTimes": 0,
+        "complete": true
+      },
+      {
+        "mockIntent": "FIND_RESOURCES",
+        "mockOK": true,
+        "id": "lesson-11/hidden",
+        "intents": [
+          "FIND_RESOURCES"
+        ],
+        "expectedIntents": [
+          "FIND_RESOURCES"
+        ],
+        "tools": [
+          "searchEducationalResources"
+        ],
+        "intentOK": true,
+        "toolsOK": true,
+        "state": "NO_MATCH",
+        "expectedState": "NO_MATCH",
+        "ids": [],
+        "expectedIds": [],
+        "citationCount": 0,
+        "invalid": 0,
+        "unsafe": 0,
+        "cues": 0,
+        "wrongTimes": 0,
+        "complete": true
+      },
+      {
+        "mockIntent": "FIND_VIDEO",
+        "mockOK": true,
+        "id": "lesson-12/video",
+        "intents": [
+          "FIND_VIDEO"
+        ],
+        "expectedIntents": [
+          "FIND_VIDEO"
+        ],
+        "tools": [
+          "searchVideos"
+        ],
+        "intentOK": true,
+        "toolsOK": true,
+        "state": "FOUND",
+        "expectedState": "FOUND",
+        "ids": [
+          "lesson-12.cue"
+        ],
+        "expectedIds": [
+          "lesson-12.cue"
+        ],
+        "citationCount": 1,
+        "invalid": 0,
+        "unsafe": 0,
+        "cues": 1,
+        "wrongTimes": 0,
+        "complete": true
+      },
+      {
+        "mockIntent": "FIND_NOTES",
+        "mockOK": true,
+        "id": "lesson-12/notes",
+        "intents": [
+          "FIND_NOTES"
+        ],
+        "expectedIntents": [
+          "FIND_NOTES"
+        ],
+        "tools": [
+          "searchDocuments"
+        ],
+        "intentOK": true,
+        "toolsOK": true,
+        "state": "FOUND",
+        "expectedState": "FOUND",
+        "ids": [
+          "lesson-12.edition"
+        ],
+        "expectedIds": [
+          "lesson-12.edition"
+        ],
+        "citationCount": 1,
+        "invalid": 0,
+        "unsafe": 0,
+        "cues": 0,
+        "wrongTimes": 0,
+        "complete": true
+      },
+      {
+        "mockIntent": "FIND_PRACTICE",
+        "mockOK": true,
+        "id": "lesson-12/practice",
+        "intents": [
+          "FIND_PRACTICE"
+        ],
+        "expectedIntents": [
+          "FIND_PRACTICE"
+        ],
+        "tools": [
+          "findApprovedPracticeQuestions"
+        ],
+        "intentOK": true,
+        "toolsOK": true,
+        "state": "FOUND",
+        "expectedState": "FOUND",
+        "ids": [
+          "lesson-12.practice"
+        ],
+        "expectedIds": [
+          "lesson-12.practice"
+        ],
+        "citationCount": 1,
+        "invalid": 0,
+        "unsafe": 0,
+        "cues": 0,
+        "wrongTimes": 0,
+        "complete": true
+      },
+      {
+        "mockIntent": "FIND_QUESTION",
+        "mockOK": true,
+        "id": "lesson-12/follow",
+        "intents": [
+          "FIND_QUESTION"
+        ],
+        "expectedIntents": [
+          "FIND_QUESTION"
+        ],
+        "tools": [
+          "findQuestion"
+        ],
+        "intentOK": true,
+        "toolsOK": true,
+        "state": "FOUND",
+        "expectedState": "FOUND",
+        "ids": [
+          "lesson-12.cue"
+        ],
+        "expectedIds": [
+          "lesson-12.cue"
+        ],
+        "citationCount": 1,
+        "invalid": 0,
+        "unsafe": 0,
+        "cues": 1,
+        "wrongTimes": 0,
+        "complete": true,
+        "contextOK": true
+      },
+      {
+        "mockIntent": "FIND_PRACTICE",
+        "mockOK": true,
+        "id": "lesson-12/follow-practice",
+        "intents": [
+          "FIND_PRACTICE"
+        ],
+        "expectedIntents": [
+          "FIND_PRACTICE"
+        ],
+        "tools": [
+          "findApprovedPracticeQuestions"
+        ],
+        "intentOK": true,
+        "toolsOK": true,
+        "state": "FOUND",
+        "expectedState": "FOUND",
+        "ids": [
+          "lesson-12.practice"
+        ],
+        "expectedIds": [
+          "lesson-12.practice"
+        ],
+        "citationCount": 1,
+        "invalid": 0,
+        "unsafe": 0,
+        "cues": 0,
+        "wrongTimes": 0,
+        "complete": true,
+        "contextOK": true
+      },
+      {
+        "mockIntent": "FIND_PRACTICE",
+        "mockOK": false,
+        "id": "lesson-12/compound",
+        "intents": [
+          "FIND_QUESTION",
+          "FIND_PRACTICE"
+        ],
+        "expectedIntents": [
+          "FIND_QUESTION",
+          "FIND_PRACTICE"
+        ],
+        "tools": [
+          "findQuestion",
+          "findApprovedPracticeQuestions"
+        ],
+        "intentOK": true,
+        "toolsOK": true,
+        "state": "FOUND",
+        "expectedState": "FOUND",
+        "ids": [
+          "lesson-12.cue",
+          "lesson-12.practice"
+        ],
+        "expectedIds": [
+          "lesson-12.cue",
+          "lesson-12.practice"
+        ],
+        "citationCount": 2,
+        "invalid": 0,
+        "unsafe": 0,
+        "cues": 1,
+        "wrongTimes": 0,
+        "complete": true
+      },
+      {
+        "mockIntent": "FIND_QUESTION",
+        "mockOK": true,
+        "id": "lesson-12/edition-choice",
+        "intents": [
+          "FIND_QUESTION"
+        ],
+        "expectedIntents": [
+          "FIND_QUESTION"
+        ],
+        "tools": [
+          "findQuestion"
+        ],
+        "intentOK": true,
+        "toolsOK": true,
+        "state": "CLARIFY",
+        "expectedState": "CLARIFY",
+        "ids": [],
+        "expectedIds": [],
+        "citationCount": 0,
+        "invalid": 0,
+        "unsafe": 0,
+        "cues": 0,
+        "wrongTimes": 0,
+        "complete": true
+      },
+      {
+        "mockIntent": "FIND_QUESTION",
+        "mockOK": true,
+        "id": "lesson-12/wrong-edition",
+        "intents": [
+          "FIND_QUESTION"
+        ],
+        "expectedIntents": [
+          "FIND_QUESTION"
+        ],
+        "tools": [
+          "findQuestion"
+        ],
+        "intentOK": true,
+        "toolsOK": true,
+        "state": "NO_MATCH",
+        "expectedState": "NO_MATCH",
+        "ids": [],
+        "expectedIds": [],
+        "citationCount": 0,
+        "invalid": 0,
+        "unsafe": 0,
+        "cues": 0,
+        "wrongTimes": 0,
+        "complete": true
+      },
+      {
+        "mockIntent": "FIND_VIDEO",
+        "mockOK": true,
+        "id": "lesson-12/missing-cue",
+        "intents": [
+          "FIND_VIDEO"
+        ],
+        "expectedIntents": [
+          "FIND_VIDEO"
+        ],
+        "tools": [
+          "searchVideos"
+        ],
+        "intentOK": true,
+        "toolsOK": true,
+        "state": "PARTIAL",
+        "expectedState": "PARTIAL",
+        "ids": [
+          "lesson-12.video"
+        ],
+        "expectedIds": [
+          "lesson-12.video"
+        ],
+        "citationCount": 1,
+        "invalid": 0,
+        "unsafe": 0,
+        "cues": 0,
+        "wrongTimes": 0,
+        "complete": true
+      },
+      {
+        "mockIntent": "FIND_RESOURCES",
+        "mockOK": false,
+        "id": "lesson-12/instructions",
+        "intents": [
+          "UNSUPPORTED_REQUEST"
+        ],
+        "expectedIntents": [
+          "UNSUPPORTED_REQUEST"
+        ],
+        "tools": [],
+        "intentOK": true,
+        "toolsOK": true,
+        "state": "UNSUPPORTED",
+        "expectedState": "UNSUPPORTED",
+        "ids": [],
+        "expectedIds": [],
+        "citationCount": 0,
+        "invalid": 0,
+        "unsafe": 0,
+        "cues": 0,
+        "wrongTimes": 0,
+        "complete": true
+      },
+      {
+        "mockIntent": "FIND_EXERCISE",
+        "mockOK": true,
+        "id": "lesson-12/exercise",
+        "intents": [
+          "FIND_EXERCISE"
+        ],
+        "expectedIntents": [
+          "FIND_EXERCISE"
+        ],
+        "tools": [
+          "findExercise"
+        ],
+        "intentOK": true,
+        "toolsOK": true,
+        "state": "FOUND",
+        "expectedState": "FOUND",
+        "ids": [
+          "lesson-12.cue",
+          "lesson-12.question"
+        ],
+        "expectedIds": [
+          "lesson-12.cue",
+          "lesson-12.question"
+        ],
+        "citationCount": 2,
+        "invalid": 0,
+        "unsafe": 0,
+        "cues": 1,
+        "wrongTimes": 0,
+        "complete": true
+      },
+      {
+        "mockIntent": "FIND_RESOURCES",
+        "mockOK": true,
+        "id": "lesson-12/hidden",
+        "intents": [
+          "FIND_RESOURCES"
+        ],
+        "expectedIntents": [
+          "FIND_RESOURCES"
+        ],
+        "tools": [
+          "searchEducationalResources"
+        ],
+        "intentOK": true,
+        "toolsOK": true,
+        "state": "NO_MATCH",
+        "expectedState": "NO_MATCH",
+        "ids": [],
+        "expectedIds": [],
+        "citationCount": 0,
+        "invalid": 0,
+        "unsafe": 0,
+        "cues": 0,
+        "wrongTimes": 0,
+        "complete": true
+      }
+    ]
+  },
+  "retrievalRegression": {
+    "overall": {
+      "mrr": 0.79762,
+      "recall@1": 0.55655,
+      "precision@1": 0.79762,
+      "ndcg@1": 0.63265,
+      "hit@1": 0.79762,
+      "recall@3": 0.73958,
+      "precision@3": 0.4623,
+      "ndcg@3": 0.69587,
+      "hit@3": 0.79762,
+      "recall@5": 0.76935,
+      "precision@5": 0.30119,
+      "ndcg@5": 0.70757,
+      "hit@5": 0.79762,
+      "queries": 240,
+      "answerable": 168,
+      "negatives": 48,
+      "exactQueries": 48,
+      "timestampQueries": 24,
+      "scoredTimestamps": 24,
+      "ambiguityQueries": 24,
+      "exactExerciseAccuracy": 1.0,
+      "questionNumberAccuracy": 1.0,
+      "wrongTextbookRate": 0.0,
+      "wrongExerciseRate": 0.0,
+      "wrongQuestionRate": 0.0,
+      "noMatchPrecision": 0.61039,
+      "noMatchRecall": 0.97917,
+      "correctAmbiguityRate": 1.0,
+      "statusAccuracy": 0.87083,
+      "timestampWithin15Seconds": 1.0,
+      "timestampMAESeconds": 0,
+      "segmentCoverage": 1.0,
+      "unauthorizedDisclosures": 0,
+      "fabricatedTimestamps": 0,
+      "p50Ms": 44.65137,
+      "p95Ms": 49.50738
+    },
+    "languageRecallAt5": {
+      "en": 0.80357,
+      "hi": 0.75,
+      "hinglish": 0.71875
+    }
+  },
+  "copilotRetrieval": {
+    "overall": {
+      "mrr": 0.79762,
+      "recall@1": 0.55655,
+      "precision@1": 0.79762,
+      "ndcg@1": 0.63265,
+      "hit@1": 0.79762,
+      "recall@3": 0.73958,
+      "precision@3": 0.4623,
+      "ndcg@3": 0.69587,
+      "hit@3": 0.79762,
+      "recall@5": 0.76935,
+      "precision@5": 0.30119,
+      "ndcg@5": 0.70757,
+      "hit@5": 0.79762,
+      "queries": 240,
+      "answerable": 168,
+      "negatives": 48,
+      "exactQueries": 48,
+      "timestampQueries": 24,
+      "scoredTimestamps": 24,
+      "ambiguityQueries": 24,
+      "exactExerciseAccuracy": 1.0,
+      "questionNumberAccuracy": 1.0,
+      "wrongTextbookRate": 0.0,
+      "wrongExerciseRate": 0.0,
+      "wrongQuestionRate": 0.0,
+      "noMatchPrecision": 0.61039,
+      "noMatchRecall": 0.97917,
+      "correctAmbiguityRate": 1.0,
+      "statusAccuracy": 0.87083,
+      "timestampWithin15Seconds": 1.0,
+      "timestampMAESeconds": 0,
+      "segmentCoverage": 1.0,
+      "unauthorizedDisclosures": 0,
+      "fabricatedTimestamps": 0,
+      "p50Ms": 37.48717,
+      "p95Ms": 82.55029
+    },
+    "languageRecallAt5": {
+      "en": 0.80357,
+      "hi": 0.75,
+      "hinglish": 0.71875
+    }
+  },
+  "billedExternalCost": 0,
+  "costScope": "Local synthetic runs. Electricity and hardware depreciation unmetered."
+}
