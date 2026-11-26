@@ -1,0 +1,406 @@
+{
+  "sourceCommit": "22f95d95fa88c619c03cecd8ab43c57a0a321d91",
+  "repository": "Gaurang-5/MathLogs-CI",
+  "files": [
+    {
+      "path": ".github/workflows/python-foundation.yml",
+      "bytes": 1342,
+      "sha256": "f0ec4040a90b69822b52d11d2a6e95438f77a0064f8192155af35f39ecdec0ed",
+      "sourceBlob": "c8ee915c20835979e52f036a024af46f57eb3024"
+    },
+    {
+      "path": "backend/.env.example",
+      "bytes": 524,
+      "sha256": "2236a6353ce7a4711dabfe342923303f9bc9b652dbcd500e8e233d6e1719422b",
+      "sourceBlob": "cd4536c019a9840280c49d18b5c28edd68e99f44"
+    },
+    {
+      "path": "backend/.gitignore",
+      "bytes": 66,
+      "sha256": "2551ab475ea6d689dd4f11d0110748078efe2dd0231898863f35dc5b6791c386",
+      "sourceBlob": "bef116f5d24e64f62768c2099b73da57517462d0"
+    },
+    {
+      "path": "backend/.python-version",
+      "bytes": 8,
+      "sha256": "f8faecf2505680716c6279bf2cdec3d5a5ba2ba852f0d7df45d51ac1ce8d9ade",
+      "sourceBlob": "0cf960df58f3c12fadffb149e0ee06bb63111f41"
+    },
+    {
+      "path": "backend/mathlogs/__init__.py",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceBlob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "path": "backend/mathlogs/__main__.py",
+      "bytes": 931,
+      "sha256": "7f39aa47bde644661d4db2ff624874d81d3edffd1b979ef76eeb71fe7d6ec071",
+      "sourceBlob": "f8e0fd63c8e89868be8abd97f9c338f4aa84474e"
+    },
+    {
+      "path": "backend/mathlogs/contracts.py",
+      "bytes": 1312,
+      "sha256": "bd5220b8781da1847f1f31e38a28967c3256487ce1c28297f7cec603a28a28a8",
+      "sourceBlob": "7a9161c473214a5ab9e74d8173ba3b3836de7475"
+    },
+    {
+      "path": "backend/mathlogs/database.py",
+      "bytes": 3378,
+      "sha256": "c8aaab9f16c1ae45a576bab65fd35243ecd27f64cf52701e4f7d058eed906378",
+      "sourceBlob": "72106786fd0e57773204ed75ff0096e0bf41c572"
+    },
+    {
+      "path": "backend/mathlogs/http.py",
+      "bytes": 4440,
+      "sha256": "615b062d088da77caa5ccb433321b48fa734268935a76a97201881b00f60b130",
+      "sourceBlob": "10c3cecf824149a697fee0a5bec43486439c42bb"
+    },
+    {
+      "path": "backend/mathlogs/main.py",
+      "bytes": 3744,
+      "sha256": "646b8783cf75d419181e96af55e909e49a2b3b57e68a7f159414ca3fb752994c",
+      "sourceBlob": "09e2172758664a5124ea85428b23a759e5407938"
+    },
+    {
+      "path": "backend/mathlogs/models.py",
+      "bytes": 5032,
+      "sha256": "09603d9b7f48023f1d1da6bfdd20622c62df0d7f5d590c93cb0c150890320104",
+      "sourceBlob": "886c8c1546ba3355d661bb51a8027f25c3b5fea4"
+    },
+    {
+      "path": "backend/mathlogs/settings.py",
+      "bytes": 4029,
+      "sha256": "fd6bfb13bcc578b7d26b4ff71a431c48c6642df2e3305102148e2857bd63cea3",
+      "sourceBlob": "dcfdbfdb9797405e48af7eb7cdefa0c6f685853a"
+    },
+    {
+      "path": "backend/pyproject.toml",
+      "bytes": 783,
+      "sha256": "5f8e79aa9817b8cda6bf945dde0f2932cfd98f755734e00287264cca043f4675",
+      "sourceBlob": "6bbb419fc219f94ef84ce292c369373c7fb95b27"
+    },
+    {
+      "path": "backend/scripts/__init__.py",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceBlob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "path": "backend/scripts/benchmark.py",
+      "bytes": 5203,
+      "sha256": "010bc7b25b913a958c27b26f39c45dc38f6f3f83e5f2bf39886cbd1692d0c0fa",
+      "sourceBlob": "f2e5eac8ab80eebbe0bb56b209889a3a5e015f0d"
+    },
+    {
+      "path": "backend/scripts/legacy_checks.py",
+      "bytes": 2570,
+      "sha256": "d6c017963a0b8b70e393a72fa0b5769b421c83cab190b66d19ad8e4bab5ddf06",
+      "sourceBlob": "acd416446bf3964d559d5c58311a7a4707cf1e9e"
+    },
+    {
+      "path": "backend/scripts/postgres.sh",
+      "bytes": 3750,
+      "sha256": "f803705322876906c72136b5bc85c7e66aea1e006231e33c64f775a84da50325",
+      "sourceBlob": "5052b673e0900b5c9fe3c0896e818c733eeac614"
+    },
+    {
+      "path": "backend/scripts/receipt_fixture.cjs",
+      "bytes": 1809,
+      "sha256": "ed401d433f52623de49ba8c03259eeb43f383a6b2953824372332eb81da4d7ad",
+      "sourceBlob": "392ba03542237d4067a27632e002fa4b08225f64"
+    },
+    {
+      "path": "backend/scripts/schema_check.py",
+      "bytes": 5866,
+      "sha256": "8e744d9febdac90634316cfe2f4f35447a4578c13fd280eddb0d92f5d7d27932",
+      "sourceBlob": "addb0a241faa7769d74450a2317958a379d9630f"
+    },
+    {
+      "path": "backend/tests/conftest.py",
+      "bytes": 880,
+      "sha256": "78140c15051059dd4695bf19a63dbe6e5b6be7817a284b6d4b67d9f5cf9a662e",
+      "sourceBlob": "e0f7e5ae24382e37428f4932f18d83b346bb82f3"
+    },
+    {
+      "path": "backend/tests/test_app.py",
+      "bytes": 8421,
+      "sha256": "10db2030b34c690b5e2d501938ff6b68811111204e9d49c972aaf74c936af898",
+      "sourceBlob": "06d0e439d661f8e94738a659cb0645c5aa6e5bc7"
+    },
+    {
+      "path": "backend/tests/test_postgres.py",
+      "bytes": 9476,
+      "sha256": "51c2f5a52c5cc1221581d941758db4c1443ffc127ea884512750d207ce7ef318",
+      "sourceBlob": "0714fb9f11f83dc7e810a200d1b85f5e644b0e98"
+    },
+    {
+      "path": "backend/uv.lock",
+      "bytes": 65810,
+      "sha256": "97b54633ed0a154acca2ffa47a30ce9eaca99a24e22b9dbf77ca72b7cfa13350",
+      "sourceBlob": "f1de1734e0971332ca133bd30249e0671e4a02b8"
+    },
+    {
+      "path": "server/package-lock.json",
+      "bytes": 164234,
+      "sha256": "1afde38d1f7ebd0eeb7ddfdff73722bbf9922ad891bb4873d829d049fdd138b3",
+      "sourceBlob": "a0bd0b9abf0ae64fe58ec91371f990c1b7b6b646"
+    },
+    {
+      "path": "server/package.json",
+      "bytes": 2404,
+      "sha256": "3b8e48d32c3bd48818e8c4b031457423d206a5a77905f9d481da3f5bba214508",
+      "sourceBlob": "04488654d3472d50c71786a1b5fb62920cc66876"
+    },
+    {
+      "path": "server/prisma/migrations/20260201000000_initial_postgres_baseline/migration.sql",
+      "bytes": 12261,
+      "sha256": "08a40f289726e97507c764ebf420b0284b476f83b88c44d3061c97286621604e",
+      "sourceBlob": "87b970dd28c6b9ff1b67e9bfd833602c38d2f31e"
+    },
+    {
+      "path": "server/prisma/migrations/20260208151504_add_cascade_delete_to_marks/migration.sql",
+      "bytes": 575,
+      "sha256": "d20bf6d51d499350ded05cc294284d0350ef986781211d51aeccf64d38f0b205",
+      "sourceBlob": "0cfb68329864c668cc4051518de351c1c32d7cc5"
+    },
+    {
+      "path": "server/prisma/migrations/20260226_add_ocr_scan_cache/migration.sql",
+      "bytes": 698,
+      "sha256": "73cff0d99e5df26db73e22981413c2deced6e0ee582ace4435dbd0a66bca69bb",
+      "sourceBlob": "83a5971c26c38b225dd042c5f502de54a6ebf381"
+    },
+    {
+      "path": "server/prisma/migrations/20260322232248_update_balance_function/migration.sql",
+      "bytes": 3337,
+      "sha256": "1884443bb677cf26398160dfa1ed2ad3dcedb6b851c76952e74e15d8cb9abb8b",
+      "sourceBlob": "92f69805234376c76420814f9782070147be250e"
+    },
+    {
+      "path": "server/prisma/migrations/20260413010000_custom_student_invoices/migration.sql",
+      "bytes": 5280,
+      "sha256": "091e2ec36af5504ee8cbf7a8bb77ddaa995d9b72f553756cb584f0acb90b4b1d",
+      "sourceBlob": "d4a882cc38871e1afed3861ea9ea0f60e5dfb7fe"
+    },
+    {
+      "path": "server/prisma/migrations/20260521050000_add_online_quizzes/migration.sql",
+      "bytes": 6707,
+      "sha256": "61da5195ce7057218b73c8aac0c5e79834c1e3a4b2a9459c01860686d915352c",
+      "sourceBlob": "590d27b7e80cadf5e32cc0981318d65deba357b5"
+    },
+    {
+      "path": "server/prisma/migrations/20260604020000_monthly_collection_index/migration.sql",
+      "bytes": 131,
+      "sha256": "e1038aae68ec9a3dc209d0a4e85a38aa6833036c59d18c87aa661e6a73f67632",
+      "sourceBlob": "89ee7470d1e53cfccb08e3cf95cb220ded2e6930"
+    },
+    {
+      "path": "server/prisma/migrations/20260604022300_system_log_foundation/migration.sql",
+      "bytes": 971,
+      "sha256": "26e681659e2c085246245beca6b59750d1e54adbbfcf9941030968ebedb42b4c",
+      "sourceBlob": "c6ca289f6537fb5ecc62ea4945a0953fbb1dba9d"
+    },
+    {
+      "path": "server/prisma/migrations/20260604022400_missing_composite_indexes/migration.sql",
+      "bytes": 351,
+      "sha256": "88f94e18277d8046b169a942173cb9f88bcd38fec9a78fee641ff500b150ba49",
+      "sourceBlob": "5b4067257d6107b195af396e6fd8d18028e3392a"
+    },
+    {
+      "path": "server/prisma/migrations/20260604025000_legacy_runtime_foundation/migration.sql",
+      "bytes": 3300,
+      "sha256": "01310cf6d5b839dfcc3a4dbaf27bdfd306f80f53656d3c3691c03f2fd564f63b",
+      "sourceBlob": "9989f521fc9585e0956408565f85620c7e7fa9a6"
+    },
+    {
+      "path": "server/prisma/migrations/20260604030000_whatsapp_notify_trigger/migration.sql",
+      "bytes": 383,
+      "sha256": "6d5dad68ca684373b4cf67674cfcfe8a2c936b6c431ee6a905b542eefa03e4df",
+      "sourceBlob": "51c65df2782ad6d55a761d3f60622d3882ece8c2"
+    },
+    {
+      "path": "server/prisma/migrations/20260604080000_atomic_balance_trigger/migration.sql",
+      "bytes": 4089,
+      "sha256": "d95c95f00a9f45fd742ff3f654c9a54bdb5b11e4045bf614112b928e1c08bc93",
+      "sourceBlob": "c1d4a429f44e8af0a3acae5845d52265a1a0015f"
+    },
+    {
+      "path": "server/prisma/migrations/20260705000000_fee_assignment/migration.sql",
+      "bytes": 1093,
+      "sha256": "b4791f5fc8cd6010250890b822e7efd5cc92f84712ea9780aa8b976634cacdb6",
+      "sourceBlob": "1a131d6084ed83625ad9963cc6f305778bca59c9"
+    },
+    {
+      "path": "server/prisma/migrations/20260705062644_allow_negative_balances/migration.sql",
+      "bytes": 4335,
+      "sha256": "7ae816e5f5a88c32932c1231838794fc884534c0f2acc75e876d41d422bbcbd2",
+      "sourceBlob": "bb70b9127be9875b2797c9ad5dd0f7633fcadaf1"
+    },
+    {
+      "path": "server/prisma/migrations/20260705072300_fee_assignment_trigger/migration.sql",
+      "bytes": 4861,
+      "sha256": "e84f5a28f1df3f9f7221ed41077641b505eabb426595d76774e1851a63932178",
+      "sourceBlob": "683d3275a475b252e2eeb67fba6db663a13ade46"
+    },
+    {
+      "path": "server/prisma/migrations/20260815090000_marketplace_operations/migration.sql",
+      "bytes": 6001,
+      "sha256": "2ccbfbf25fbd2751faf9d8e1ef6355f2a04b1835575b68ef300080ebe3091dc5",
+      "sourceBlob": "95b782ff8e9aa1e343b1f85d8b44f890bb9400bf"
+    },
+    {
+      "path": "server/prisma/migrations/20260815120000_marketplace_claim_decision_fields/migration.sql",
+      "bytes": 213,
+      "sha256": "97147a1fd2e7f54a2fe13af993c4e175bd1e882f4d7df1629da12b695ad50115",
+      "sourceBlob": "17f449fae90da8f86a7f8012770b9ab0e213b698"
+    },
+    {
+      "path": "server/prisma/migrations/20260815130000_whatsapp_marketplace_tracking/migration.sql",
+      "bytes": 391,
+      "sha256": "c34230251d7133b4da5ecb87e20680a942cc8d57fdda25ce97487be21b9fc2f7",
+      "sourceBlob": "59584fcb9982dbf2f7f00e1ee4aebbf049011a6f"
+    },
+    {
+      "path": "server/prisma/migrations/20260816090000_superadmin_security_foundation/migration.sql",
+      "bytes": 5949,
+      "sha256": "4406d9b9a6241987f818cd5f4326db9efddac3ec23cb3a8f1ca19d44b5c77655",
+      "sourceBlob": "b756ea2e78e33c48b19bdf751bbfcd057c09ae4f"
+    },
+    {
+      "path": "server/prisma/migrations/20260816100000_superadmin_billing_operations/migration.sql",
+      "bytes": 3495,
+      "sha256": "b9f2b9d734ab9a0b4ea0620306a4d9fe9f0becb6ae9ec95277d12012dc8fabaa",
+      "sourceBlob": "2bd787d40222215c98e3a8b903e3cc65f2e15a29"
+    },
+    {
+      "path": "server/prisma/migrations/20260816110000_superadmin_support_communications/migration.sql",
+      "bytes": 7865,
+      "sha256": "c148d63ba2b922084ae189d5a2f11f425be8ffbc8e52086e7ec5fc2d5653971f",
+      "sourceBlob": "38744fa3db7cd434714bdf685eae2d6477c4eef5"
+    },
+    {
+      "path": "server/prisma/migrations/20260816120000_superadmin_deletion_requests/migration.sql",
+      "bytes": 1235,
+      "sha256": "e05df4ec8e8c607636ac05e20ef1af220bbbeb70d3bc1363edac0afc723d2d79",
+      "sourceBlob": "4354f7cdf471da71775752b0f18e81f218899eb4"
+    },
+    {
+      "path": "server/prisma/migrations/20260816130000_fresh_bootstrap_reconciliation/migration.sql",
+      "bytes": 15108,
+      "sha256": "aba9602e54be7a20fbc5875fc160cc7fb7f23784cfd9a67b34aeb2412ecdd533",
+      "sourceBlob": "8037bf6c96bb15e9b53ebdbdee6bee9bc7e26fca"
+    },
+    {
+      "path": "server/prisma/migrations/20260816140000_canonical_three_plan_billing/migration.sql",
+      "bytes": 6913,
+      "sha256": "88b2f10fbb89aacd7fb9fecaea5c0cf4d82d3128d6bab854d03894b8d92cd6f4",
+      "sourceBlob": "43b83421a32dfc674a21d50af96fc1245fc8c8c3"
+    },
+    {
+      "path": "server/prisma/migrations/20260817120000_canonical_billing_plan_constraints/migration.sql",
+      "bytes": 640,
+      "sha256": "549472c66cae755d53324c5f4518e5838cc0405596271d9bbf7e700d73c97f2a",
+      "sourceBlob": "c2ccf2bff070683c5a15eaeef5a481ddc03ecd37"
+    },
+    {
+      "path": "server/prisma/migrations/20260817130000_secure_onboarding_payments/migration.sql",
+      "bytes": 1282,
+      "sha256": "20d811a2c6da450b5fa313f29e191d710870e81499c4edb21aca896e3b915293",
+      "sourceBlob": "3776ef4de64df54496db3b59921892cd6d8b211f"
+    },
+    {
+      "path": "server/prisma/migrations/20260817133000_enforce_canonical_plan_creation/migration.sql",
+      "bytes": 71,
+      "sha256": "477862d8a876ef1f08e97c724143182f06b0ee422623d4f270f8da633ecfb36d",
+      "sourceBlob": "27264aa1974afaaadc05bae83d04ce47ba953b07"
+    },
+    {
+      "path": "server/prisma/migrations/20260817134000_align_whatsapp_job_index/migration.sql",
+      "bytes": 396,
+      "sha256": "aaf7806f0f36a5f97a20d18a6677fccf24643ddfee2de624a18b699ea6b92f4d",
+      "sourceBlob": "f0512b69fb5b1d9c0f8232531feda77de1d6a6e4"
+    },
+    {
+      "path": "server/prisma/migrations/20260817150000_razorpay_recurring_autopay/migration.sql",
+      "bytes": 5297,
+      "sha256": "bde040e08786fc7382c10fff9d2ccf831b4ae142dca5647140c6811000803394",
+      "sourceBlob": "f1125b366c68872e9de1ab5a7d71aa3be3b64029"
+    },
+    {
+      "path": "server/prisma/migrations/20260822120000_month_coverage_fee_system/migration.sql",
+      "bytes": 7311,
+      "sha256": "09fd091d194e3ba2922a06762e047a7d7ac678fa78559116e698f3296702c884",
+      "sourceBlob": "4c8c6c1397f40c0c9f326b0f00eaf6b94c1dcc2d"
+    },
+    {
+      "path": "server/prisma/migrations/20260827090000_remove_attendance_subsystem/migration.sql",
+      "bytes": 700,
+      "sha256": "14890fcf53f8e2c9279af5402af107a6cf4271d3e71c4c59d3fd2285e685d74d",
+      "sourceBlob": "c3bcc32944067c8ce1a1ba54802b953ca4756373"
+    },
+    {
+      "path": "server/prisma/migrations/20260827100000_expand_student_enrollments/migration.sql",
+      "bytes": 6661,
+      "sha256": "3a4e9fcc02de07f03cc327ffc5997b6c052599629572c4eaca22d79d2b93cfaa",
+      "sourceBlob": "35276fcd86f2ece87d299113076e54c34719f943"
+    },
+    {
+      "path": "server/prisma/migrations/20261010090000_catch_up_active_memberships/migration.sql",
+      "bytes": 1243,
+      "sha256": "f14e0cb6df45e8ef9686b5c68aa58337fe18201241e8e5a84ad3b754c0aac4da",
+      "sourceBlob": "3991091ff6246c8177ec6518516e05845e880bab"
+    },
+    {
+      "path": "server/prisma/migrations/20261010100000_explicit_enrollment_fees/migration.sql",
+      "bytes": 5144,
+      "sha256": "c0787f7441f3091e207680578488f5f6b4c0388acdf2faf5c4290a7260c631df",
+      "sourceBlob": "6305c8959b1b762587e2b017845a2c115c71b95b"
+    },
+    {
+      "path": "server/prisma/migrations/20261010110000_preserve_confirmed_fee_corrections/migration.sql",
+      "bytes": 818,
+      "sha256": "801fe393522f2466d1fed4ab07254926303fae01253997eca20bbca6698a427c",
+      "sourceBlob": "9f0e464a12307d183d97bf448423b45d14ed1b36"
+    },
+    {
+      "path": "server/prisma/migrations/20261020120000_sticker_research_captures/migration.sql",
+      "bytes": 1977,
+      "sha256": "213aceb5afa3eebdb506de0a58c089d507639ddefc107978f64a5c87f08d8aea",
+      "sourceBlob": "a44b76e140942640b15605316eb631bf61fdfe86"
+    },
+    {
+      "path": "server/prisma/migrations/20261125120000_educational_content/migration.sql",
+      "bytes": 13740,
+      "sha256": "1e5974bc49614987f926e4f407944a6a623c29c6d75a4b1d8d12b5155b81109d",
+      "sourceBlob": "29e4505c26f171872114bc1004065dc988449f2a"
+    },
+    {
+      "path": "server/prisma/migrations/20261125130000_youtube_connector/migration.sql",
+      "bytes": 2920,
+      "sha256": "89f0b1aff68918c3b8508f93a20f3ea62d69172970c0c2477cb12a9ad0f996ad",
+      "sourceBlob": "f3765c7fe168e7a752f5bdfb0d76580770251b36"
+    },
+    {
+      "path": "server/prisma/migrations/migration_lock.toml",
+      "bytes": 24,
+      "sha256": "1db17a8d051aa136110736752c5e1f8b7ed92b6ea8e803112fbbe2497047c210",
+      "sourceBlob": "2fe25d87cc30b78fc25be5e171a4876951691252"
+    },
+    {
+      "path": "server/prisma/schema.prisma",
+      "bytes": 65218,
+      "sha256": "428ca6fe05e14ebead9f2ac7d4a712b213abf4c264455e4eceb1a0d55eaa2654",
+      "sourceBlob": "d40cc5b83a77534fb8c2fd800f182bed91cca980"
+    }
+  ],
+  "excluded": {
+    "server/prisma/migrations/add_student_balance_materialized_view.sql": "Standalone historical SQL outside Prisma migration directory layout and unused by the approved workflow"
+  },
+  "sourceWorkflowUnchanged": true,
+  "actionTagsVerifiedBeforeDispatch": {
+    "actions/checkout@v6": "d23441a48e516b6c34aea4fa41551a30e30af803",
+    "actions/setup-node@v6": "249970729cb0ef3589644e2896645e5dc5ba9c38",
+    "astral-sh/setup-uv@v7": "37802adc94f370d6bfd71619e3f0bf239e1f3b78"
+  },
+  "ciCommit": "0a24eec896c24304423999e94aec9b312ca5ef6a"
+}

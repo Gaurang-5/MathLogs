@@ -1,5 +1,9 @@
 # Backend migration progress
 
+## M2B local validation - 26 November 2026
+
+The founder authorized local M2B and deferred remote staging. Local tests passed 15/15, including nine with PostgreSQL. The staff HTTP comparison and React/Expo loopback checks passed. Prisma migration history and Express production ownership are unchanged. The M2A private Linux result has been preserved. M2B Linux execution and remote staging are pending. M3 and production remain NO-GO. [Local implementation, compatibility exceptions and gates](M2B_LOCAL_AUTHENTICATION.md) · [Local results](evidence/m2b-local-results.json)
+
 ## M2A complete - 26 November 2026
 
 M2A was completed in the dedicated `migration/python-backend` worktree after recovery. Local Python and PostgreSQL verification passed again. The original fee failures were reproduced and the corrected fixture passed in a temporary copy. The review patch remains unapplied. Synthetic bcrypt and JWT interoperability passed at the library level. M2B is NO-GO pending Linux CI, authorized staging prerequisite verification and explicit approval. Express retains all existing authentication ownership. [Readiness and reproduction](M2_READINESS_ASSESSMENT.md) · [Actual results](evidence/m2-local-results.json)

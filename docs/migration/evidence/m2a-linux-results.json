@@ -1,0 +1,38 @@
+{
+  "sourceCommit": "22f95d95fa88c619c03cecd8ab43c57a0a321d91",
+  "ciRepository": "https://github.com/Gaurang-5/MathLogs-CI",
+  "privateVerified": true,
+  "ciCommit": "0a24eec896c24304423999e94aec9b312ca5ef6a",
+  "manifestFiles": 65,
+  "workflowUnchanged": true,
+  "run": {
+    "id": 45739066889,
+    "url": "https://github.com/Gaurang-5/MathLogs-CI/actions/runs/45739066889",
+    "conclusion": "success",
+    "jobSeconds": 45.0,
+    "jobId": 139639329645,
+    "logSha256": "a4c85eb8c1be763fa9537fef65663a6c0e5b477c442129b76a6fb86571dfc082"
+  },
+  "linux": {
+    "ubuntu": "24.04",
+    "python": "3.13.14",
+    "node": "22.23.5",
+    "uv": "0.11.23",
+    "postgresql": "16.16",
+    "confirmedPrismaMigrations": 38,
+    "catalogRelations": 84,
+    "mappedColumns": 29,
+    "ruff": "pass",
+    "format": "pass",
+    "mypy": "pass",
+    "pytestPassed": 9,
+    "pytestPostgresGroups": 4,
+    "fixtureStopped": true
+  },
+  "billing": {
+    "estimateUsdBeforeAllowance": 0.006,
+    "actualChargeVerified": false,
+    "usageEndpoint": "unavailable with existing GitHub authorization"
+  },
+  "m2b": "NO-GO pending authorized staging verification and separate implementation approval"
+}

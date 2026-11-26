@@ -1,5 +1,7 @@
 # M2A readiness assessment
 
+This is the historical M2A assessment. The Linux gate for M2A later passed on the approved private Actions snapshot. The founder separately authorized local M2B while retaining the remote staging requirement for acceptance. See the updated [M2B decisions and local results](M2B_LOCAL_AUTHENTICATION.md).
+
 26 November 2026. M2A is complete. **M2B implementation is NO-GO at this checkpoint.** The recovered M1 foundation is reproducible locally. The required GitHub Linux workflow has no run, no isolated staging host or staging authorization was supplied, and M2B requires separate explicit approval.
 
 | Decision | Status | Evidence or gate |

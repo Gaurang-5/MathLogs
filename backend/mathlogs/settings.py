@@ -10,6 +10,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 DATABASE = "mathlogs_m1"
 READER = "mathlogs_m1_reader"
+AUTH_WRITER = "mathlogs_m2_auth"
 
 
 class ConfigurationError(RuntimeError):
@@ -37,6 +38,8 @@ class Settings(BaseSettings):
     docs_enabled: bool = False
     cors_origins: tuple[str, ...] = ()
     staging_authorized: bool = False
+    auth_enabled: bool = False
+    auth_signing_key: SecretStr | None = None
 
     @field_validator("db_isolation_id")
     @classmethod
@@ -73,6 +76,12 @@ class Settings(BaseSettings):
             raise ValueError("Production is disabled in M1")
         if self.environment == "staging" and (not self.staging_authorized or self.docs_enabled):
             raise ValueError("Staging requires explicit authorization and private documentation")
+        if self.auth_enabled and (
+            self.environment not in {"test", "local"}
+            or self.auth_signing_key is None
+            or len(self.auth_signing_key.get_secret_value().encode()) < 32
+        ):
+            raise ValueError("Auth requires a synthetic local fixture and a separate signing key")
         verify_socket_directory(self.db_socket)
         return self
 

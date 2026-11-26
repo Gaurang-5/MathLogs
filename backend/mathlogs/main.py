@@ -9,10 +9,16 @@ from starlette.exceptions import HTTPException
 from starlette.middleware.cors import CORSMiddleware
 from starlette.responses import JSONResponse
 
+from .auth import Auth, AuthError
+from .auth_routes import handle_auth_error
+from .auth_routes import router as auth_router
 from .contracts import ErrorBody, WireModel
 from .database import Database
 from .http import FoundationMiddleware, error_response
+from .identity import Identity, OtpSink
+from .identity_routes import router as identity_router
 from .settings import Settings, load_settings
+from .super_auth import router as super_router
 
 VERSION = "0.1.0"
 
@@ -34,7 +40,7 @@ def database_for(request: Request) -> Database:
     return cast(Database, request.app.state.database)
 
 
-def create_app(settings: Settings | None = None) -> FastAPI:
+def create_app(settings: Settings | None = None, *, otp_sink: OtpSink | None = None) -> FastAPI:
     configured = settings if settings is not None else load_settings()
 
     @asynccontextmanager
@@ -42,10 +48,23 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         logging.getLogger("mathlogs").setLevel(configured.log_level)
         database = Database(configured)
         app.state.database = database
+        writer = None
         try:
+            if configured.auth_enabled:
+                assert configured.auth_signing_key is not None
+                writer = Database(configured, auth_writer=True)
+                if not await writer.check():
+                    raise RuntimeError("Disposable auth database is unavailable")
+                app.state.auth_database = writer
+                app.state.auth = Auth(
+                    writer.sessions, configured.auth_signing_key.get_secret_value()
+                )
+                app.state.identity = Identity(app.state.auth, otp_sink)
             yield
         finally:
             del app.state.database
+            if writer is not None:
+                await writer.close()
             await database.close()
 
     app = FastAPI(
@@ -58,18 +77,45 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         redirect_slashes=False,
         telemetry={"tracing": False, "metrics": False, "logs": False, "auto_configure": False},
     )
+    if configured.auth_enabled:
+        app.include_router(auth_router)
+        app.include_router(identity_router)
+        app.include_router(super_router)
+        app.add_exception_handler(AuthError, handle_auth_error)  # type: ignore[arg-type]
     if configured.cors_origins:
         app.add_middleware(
             CORSMiddleware,
             allow_origins=list(configured.cors_origins),
-            allow_methods=["GET"],
-            allow_headers=["X-Correlation-Id"],
+            allow_methods=["GET", "POST", "PATCH", "DELETE"]
+            if configured.auth_enabled
+            else ["GET"],
+            allow_headers=[
+                "X-Correlation-Id",
+                "Authorization",
+                "Content-Type",
+                "X-Superadmin-Challenge",
+            ]
+            if configured.auth_enabled
+            else ["X-Correlation-Id"],
             expose_headers=["X-Correlation-Id"],
         )
     app.add_middleware(FoundationMiddleware, settings=configured)
 
     @app.exception_handler(RequestValidationError)
-    async def invalid_request(request: Request, _: RequestValidationError) -> JSONResponse:
+    async def invalid_request(request: Request, exc: RequestValidationError) -> JSONResponse:
+        if configured.auth_enabled and request.url.path.startswith(
+            ("/api/auth/", "/api/student-portal/", "/api/onboarding/", "/api/super-admin/")
+        ):
+            return JSONResponse(
+                {
+                    "error": "Validation failed",
+                    "details": [
+                        {"path": list(issue["loc"]), "message": "Invalid value"}
+                        for issue in exc.errors()
+                    ],
+                },
+                status_code=400,
+            )
         return error_response(422, "INVALID_REQUEST", "Invalid request", request.state.request_id)
 
     @app.exception_handler(HTTPException)
@@ -95,7 +141,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     async def readiness(
         request: Request, database: Annotated[Database, Depends(database_for)]
     ) -> Readiness | JSONResponse:
-        if await database.check():
+        auth_db = cast(Database | None, getattr(request.app.state, "auth_database", None))
+        if await database.check() and (auth_db is None or await auth_db.check()):
             return Readiness()
         return error_response(
             503, "DATABASE_UNAVAILABLE", "Database unavailable", request.state.request_id

@@ -35,6 +35,7 @@ jobs:
         working-directory: backend
         env:
           M1_POSTGRES_BIN: /usr/lib/postgresql/16/bin
+          M2_AUTH_FIXTURE: "1"
         run: |
           uv run --locked ruff check
           uv run --locked ruff format --check

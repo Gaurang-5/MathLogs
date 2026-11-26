@@ -57,6 +57,9 @@ GRANT SELECT (id, "adminId", "deviceLabel", "lastSeenAt", "expiresAt", "revokedA
 GRANT SELECT (id, "adminId", "sessionId", "expiresAt", "createdAt") ON "RefreshToken" TO mathlogs_m1_reader;
 GRANT SELECT ON _prisma_migrations TO mathlogs_m1_reader;
 SQL
+        if [[ "${M2_AUTH_FIXTURE:-0}" == 1 ]]; then
+            pg -d mathlogs_m1 -v marker="$marker" < "$backend/scripts/auth_grants.sql" >> "$fixture/bootstrap.log"
+        fi
         cat > "$fixture/env" <<ENV
 export MATHLOGS_ENVIRONMENT=local
 export MATHLOGS_DB_SOCKET=$fixture/socket

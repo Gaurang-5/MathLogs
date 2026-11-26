@@ -26,3 +26,8 @@ Publish OpenAPI where contracts are verified. Keep Express ownership for every r
 ## M2A authentication inventory
 
 Express retains all currently registered authentication, session, invite and learner flows. Python retains its three operational endpoints. The [M2A contract inventory](M2_AUTHENTICATION_AUTHORIZATION.md) distinguishes staff, learner, guest, proof and support credentials, documents their client behavior, and proposes a narrow first implementation slice for explicit review. The [policy matrix](M2_AUTHORIZATION_POLICY_MATRIX.md) records tenant, ownership and enrollment gates. Library compatibility is recorded separately from future endpoint verification. No routing or session ownership changed.
+
+
+## M2B local ownership
+
+The [M2B route inventory](evidence/m2b-endpoint-ownership.csv) records the isolated FastAPI methods and paths. Authentication writes require a local synthetic database. Express retains production ownership and all existing registrations in the original registry. The [M2B report](M2B_LOCAL_AUTHENTICATION.md) records staff HTTP parity, the tested learner and support flows, and intentional differences.

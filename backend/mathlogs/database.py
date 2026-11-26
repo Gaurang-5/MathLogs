@@ -11,7 +11,7 @@ from sqlalchemy.ext.asyncio import (
     create_async_engine,
 )
 
-from .settings import DATABASE, READER, Settings, verify_socket_directory
+from .settings import AUTH_WRITER, DATABASE, READER, Settings, verify_socket_directory
 
 IDENTITY_SQL = """
 SELECT current_database(), current_user, inet_server_addr() IS NULL,
@@ -25,20 +25,25 @@ class DatabaseUnavailable(RuntimeError):
 
 
 class Database:
-    def __init__(self, settings: Settings) -> None:
+    def __init__(self, settings: Settings, *, auth_writer: bool = False) -> None:
+        if auth_writer and not settings.auth_enabled:
+            raise DatabaseUnavailable("Local auth writer is disabled")
+        role = AUTH_WRITER if auth_writer else READER
+        read_only = "off" if auth_writer else "on"
+
         async def connect() -> psycopg.AsyncConnection[tuple[object, ...]]:
             verify_socket_directory(settings.db_socket)
             connection = await psycopg.AsyncConnection.connect(
                 host=str(settings.db_socket),
                 port=settings.db_port,
                 dbname=DATABASE,
-                user=READER,
+                user=role,
                 passfile=str(settings.db_socket / "m1-unused-passfile"),
                 sslmode="disable",
                 connect_timeout=settings.db_connect_seconds,
                 client_encoding="UTF8",
                 options=(
-                    "-c default_transaction_read_only=on -c timezone=UTC "
+                    f"-c default_transaction_read_only={read_only} -c timezone=UTC "
                     f"-c statement_timeout={settings.statement_timeout_ms}"
                 ),
             )
@@ -48,12 +53,24 @@ class Database:
                     identity = await cursor.fetchone()
                 if identity != (
                     DATABASE,
-                    READER,
+                    role,
                     True,
                     settings.db_isolation_id.get_secret_value(),
-                    "on",
+                    read_only,
                 ):
                     raise DatabaseUnavailable("Isolated database identity check failed")
+                if auth_writer:
+                    async with connection.cursor() as cursor:
+                        await cursor.execute(
+                            "SELECT current_setting('mathlogs.m2_auth_isolation_id', true),"
+                            " NOT (rolsuper OR rolcreatedb OR rolcreaterole OR rolreplication OR rolbypassrls)"
+                            " FROM pg_roles WHERE rolname = current_user"
+                        )
+                        if await cursor.fetchone() != (
+                            settings.db_isolation_id.get_secret_value(),
+                            True,
+                        ):
+                            raise DatabaseUnavailable("Expected the disposable auth fixture")
                 await connection.rollback()
             except BaseException:
                 await connection.close()
