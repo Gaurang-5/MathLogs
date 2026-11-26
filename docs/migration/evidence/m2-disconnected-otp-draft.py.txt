@@ -1,0 +1,75 @@
+"""Distributed OTP admission for the separately enabled authentication fixture."""
+
+import hmac
+import secrets
+from enum import Enum
+
+from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from .auth import AuthError, execute, first
+from .database import DatabaseUnavailable, Sessions
+
+
+class OtpAdmission(Enum):
+    ALLOWED = "allowed"
+    SOURCE_LIMIT = "source_limit"
+    DESTINATION_LIMIT = "destination_limit"
+
+
+class OtpBudget:
+    def __init__(self, sessions: Sessions, key: str) -> None:
+        self.sessions = sessions
+        self.key = key.encode()
+
+    async def _reserve(self, db: AsyncSession, kind: str, value: str, maximum: int) -> bool:
+        bucket = hmac.digest(
+            self.key, f"mathlogs:otp-budget:v1\x00{kind}\x00{value}".encode(), "sha256"
+        )
+        row = await first(
+            db,
+            """
+            INSERT INTO mathlogs_auth_fixture.otp_budget AS budget (bucket, hits, expires_at)
+            VALUES (:bucket, 1, statement_timestamp() + interval '5 minutes')
+            ON CONFLICT (bucket) DO UPDATE
+            SET hits = CASE WHEN budget.expires_at <= statement_timestamp()
+                            THEN 1 ELSE budget.hits + 1 END,
+                expires_at = CASE WHEN budget.expires_at <= statement_timestamp()
+                                  THEN EXCLUDED.expires_at ELSE budget.expires_at END
+            WHERE budget.expires_at <= statement_timestamp() OR budget.hits < :maximum
+            RETURNING hits
+            """,
+            bucket=bucket,
+            maximum=maximum,
+        )
+        return row is not None
+
+    async def admit(self, action: str, purpose: str, destination: str, source: str) -> OtpAdmission:
+        # Charge source capacity even when the destination budget has already been reached.
+        try:
+            async with self.sessions.transaction() as db:
+                if not await self._reserve(db, f"{action}:source", source, 500):
+                    return OtpAdmission.SOURCE_LIMIT
+                if not await self._reserve(
+                    db, f"{action}:destination", destination, 5 if action == "send" else 10
+                ):
+                    return OtpAdmission.DESTINATION_LIMIT
+                allowed = await self._reserve(
+                    db, f"{action}:purpose:{purpose}", destination, 3 if action == "send" else 6
+                )
+                if secrets.randbelow(32) == 0:
+                    await execute(
+                        db,
+                        """
+                        WITH expired AS (
+                            SELECT bucket FROM mathlogs_auth_fixture.otp_budget
+                            WHERE expires_at < statement_timestamp()
+                            ORDER BY expires_at LIMIT 64 FOR UPDATE SKIP LOCKED
+                        )
+                        DELETE FROM mathlogs_auth_fixture.otp_budget AS budget
+                        USING expired WHERE budget.bucket=expired.bucket
+                        """,
+                    )
+                return OtpAdmission.ALLOWED if allowed else OtpAdmission.DESTINATION_LIMIT
+        except (SQLAlchemyError, DatabaseUnavailable):
+            raise AuthError(503, "Verification service unavailable") from None
