@@ -1,0 +1,244 @@
+{
+  "phase": "M2A",
+  "date": "2026-11-26",
+  "branch": "migration/python-backend",
+  "worktree": "/Users/gaurangbhatia/Projects/MathLogs-Backend",
+  "head": "aea5c784ca8faaf09628fc757ad52770958b52fb",
+  "initiallyClean": true,
+  "storage": {
+    "initialAvailableGiBApprox": 12,
+    "latestAvailableGiBApprox": 10,
+    "installedMiBApprox": {
+      "python": 147,
+      "server": 262,
+      "client": 425
+    }
+  },
+  "dependencies": {
+    "python": "3.13.14",
+    "uv": "0.11.23",
+    "fastapi": "0.165.0",
+    "uvicorn": "0.54.0",
+    "sqlalchemy": "2.0.58",
+    "psycopg": "3.3.9",
+    "pydantic": "2.14.4",
+    "pydantic-settings": "2.16.3",
+    "httpx": "0.28.1",
+    "pytest": "9.2.0",
+    "ruff": "0.17.6",
+    "mypy": "2.4.1",
+    "node": "22.23.5",
+    "prisma": "5.22.0",
+    "installedPythonPackages": 34,
+    "npmServerPackages": 298,
+    "npmClientPackages": 719,
+    "clientInstallDefault": "ERESOLVE Vite 7 / vite-plugin-pwa 0.19.8 peer mismatch",
+    "clientInstallWithLegacyPeers": "pass"
+  },
+  "database": {
+    "version": "16.10",
+    "name": "mathlogs_m1",
+    "port": 55463,
+    "socket": "/private/tmp/mliso-20261126/backend",
+    "socketMode": "0700",
+    "listenAddresses": "",
+    "unixConnection": true,
+    "localDatabaseUrlOnly": true,
+    "embeddedDatabasePassword": false,
+    "productionCredentialVariablesPresent": false,
+    "stoppedAfterValidation": true
+  },
+  "operationalHttp": {
+    "port": 8001,
+    "bind": "127.0.0.1",
+    "livez": 200,
+    "readyz": 200,
+    "version": 200,
+    "stoppedAfterValidation": true
+  },
+  "tests": {
+    "pytestPassed": 9,
+    "pytestSkipped": 0,
+    "postgresGroups": 4,
+    "ruff": "pass",
+    "format": "pass",
+    "mypy": "pass, 15 sources",
+    "expoSessionRecoveryPassed": 10,
+    "expoSessionRecoveryFailed": 0
+  },
+  "schema": {
+    "migrationsVerified": 38,
+    "relations": 84,
+    "mappedColumns": 29,
+    "mappedTables": [
+      "Admin",
+      "AdminSession",
+      "Institute",
+      "RefreshToken"
+    ]
+  },
+  "m1Evidence": {
+    "reviewed": true,
+    "schemaCountsMatch": true,
+    "prismaSoleAuthority": true
+  },
+  "legacy": {
+    "node": "v22.23.5",
+    "runs": {
+      "feeOriginal": {
+        "exitCode": 1,
+        "passed": [
+          "7"
+        ],
+        "failed": [
+          "2"
+        ],
+        "failedCases": [
+          "payInstallment security: CAN pay towards valid global installment in own batch after join date",
+          "payInstallment accepts an installment from either active enrollment"
+        ]
+      },
+      "feeFixtureControl": {
+        "exitCode": 0,
+        "passed": [
+          "9"
+        ],
+        "failed": [
+          "0"
+        ],
+        "failedCases": []
+      },
+      "geminiExisting": {
+        "exitCode": 0,
+        "passed": [
+          "3"
+        ],
+        "failed": [
+          "0"
+        ],
+        "failedCases": []
+      },
+      "receiptOffline": {
+        "exitCode": 0,
+        "passed": [],
+        "failed": [],
+        "failedCases": []
+      }
+    },
+    "feePatchAppliesCleanly": true,
+    "feePatchApplied": false
+  },
+  "web": {
+    "m1DiagnosticCount": 136,
+    "recoveredDiagnosticCount": 137,
+    "matchesPreFreezeM2A": true,
+    "additionsSinceM1": [
+      "src/phase5b-preview.tsx: error TS6133: 'React' is declared but its value is never read."
+    ],
+    "removalsSinceM1": []
+  },
+  "crypto": {
+    "pythonBcrypt": "5.0.0",
+    "pythonJwt": "2.15.1",
+    "nodeBcrypt": "3.0.3",
+    "nodeJwt": "9.0.3",
+    "passwordsEachDirection": 5,
+    "passwordPrefixesEachRuntime": [
+      "2a",
+      "2b",
+      "2y"
+    ],
+    "bidirectionalHs256": true,
+    "wrongKeyAlgorithmExpiredMalformedRejectedBoth": true,
+    "missingExpiryRejectedInStrictPythonAcceptedInLegacyLibraryDefault": true
+  },
+  "linux": {
+    "status": "not verified",
+    "workflow": "Python foundation",
+    "localYamlPresent": true,
+    "githubWorkflowStatus": 404,
+    "listedWorkflows": [
+      "MathLogs CI/CD",
+      "CodeQL"
+    ],
+    "localDockerDaemonRunning": false,
+    "pushPerformed": false
+  },
+  "staging": {
+    "status": "not verified",
+    "authorizedHostSupplied": false,
+    "contacted": false
+  },
+  "decisions": {
+    "M2BReadiness": "NO-GO",
+    "localFastAPIAuth": "NO-GO",
+    "crossRuntimeCompatibility": "CONDITIONAL GO for continued verification",
+    "stagingAuth": "NO-GO",
+    "M3": "NO-GO",
+    "productionCutover": "NO-GO"
+  },
+  "proseReview": {
+    "API_COMPATIBILITY_MATRIX.md": {
+      "densityTier": "low",
+      "score": 0.0325
+    },
+    "M2_AUTHENTICATION_AUTHORIZATION.md": {
+      "densityTier": "low",
+      "score": 0.235
+    },
+    "M2_AUTHORIZATION_POLICY_MATRIX.md": {
+      "densityTier": "low",
+      "score": 0.235
+    },
+    "M2_JWT_COMPATIBILITY.md": {
+      "densityTier": "low",
+      "score": 0.235
+    },
+    "M2_PASSWORD_COMPATIBILITY.md": {
+      "densityTier": "low",
+      "score": 0.235
+    },
+    "M2_PERFORMANCE_COMPARISON.md": {
+      "densityTier": "low",
+      "score": 0.1225
+    },
+    "M2_READINESS_ASSESSMENT.md": {
+      "densityTier": "low",
+      "score": 0.0325
+    },
+    "M2_SECURITY_EVALUATION.md": {
+      "densityTier": "low",
+      "score": 0.1225
+    },
+    "M2_SESSION_OWNERSHIP.md": {
+      "densityTier": "low",
+      "score": 0.235
+    },
+    "PROGRESS.md": {
+      "densityTier": "low",
+      "score": 0.0325
+    }
+  },
+  "changedFiles": [
+    "docs/migration/API_COMPATIBILITY_MATRIX.md",
+    "docs/migration/M2_AUTHENTICATION_AUTHORIZATION.md",
+    "docs/migration/M2_AUTHORIZATION_POLICY_MATRIX.md",
+    "docs/migration/M2_JWT_COMPATIBILITY.md",
+    "docs/migration/M2_PASSWORD_COMPATIBILITY.md",
+    "docs/migration/M2_PERFORMANCE_COMPARISON.md",
+    "docs/migration/M2_READINESS_ASSESSMENT.md",
+    "docs/migration/M2_SECURITY_EVALUATION.md",
+    "docs/migration/M2_SESSION_OWNERSHIP.md",
+    "docs/migration/PROGRESS.md",
+    "docs/migration/evidence/m2-crypto-probe.py",
+    "docs/migration/evidence/m2-local-results.json"
+  ],
+  "preservedReviewArtifact": "docs/migration/evidence/m2-fee-fixture-review.patch",
+  "validatedInputsSha256": {
+    "backend/uv.lock": "97b54633ed0a154acca2ffa47a30ce9eaca99a24e22b9dbf77ca72b7cfa13350",
+    "server/prisma/schema.prisma": "428ca6fe05e14ebead9f2ac7d4a712b213abf4c264455e4eceb1a0d55eaa2654",
+    "server/tests/feeSecurity.test.ts": "d92cb59c097e7fcc18ffdb8215a8f2fd5169f6aad6dd7f3ec2ec298505908352",
+    "docs/migration/evidence/m2-fee-fixture-review.patch": "da5b849ccc81ee53a5b88f53c81842652bbdbb4e8cd18e3ea42ac6a405206213",
+    ".github/workflows/python-foundation.yml": "f0ec4040a90b69822b52d11d2a6e95438f77a0064f8192155af35f39ecdec0ed"
+  }
+}

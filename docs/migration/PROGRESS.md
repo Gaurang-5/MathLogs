@@ -1,5 +1,9 @@
 # Backend migration progress
 
+## M2A complete - 26 November 2026
+
+M2A was completed in the dedicated `migration/python-backend` worktree after recovery. Local Python and PostgreSQL verification passed again. The original fee failures were reproduced and the corrected fixture passed in a temporary copy. The review patch remains unapplied. Synthetic bcrypt and JWT interoperability passed at the library level. M2B is NO-GO pending Linux CI, authorized staging prerequisite verification and explicit approval. Express retains all existing authentication ownership. [Readiness and reproduction](M2_READINESS_ASSESSMENT.md) · [Actual results](evidence/m2-local-results.json)
+
 ## M1 complete locally - 26 November 2026
 
 The authorized isolated foundation is implemented in `backend/`. Local GO; isolated staging CONDITIONAL GO; M2 CONDITIONAL GO for planning only, with implementation awaiting explicit approval; production NO-GO. Nine foundation tests pass with real PostgreSQL, Ruff/format/mypy pass, and all 38 migrations match the ledger. Four projections (29 columns) are verified; five drift tables are isolated. The original fee suite remains 7 passing/2 failing, with 9/9 in a temporary fixture-corrected control. Frontend diagnostics remain 136 by file/code/message. No deployment or M2 implementation occurred. [M1 report and reproduction](M1_PYTHON_FOUNDATION.md) · [Exact changed-file inventory and evidence](evidence/m1-local-results.json).
