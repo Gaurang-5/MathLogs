@@ -408,6 +408,10 @@ function startServer() {
     });
 
     app.listen(PORT, () => {
+        if (process.env.DISABLE_BACKGROUND_WORKERS === 'true') {
+            secureLogger.info(`MathLogs API listening on ${PORT}; background workers disabled for local integration setup`);
+            return;
+        }
         // Initialize background workers
         emailWorker.start();
         startSuperAdminSessionWorker();

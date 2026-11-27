@@ -7,6 +7,7 @@ import { PlanCards } from '../features/plans/PlanCards';
 import type { BillingCycle, CanonicalPlan } from '../features/plans/types';
 import { buildRazorpayOptions, checkoutSuccessMessage, type CheckoutSession, type RazorpayCheckoutResult } from '../features/billing/checkout';
 import { SubscriptionStatusCard, type SubscriptionStatus } from '../features/billing/SubscriptionStatusCard';
+import { RecoveryCheckout } from '../features/billing/RecoveryCheckout';
 import { reportCheckoutRecoverySignal, type RazorpayFailure } from '../features/billing/recoverySignals';
 
 type InstituteBilling = {
@@ -211,6 +212,7 @@ export default function Billing() {
   return (
     <Layout title="Billing & Subscription">
       <div className="mx-auto max-w-7xl space-y-8 pb-20">
+        <RecoveryCheckout loadProvider={loadRazorpay} onPaid={load} />
         <section className="rounded-[32px] bg-neutral-950 p-7 text-white">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>

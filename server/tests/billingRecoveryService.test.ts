@@ -36,6 +36,18 @@ test('stops a resolved recovery signal', () => {
   }, now).action, 'STOP');
 });
 
+test('an old failure notification cannot authorize outreach', () => {
+  assert.equal(decideBillingRecoveryAction({ kind: 'WEBHOOK_PAYMENT_FAILED', occurredAt: new Date('2026-09-05T09:40:00Z'), providerCheckedAt: new Date('2026-09-05T09:40:00Z'), providerStatus: 'failed', resolvedAt: null }, now).action, 'VERIFY_PAYMENT');
+});
+
+test('authorization is pending money, not a recovered payment', () => {
+  assert.equal(decideBillingRecoveryAction({ kind: 'WEBHOOK_PAYMENT_FAILED', occurredAt: now, providerCheckedAt: now, providerStatus: 'authorized', resolvedAt: null }, now).action, 'WAIT');
+});
+
+test('an unknown provider status never permits outreach', () => {
+  assert.equal(decideBillingRecoveryAction({ kind: 'WEBHOOK_PAYMENT_FAILED', occurredAt: now, providerCheckedAt: now, providerStatus: 'mystery', resolvedAt: null }, now).action, 'VERIFY_PAYMENT');
+});
+
 test('records duplicate signals idempotently', async () => {
   const calls: unknown[] = [];
   const db = { billingRecoverySignal: { upsert: async (args: unknown) => { calls.push(args); return { id: 'signal-1' }; } } };

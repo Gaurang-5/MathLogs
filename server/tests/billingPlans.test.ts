@@ -86,3 +86,11 @@ test('checkout accepts only canonical plan/cycle pairs and fixed lifetime credit
   assert.throws(() => resolveCheckoutProduct('QUIZ', 'ONE_TIME'), /INVALID_PLAN_CYCLE/);
   assert.throws(() => resolveCheckoutProduct('quiz_credits_12', undefined), /INVALID_CREDIT_PACK/);
 });
+
+test('uses Razorpay header identity and bounded technical failure metadata', () => {
+  const event = sanitizeBillingWebhook({event:'payment.failed',payload:{payment:{entity:{id:'pay1',order_id:'order1',error_reason:'gateway_technical_error',error_source:'gateway',method:'upi',error_description:'x'.repeat(900),contact:'private'}}}},'header-event');
+  assert.equal(event.providerEventId,'header-event');assert.equal(event.errorReason,'gateway_technical_error');assert.equal(event.failureDescription?.length,500);
+  assert.equal(JSON.stringify(event).includes('private'),false);
+  const signal = buildWebhookRecoverySignal(event,{id:'bill1',instituteId:'i1',providerOrderId:'order1'});
+  assert.deepEqual(signal.metadata,{errorReason:'gateway_technical_error',errorSource:'gateway',method:'upi'});
+});

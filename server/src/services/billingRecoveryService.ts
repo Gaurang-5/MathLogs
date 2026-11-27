@@ -40,19 +40,20 @@ function clock(date: Date) {
 }
 
 export function decideBillingRecoveryAction(signal: SignalState, now = new Date()): { action: BillingRecoveryAction; allowed: boolean; reason: string } {
-  if (signal.resolvedAt || ['paid', 'captured', 'authorized'].includes(String(signal.providerStatus).toLowerCase())) {
+  if (signal.resolvedAt || ['paid', 'captured'].includes(String(signal.providerStatus).toLowerCase())) {
     return { action: 'STOP', allowed: false, reason: 'Payment is already resolved' };
   }
-  if (signal.kind === 'WEBHOOK_PAYMENT_FAILED') {
-    return { action: 'WHATSAPP', allowed: true, reason: 'Razorpay confirmed the payment failure' };
+  if (['authorized', 'pending', 'partially_paid'].includes(String(signal.providerStatus).toLowerCase())) {
+    return { action: 'WAIT', allowed: false, reason: 'Payment is processing or partially paid; reconcile before outreach' };
   }
   const graceEndsAt = new Date(signal.occurredAt.getTime() + 10 * 60_000);
-  if (now < graceEndsAt) {
+  if (signal.kind !== 'WEBHOOK_PAYMENT_FAILED' && now < graceEndsAt) {
     return { action: 'WAIT', allowed: false, reason: `Checkout grace period ends at ${clock(graceEndsAt)}` };
   }
-  if (!signal.providerCheckedAt) {
+  if (!signal.providerCheckedAt || now.getTime() - signal.providerCheckedAt.getTime() > 60_000 || !['created', 'attempted', 'failed'].includes(String(signal.providerStatus))) {
     return { action: 'VERIFY_PAYMENT', allowed: false, reason: 'Verify the Razorpay order before contacting the customer' };
   }
+  if (signal.kind === 'WEBHOOK_PAYMENT_FAILED') return { action: 'WHATSAPP', allowed: true, reason: 'Razorpay confirmed the payment failure' };
   return { action: 'WHATSAPP', allowed: true, reason: `Razorpay order remains ${signal.providerStatus || 'unpaid'}` };
 }
 

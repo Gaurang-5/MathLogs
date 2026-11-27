@@ -60,7 +60,10 @@ export function verifyRazorpaySignature(providerOrderId: string, providerPayment
 
 export async function fulfillStoredBillingPayment(paymentId: string, providerPaymentId: string, providerSignature?: string) {
     const payment = await prisma.billingPayment.findUniqueOrThrow({ where: { id: paymentId } });
-    if (payment.providerPaymentId === providerPaymentId && ['COMPLETED', 'CREDITED'].includes(payment.status)) return payment;
+    if (payment.providerPaymentId === providerPaymentId && ['COMPLETED', 'CREDITED'].includes(payment.status)) {
+        await resolveBillingRecoverySignals({ providerOrderId: payment.providerOrderId, resolution: 'PAYMENT_CONFIRMED' }, prisma as any);
+        return payment;
+    }
     const staleBefore = new Date(Date.now() - 2 * 60_000);
     const fulfillmentAnchor = payment.capturedAt ?? new Date();
     const claimed = await prisma.billingPayment.updateMany({

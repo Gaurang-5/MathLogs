@@ -23,6 +23,7 @@ export type SanitizedBillingWebhook = {
   occurredAt: string | null;
   amount: number | null;
   currency: string | null;
+  failureCode?: string; failureDescription?: string; errorReason?: string; errorSource?: string; method?: string;
 };
 
 export function verifyBillingWebhookSignature(rawBody: Buffer, signature: string, secret: string): boolean {
@@ -32,11 +33,11 @@ export function verifyBillingWebhookSignature(rawBody: Buffer, signature: string
   return supplied.length === expected.length && crypto.timingSafeEqual(supplied, expected);
 }
 
-export function sanitizeBillingWebhook(body: any): SanitizedBillingWebhook {
+export function sanitizeBillingWebhook(body: any, headerEventId?: string): SanitizedBillingWebhook {
   const payment = body?.payload?.payment?.entity ?? {};
   const subscription = body?.payload?.subscription?.entity ?? {};
   return {
-    providerEventId: String(body?.id ?? ''),
+    providerEventId: String(headerEventId || body?.id || '').slice(0, 200),
     eventType: String(body?.event ?? ''),
     paymentId: payment.id ? String(payment.id) : null,
     orderId: payment.order_id ? String(payment.order_id) : null,
@@ -48,7 +49,12 @@ export function sanitizeBillingWebhook(body: any): SanitizedBillingWebhook {
     chargeAt: parseSeconds(subscription.charge_at)?.toISOString() ?? null,
     occurredAt: parseSeconds(body?.created_at)?.toISOString() ?? null,
     amount: Number.isFinite(Number(payment.amount)) ? Number(payment.amount) : null,
-    currency: payment.currency ? String(payment.currency) : null
+    currency: payment.currency ? String(payment.currency) : null,
+    ...(payment.error_code ? { failureCode: String(payment.error_code).slice(0,120) } : {}),
+    ...(payment.error_description ? { failureDescription: String(payment.error_description).slice(0,500) } : {}),
+    ...(payment.error_reason ? { errorReason: String(payment.error_reason).slice(0,120) } : {}),
+    ...(payment.error_source ? { errorSource: String(payment.error_source).slice(0,80) } : {}),
+    ...(payment.method ? { method: String(payment.method).slice(0,40) } : {})
   };
 }
 
@@ -63,7 +69,10 @@ export function buildWebhookRecoverySignal(event: SanitizedBillingWebhook, payme
     dedupeKey: `razorpay:${event.providerEventId}`,
     occurredAt,
     providerCheckedAt: occurredAt,
-    providerStatus: 'failed'
+    providerStatus: 'failed',
+    ...(event.failureCode ? {failureCode:event.failureCode} : {}),
+    ...(event.failureDescription ? {failureDescription:event.failureDescription} : {}),
+    ...((event.errorReason || event.errorSource || event.method) ? {metadata:{errorReason:event.errorReason||null,errorSource:event.errorSource||null,method:event.method||null}} : {})
   };
 }
 
@@ -84,7 +93,7 @@ export async function handleRazorpayBillingWebhook(req: Request, res: Response) 
   let body: any;
   try { body = JSON.parse(rawBody.toString('utf8')); }
   catch { return res.status(400).json({ success: false, error: 'INVALID_WEBHOOK_BODY' }); }
-  const event = sanitizeBillingWebhook(body);
+  const event = sanitizeBillingWebhook(body, req.get('X-Razorpay-Event-Id'));
   if (!event.providerEventId || !event.eventType) return res.status(400).json({ success: false, error: 'INVALID_WEBHOOK_EVENT' });
 
   let stored;
@@ -229,14 +238,16 @@ export async function handleRazorpayBillingWebhook(req: Request, res: Response) 
     // 2. Fallback / One-time payment handling
     const payment = event.orderId ? await prisma.billingPayment.findUnique({ where: { providerOrderId: event.orderId } }) : null;
     if (event.eventType === 'payment.failed' && payment) {
+      if (event.amount !== payment.amountPaise || event.currency !== 'INR') throw new Error('PAYMENT_BINDING_MISMATCH');
       const failed = await prisma.$transaction(async tx => {
         await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${payment.id}))`;
         const current = await tx.billingPayment.findUniqueOrThrow({ where: { id: payment.id } });
+        if (!['PENDING','PAYMENT_FAILED'].includes(current.status)) return { count: 0 };
+        await recordBillingRecoverySignal(buildWebhookRecoverySignal(event, payment), tx as any);
         if (current.status !== 'PENDING' || (current.providerPaymentId && current.providerPaymentId !== event.paymentId)) return { count: 0 };
         return tx.billingPayment.updateMany({ where: { id: payment.id, status: 'PENDING' }, data: { status: 'PAYMENT_FAILED', providerPaymentId: event.paymentId, verificationFailedAt: new Date() } });
       });
       if (failed.count === 1) {
-        await recordBillingRecoverySignal(buildWebhookRecoverySignal(event, payment), prisma as any);
         await scheduleLifecycleNotifications({ instituteId: payment.instituteId, event: 'PAYMENT_FAILED', effectiveAt: new Date(), reference: `payment:${payment.id}` }).catch(() => undefined);
       }
     } else if (['payment.captured', 'order.paid'].includes(event.eventType) && payment && event.paymentId) {

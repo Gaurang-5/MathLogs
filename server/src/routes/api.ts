@@ -30,7 +30,7 @@ import { getPublicPlanCatalogue } from '../controllers/planCatalogController';
 import { monthCoverageHandlers } from '../controllers/monthCoverageController';
 import { deleteEmptyStudentController, endEnrollmentController, enrollExistingStudentController, getDeletionEligibilityController, previewEnrollmentFeesController, resendEnrollmentNotificationController, retryEnrollmentNotificationController, searchEnrollmentCandidatesController } from '../controllers/enrollmentController';
 import { listIdentityReviews, resolveIdentityReview } from '../controllers/identityReviewController';
-import { getRecoveryBootstrap, recordRecoverySignal, verifyRecoveryCase } from '../controllers/recoveryIntegrationController';
+import { getRecoveryBootstrap, recordRecoverySignal, verifyRecoveryCase, resumeRecoveryCheckout, sendRecoveryReminder } from '../controllers/recoveryIntegrationController';
 
 const router = Router();
 const requireCurrentDueFeeMode = requireCoachingFeeMode('CURRENT_DUE_BASED');
@@ -49,6 +49,8 @@ router.patch('/communication-preferences', authenticateToken as any, updateOwnPr
 router.get('/integrations/recovery/bootstrap', authenticateToken as any, getRecoveryBootstrap as any);
 router.post('/integrations/recovery/signals', authenticateToken as any, recordRecoverySignal as any);
 router.post('/integrations/recovery/cases/:id/verify', authenticateToken as any, verifyRecoveryCase as any);
+router.post('/integrations/recovery/cases/:id/reminder', authenticateToken as any, sendRecoveryReminder as any);
+router.post('/integrations/recovery/cases/:id/checkout', authenticateToken as any, resumeRecoveryCheckout as any);
 
 const legacySuperAdminRouteRemoved = (_req: any, res: any) =>
     res.status(404).json({ success: false, error: 'LEGACY_SUPERADMIN_ROUTE_REMOVED' });

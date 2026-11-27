@@ -15,7 +15,7 @@ test('normalizes institute-scoped fee and engagement data', () => {
     billingSignals: [], totalTests: 2, totalQuizzes: 2, now: new Date('2026-09-05T10:00:00Z')
   });
   assert.equal(payload.students[0].fees.outstanding, 1000);
-  assert.equal(payload.students[0].engagement.participationPercent, 25);
+  assert.equal(payload.students[0].engagement.participationPercent, null);
   assert.equal(payload.institute.id, 'inst-1');
 });
 

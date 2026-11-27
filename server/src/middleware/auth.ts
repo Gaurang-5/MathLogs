@@ -54,7 +54,8 @@ function isMarketplaceOnlyAllowedRequest(req: Request): boolean {
     const path = req.originalUrl.split('?')[0].replace(/\/$/, '');
     const method = req.method.toUpperCase();
 
-    if (path.startsWith('/api/integrations/recovery/')) return method === 'GET' || method === 'POST';
+    if (path === '/api/integrations/recovery/bootstrap') return method === 'GET';
+    if (path === '/api/integrations/recovery/signals' || /^\/api\/integrations\/recovery\/cases\/[^/]+\/(verify|checkout)$/.test(path)) return method === 'POST';
 
     if (path === '/api/marketplace/admin/profile') {
         return method === 'GET' || method === 'PUT';
