@@ -6,7 +6,7 @@ import { studentLoginLimiter, quizActivityLimiter, studentPortalLimiter } from '
 
 import { studentLearningRoutes } from './learningLibraryRoutes';
 import assessmentDeliveryRoutes from './assessmentDeliveryRoutes';
-import { assessmentDeliveryEnabled } from '../services/assessmentDeliveryContract';
+import { assessmentDeliveryEnabled, DeliveryError } from '../services/assessmentDeliveryContract';
 
 const router = express.Router();
 
@@ -27,7 +27,13 @@ router.post('/logout', async (req, res) => {
     try {
         await revokeLearnerSession(prisma, learnerSessionClaims(req.headers.authorization));
         res.status(204).end();
-    } catch { res.status(401).json({ code: 'UNAUTHORIZED' }); }
+    } catch (error) {
+        if (error instanceof DeliveryError && error.status === 401) {
+            res.status(401).json({ code: 'UNAUTHORIZED' });
+        } else {
+            res.status(503).json({ code: 'SESSION_UNAVAILABLE' });
+        }
+    }
 });
 router.get('/dashboard', getStudentDashboard);
 router.get('/quizzes', getStudentQuizzes);

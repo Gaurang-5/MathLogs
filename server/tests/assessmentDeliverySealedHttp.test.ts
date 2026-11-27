@@ -172,10 +172,38 @@ test('composed sealed reader protects recovery and selected-form visuals on priv
         }
         assert.deepEqual(reads.calls, beforeRevocation);
         await db.enrollment.update({ where: { id: `${key}-enrollment` }, data: { status: 'ACTIVE', endedAt: null } });
-        const logout = await fetch(`http://127.0.0.1:${address.port}/api/student-portal/logout`, {
+        const logoutUrl = `http://127.0.0.1:${address.port}/api/student-portal/logout`;
+        // Fail the actual UPDATE after the route's admission SELECT has succeeded.
+        // Scope the fixture trigger so other concurrent session tests are unaffected.
+        await db.$executeRaw`CREATE FUNCTION m2_fixture_revoke_failure() RETURNS trigger AS $$
+            BEGIN
+                IF OLD."studentId" LIKE 'sealed-http-%' AND NEW."revokedAt" IS NOT NULL THEN
+                    RAISE EXCEPTION 'synthetic revocation persistence failure' USING ERRCODE = '40001';
+                END IF;
+                RETURN NEW;
+            END;
+        $$ LANGUAGE plpgsql`;
+        try {
+            await db.$executeRaw`CREATE TRIGGER m2_fixture_revoke_failure
+                BEFORE UPDATE ON "StudentPortalSession" FOR EACH ROW
+                EXECUTE FUNCTION m2_fixture_revoke_failure()`;
+            const failedLogout = await fetch(logoutUrl, { method: 'POST', headers });
+            assert.equal(failedLogout.status, 503);
+            assert.deepEqual(await failedLogout.json(), { code: 'SESSION_UNAVAILABLE' });
+            assert.equal(failedLogout.headers.get('cache-control'), 'no-store');
+            // The failure was not revocation: the same bearer remains valid until retry.
+            const stillAdmitted = await request(receiptPath);
+            assert.equal(stillAdmitted.status, 200);
+            assert.deepEqual(await stillAdmitted.json(), receipt);
+        } finally {
+            await db.$executeRaw`DROP TRIGGER IF EXISTS m2_fixture_revoke_failure ON "StudentPortalSession"`;
+            await db.$executeRaw`DROP FUNCTION m2_fixture_revoke_failure()`;
+        }
+        const logout = await fetch(logoutUrl, {
             method: 'POST', headers,
         });
         assert.equal(logout.status, 204);
+        assert.equal((await fetch(logoutUrl, { method: 'POST', headers })).status, 401);
         for (const path of ['/current', recoverPath, receiptPath, `${visualPath}/${selected.asset.id}`]) {
             assert.equal((await request(path)).status, 401);
         }
