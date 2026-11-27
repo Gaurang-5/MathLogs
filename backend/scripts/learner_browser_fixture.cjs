@@ -4,31 +4,49 @@ const path = require('node:path');
 const readline = require('node:readline/promises');
 const { pathToFileURL } = require('node:url');
 
-async function main() {
-    const input = readline.createInterface({ input: process.stdin });
-    const lines = input[Symbol.asyncIterator]();
-    const { express, slug, quiz, expiredBearer, phone, diagram, playwright, chromium, inTabExpiry, recoveryCases } = JSON.parse((await lines.next()).value);
+async function withLearnerBrowser({ express, playwright, chromium, recovery, pinned = false }, scenario) {
     const api = new URL(express);
     assert(api.protocol === 'http:' && api.hostname === '127.0.0.1' && !api.username && !api.password);
-    assert(/^fixture-m2-[a-z0-9-]+$/.test(slug));
     const root = path.resolve(__dirname, '../../client');
     const { createServer } = await import(pathToFileURL(path.join(root, 'node_modules/vite/dist/node/index.js')));
-    const web = await createServer({ root, define: { 'import.meta.env.VITE_LEARNER_QUIZ_RECOVERY': JSON.stringify(String(inTabExpiry)) },
-        server: { host: '127.0.0.1', port: 0,
+    const web = await createServer({ root, envFile: false, define: {
+        'import.meta.env.VITE_LEARNER_QUIZ_RECOVERY': JSON.stringify(String(recovery)),
+        'import.meta.env.VITE_PINNED_QUIZ_DELIVERY': JSON.stringify(String(pinned)),
+    },
+        server: { host: '127.0.0.1', port: 0, ws: false,
         proxy: { '/api': { target: api.origin, changeOrigin: true }, '/s/': { target: api.origin } } } });
     try {
         await web.listen();
-        const origin = `http://127.0.0.1:${web.httpServer.address().port}`;
+        const address = web.httpServer.address();
+        assert(address && typeof address === 'object' && address.address === '127.0.0.1');
+        const origin = `http://127.0.0.1:${address.port}`;
         const browser = await require(playwright).chromium.launch({ executablePath: chromium, headless: true });
         try {
             const context = await browser.newContext({ serviceWorkers: 'block' });
             const report = { externalRequestsBlocked: 0 };
+            if (pinned) context.setDefaultTimeout(10_000);
             await context.route('**/*', async route => {
                 const url = new URL(route.request().url());
                 if (url.origin === origin || url.protocol === 'data:') return route.continue();
                 report.externalRequestsBlocked++;
                 return route.abort();
             });
+            return await scenario(context, origin, report);
+        } finally {
+            await browser.close();
+        }
+    } finally {
+        await web.close();
+    }
+}
+
+async function main() {
+    const input = readline.createInterface({ input: process.stdin });
+    const lines = input[Symbol.asyncIterator]();
+    const { express, slug, quiz, expiredBearer, phone, diagram, playwright, chromium, inTabExpiry, recoveryCases } = JSON.parse((await lines.next()).value);
+    assert(/^fixture-m2-[a-z0-9-]+$/.test(slug));
+    try {
+        await withLearnerBrowser({ express, playwright, chromium, recovery: inTabExpiry }, async (context, origin, report) => {
             const page = await context.newPage();
             const rootUrl = `${origin}/${slug}/student`;
             const attemptUrl = `${rootUrl}/quiz/${quiz}`;
@@ -160,13 +178,13 @@ async function main() {
             assert.equal(report.duplicateSubmitHttp, 400);
             assert.equal(report.recoveredResultHttp, 200);
             process.stdout.write(`M2_BROWSER_RESULT=${JSON.stringify(report)}\n`);
-        } finally {
-            await browser.close();
-        }
+        });
     } finally {
-        await web.close();
         input.close();
     }
 }
 
-main().catch(err => { console.error(err.name + ': ' + err.message.split('\n')[0]); process.exitCode = 1; });
+module.exports = { withLearnerBrowser };
+if (require.main === module) {
+    main().catch(err => { console.error(err.name + ': ' + err.message.split('\n')[0]); process.exitCode = 1; });
+}
