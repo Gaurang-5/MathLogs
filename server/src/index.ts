@@ -24,6 +24,8 @@ import { runLifecycleSweep } from './services/subscriptionLifecycleService';
 import { handleRazorpayBillingWebhook } from './controllers/billingWebhookController';
 import { dispatchDuePlanNotifications } from './services/planNotificationService';
 import { planSubscriptionReconciliationService } from './services/planSubscriptionReconciliationService';
+import { createAssessmentDelivery, type AssessmentDeliveryPins } from './services/assessmentDeliveryService';
+import { assessmentDeliveryEnabled } from './services/assessmentDeliveryContract';
 
 
 
@@ -57,8 +59,9 @@ const PRODUCTION_ORIGINS = new Set([
     'https://www.mathlogs.in',
 ]);
 
-export function createApp() {
+export function createApp(options: { assessmentDeliveryPins?: AssessmentDeliveryPins } = {}) {
     const app = express();
+    app.locals.assessmentDeliveryPins = options.assessmentDeliveryPins;
 
     if (process.env.NODE_ENV !== 'test') {
         initializeSentry();
@@ -114,7 +117,7 @@ export function createApp() {
         },
         credentials: true,
         methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
-        allowedHeaders: ['Content-Type', 'Authorization', 'X-Correlation-Id', 'X-Superadmin-Challenge', 'Idempotency-Key', 'If-Match'],
+        allowedHeaders: ['Content-Type', 'Authorization', 'X-Correlation-Id', 'X-Superadmin-Challenge', 'Idempotency-Key', 'If-Match', 'X-Assessment-Writer'],
         exposedHeaders: ['Content-Disposition', 'X-Correlation-Id', 'ETag'],
         maxAge: 86400
     }));
@@ -412,6 +415,26 @@ function startServer() {
     });
 
     app.listen(PORT, () => {
+        const pins = app.locals.assessmentDeliveryPins as AssessmentDeliveryPins | undefined;
+        if (assessmentDeliveryEnabled() && pins && process.env.NODE_ENV !== 'test') {
+            const delivery = createAssessmentDelivery(prisma, pins);
+            let cursor: { deadline: Date; id: string } | undefined;
+            let running = false;
+            const expiryTimer = setInterval(async () => {
+                if (running) return;
+                running = true;
+                try {
+                    const progress = await delivery.expireBatch(cursor);
+                    cursor = progress.next;
+                    if (progress.missing) secureLogger.warn('Assessment expiry skipped unavailable pinned content');
+                } catch {
+                    secureLogger.error('Assessment expiry sweep failed');
+                } finally {
+                    running = false;
+                }
+            }, 30_000);
+            expiryTimer.unref();
+        }
         startLibraryRetention();
         startYouTubeFixtureWorker();
         // Initialize background workers

@@ -1,6 +1,7 @@
 import { readTokenPayload } from '../../utils/auth';
 
-export const learnerQuizRecoveryEnabled = import.meta.env.VITE_LEARNER_QUIZ_RECOVERY === 'true';
+export const learnerQuizRecoveryEnabled = import.meta.env.VITE_LEARNER_QUIZ_RECOVERY === 'true' ||
+    import.meta.env.VITE_PINNED_QUIZ_DELIVERY === 'true';
 
 export interface QuizReauthentication {
     quizId: string;

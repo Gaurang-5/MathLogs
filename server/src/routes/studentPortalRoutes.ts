@@ -3,12 +3,15 @@ import { loginStudent, verifyStudentLoginOtp, selectStudentAccount, lookupPublic
 import { studentLoginLimiter, quizActivityLimiter, studentPortalLimiter } from '../middleware/security';
 
 import { studentLearningRoutes } from './learningLibraryRoutes';
+import assessmentDeliveryRoutes from './assessmentDeliveryRoutes';
+import { assessmentDeliveryEnabled } from '../services/assessmentDeliveryContract';
 
 const router = express.Router();
 
 // Apply general limiter to all student portal routes
 router.use(studentPortalLimiter);
 router.use('/intelligence/v1', studentLearningRoutes);
+if (assessmentDeliveryEnabled()) router.use(assessmentDeliveryRoutes);
 
 router.get('/branding/:slug', getInstituteBranding); // public — no auth
 router.get('/quizzes/:id/info-public', getPublicQuizInfo); // public

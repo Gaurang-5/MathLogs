@@ -10,6 +10,10 @@ import {
     learnerQuizRecoveryEnabled, learnerTokenExpired, matchesQuizLearner, quizReauthentication, readQuizReauthentication,
 } from '../../features/student-portal/quizReauthentication';
 import {
+    pinnedQuizDeliveryEnabled, type PinnedReceipt, type PinnedWriteVersion,
+} from '../../features/student-portal/pinnedQuizDelivery';
+import { PinnedQuizVisual } from '../../features/student-portal/PinnedQuizVisual';
+import {
     AlertTriangle,
     ArrowLeft,
     ArrowRight,
@@ -43,6 +47,9 @@ interface QuizQuestion {
     allowMultiple?: boolean;
     imageUrl?: string;
     figureUrl?: string;
+    optionIds?: string[];
+    responseKind?: 'single' | 'multiple' | 'text';
+    visuals?: { id: string; alt: string }[];
 }
 interface Quiz {
     id: string;
@@ -63,6 +70,9 @@ interface Submission {
     deadlineAt?: string;
     submittedAt: string | null;
     cheatingWarnings?: number;
+    answerRevision?: number;
+    writerGeneration?: number;
+    canWrite?: boolean;
 }
 interface QuizResult {
     id: string;
@@ -84,6 +94,7 @@ interface QuizResult {
 }
 type QState = 'unanswered' | 'answered' | 'skipped' | 'active';
 type AnswerValue = string | string[];
+type AttemptResponse = { quiz: Quiz; submission: Submission | null; deliveryVersion?: 1 | null; receipt?: PinnedReceipt | null; serverNow?: string };
 
 function parseAnswerList(value: unknown): string[] {
     if (Array.isArray(value)) return value.filter((item): item is string => typeof item === 'string');
@@ -178,6 +189,8 @@ export default function TakeQuiz() {
     const [submission, setSubmission] = useState<Submission | null>(null);
     const [studentData, setStudentData] = useState<{ name: string; phone: string } | null>(null);
     const [result, setResult] = useState<QuizResult | null>(null);
+    const [receipt, setReceipt] = useState<PinnedReceipt | null>(null);
+    const [pinned, setPinned] = useState(false);
     const [answers, setAnswers] = useState<Record<string, AnswerValue>>({});
     const [visited, setVisited] = useState<Set<string>>(new Set());
     const [currentIndex, setCurrentIndex] = useState(0);
@@ -254,6 +267,9 @@ export default function TakeQuiz() {
     const lastEventTimeRef = useRef<number>(0);
     const isUnloadingRef = useRef(false);
     const reauthenticationNeeded = useRef(false);
+    const pinnedSave = useRef<{ operationId: string; answers: Record<string, AnswerValue>; serialized: string; revision: number; generation: number } | null>(null);
+    const pinnedSubmit = useRef<{ operationId: string; revision: number; generation: number } | null>(null);
+    const clockOffsetMs = useRef(0);
 
     // Stable ref for submitQuiz — breaks dep cycle with countdown effect
     const submitQuizRef = useRef<(auto?: boolean) => Promise<void>>(() => Promise.resolve());
@@ -262,6 +278,9 @@ export default function TakeQuiz() {
     const [openedToken] = useState(storedToken);
     const token = learnerQuizRecoveryEnabled ? openedToken : storedToken;
     const headers = useMemo(() => ({ Authorization: `Bearer ${token}` }), [token]);
+    const assessmentPath = `/api/student-portal/quizzes/${encodeURIComponent(quizId ?? '')}/attempts`;
+    const [tabWriterKey] = useState(() => pinnedQuizDeliveryEnabled ? crypto.randomUUID() : '');
+    const keyForAttempt = useCallback(() => tabWriterKey, [tabWriterKey]);
 
     const goBack = useCallback(() => navigate(`/${instituteSlug}/student/dashboard`), [instituteSlug, navigate]);
     const attemptId = submission?.id ?? recovery?.attemptId;
@@ -277,9 +296,27 @@ export default function TakeQuiz() {
     const handleUnauthorized = useCallback((error: unknown) =>
         axios.isAxiosError(error) && error.response?.status === 401 && reauthenticate(), [reauthenticate]);
 
+    const applyPinnedAttempt = (data: AttemptResponse) => {
+        setPinned(true);
+        if (data.serverNow) clockOffsetMs.current = Date.parse(data.serverNow) - Date.now();
+        if (data.receipt) {
+            setReceipt(data.receipt);
+            setPhase('result');
+        }
+    };
+
     const loadResult = useCallback(async () => {
         if (!quizId || !token || reauthenticationNeeded.current) return false;
         try {
+            if (pinned && attemptId) {
+                const { data } = await axios.get<AttemptResponse>(`${assessmentPath}/${encodeURIComponent(attemptId)}/recover`,
+                    { headers: { ...headers, 'X-Assessment-Writer': keyForAttempt() } });
+                if (reauthenticationNeeded.current || data.submission?.id !== attemptId || !data.receipt) return false;
+                setReceipt(data.receipt);
+                setPhase('result');
+                localStorage.removeItem(`student_quiz_draft_${attemptId}`);
+                return true;
+            }
             const r = await axios.get<QuizResult>(`/api/student-portal/quizzes/${quizId}/result`, { headers });
             if (reauthenticationNeeded.current) return false;
             if (recovery && r.data.id !== recovery.attemptId) {
@@ -291,27 +328,85 @@ export default function TakeQuiz() {
             if (attemptId) localStorage.removeItem(`student_quiz_draft_${attemptId}`);
             return true;
         } catch (error) { return handleUnauthorized(error); }
-    }, [attemptId, handleUnauthorized, headers, quizId, recovery, token]);
+    }, [assessmentPath, attemptId, handleUnauthorized, headers, keyForAttempt, pinned, quizId, recovery, token]);
 
     const autosave = useCallback(async () => {
-        if (!quizId || !token || reauthenticationNeeded.current || submittedRef.current || autosaveFlying.current) return;
+        if (!quizId || !token || reauthenticationNeeded.current || submittedRef.current || autosaveFlying.current) return null;
         const s = JSON.stringify(answersRef.current);
-        if (s === lastSavedRef.current) return;
+        if (pinned) {
+            if (!submission?.canWrite || submission.answerRevision === undefined || submission.writerGeneration === undefined) return null;
+            if (!pinnedSave.current && s === lastSavedRef.current) {
+                return { answerRevision: submission.answerRevision, writerGeneration: submission.writerGeneration };
+            }
+            const pending = pinnedSave.current ?? { operationId: crypto.randomUUID(), serialized: s,
+                answers: answersRef.current, revision: submission.answerRevision, generation: submission.writerGeneration };
+            pinnedSave.current = pending;
+            autosaveFlying.current = true;
+            try {
+                const { data } = await axios.post<PinnedWriteVersion>(`${assessmentPath}/${encodeURIComponent(submission.id)}/operations`, {
+                    kind: 'answers', operationId: pending.operationId, answers: pending.answers,
+                    revision: pending.revision, generation: pending.generation, writerKey: keyForAttempt(),
+                }, { headers });
+                lastSavedRef.current = pending.serialized;
+                pinnedSave.current = null;
+                setSubmission(current => current && { ...current, ...data });
+                return JSON.stringify(answersRef.current) === pending.serialized ? data : null;
+            } catch (error) {
+                if (!handleUnauthorized(error) && axios.isAxiosError(error) &&
+                    ['ATTEMPT_WRITER_CONFLICT', 'ANSWER_REVISION_CONFLICT'].includes(error.response?.data?.code)) {
+                    setSubmission(current => current && { ...current, canWrite: false });
+                    toast.error('This tab needs to take over before it can save answers.');
+                }
+                return null;
+            } finally { autosaveFlying.current = false; }
+        }
+        if (s === lastSavedRef.current) return null;
         autosaveFlying.current = true;
         try {
             await axios.patch(`/api/student-portal/quizzes/${quizId}/autosave`, { answers: answersRef.current }, { headers });
             lastSavedRef.current = s;
         } catch (error) { handleUnauthorized(error); } finally { autosaveFlying.current = false; }
-    }, [handleUnauthorized, headers, quizId, token]);
+        return null;
+    }, [assessmentPath, handleUnauthorized, headers, keyForAttempt, pinned, quizId, submission, token]);
+
+    const takeOverAttempt = async () => {
+        if (!pinned || !submission || submission.writerGeneration === undefined || autosaveFlying.current) return;
+        try {
+            const path = `${assessmentPath}/${encodeURIComponent(submission.id)}`;
+            await axios.post(`${path}/operations`, { kind: 'takeover', operationId: crypto.randomUUID(),
+                writerKey: keyForAttempt(), generation: submission.writerGeneration }, { headers });
+            const { data } = await axios.get<AttemptResponse>(`${path}/recover`, {
+                headers: { ...headers, 'X-Assessment-Writer': keyForAttempt() },
+            });
+            if (data.submission?.id !== submission.id) return;
+            const accepted = data.submission.autoSavedAnswers ?? {};
+            pinnedSave.current = null;
+            pinnedSubmit.current = null;
+            lastSavedRef.current = JSON.stringify(accepted);
+            answersRef.current = accepted;
+            setAnswers(accepted);
+            setSubmission(data.submission);
+        } catch (error) {
+            if (!handleUnauthorized(error)) toast.error('Could not take over this attempt. Reopen the quiz and try again.');
+        }
+    };
 
     const logCheat = useCallback(async (type: string) => {
         if (!quizId || !token || reauthenticationNeeded.current || submittedRef.current) return warnCount + 1;
         try {
+            if (pinned) {
+                if (!submission?.canWrite || submission.writerGeneration === undefined) return warnCount;
+                const r = await axios.post<{ warningCount: number }>(`${assessmentPath}/${encodeURIComponent(submission.id)}/operations`, {
+                    kind: 'integrity', operationId: crypto.randomUUID(), writerKey: keyForAttempt(),
+                    generation: submission.writerGeneration, eventType: type,
+                }, { headers });
+                return r.data.warningCount;
+            }
             const r = await axios.post<{ warningCount: number; isLocked: boolean }>(
                 `/api/student-portal/quizzes/${quizId}/cheating-events`, { eventType: type }, { headers });
             return r.data.warningCount;
         } catch (error) { return handleUnauthorized(error) ? warnCount : warnCount + 1; }
-    }, [handleUnauthorized, headers, quizId, token, warnCount]);
+    }, [assessmentPath, handleUnauthorized, headers, keyForAttempt, pinned, quizId, submission, token, warnCount]);
 
     const triggerMask = useCallback(async (reason: string) => {
         if (reauthenticationNeeded.current || submittedRef.current || phase !== 'quiz') return;
@@ -344,6 +439,34 @@ export default function TakeQuiz() {
     // submitQuiz — guards via refs so it never needs to change identity
     const submitQuiz = useCallback(async (auto = false) => {
         if (!quizId || !token || reauthenticationNeeded.current || submittingRef.current || submittedRef.current) return;
+        if (pinned && submission) {
+            submittingRef.current = true;
+            setSubmitting(true);
+            try {
+                const version = auto ? null : pinnedSubmit.current ? null : await autosave();
+                if (!auto && !version && !pinnedSubmit.current) {
+                    if (!reauthenticationNeeded.current) toast.error('Your answers were not acknowledged. Try again before the deadline.');
+                    return;
+                }
+                if (!auto && !pinnedSubmit.current && version) pinnedSubmit.current = {
+                    operationId: crypto.randomUUID(), revision: version.answerRevision, generation: version.writerGeneration,
+                };
+                const operation = auto ? { kind: 'deadline' } : { kind: 'submit', ...pinnedSubmit.current, writerKey: keyForAttempt() };
+                const { data } = await axios.post<{ receipt: PinnedReceipt }>(`${assessmentPath}/${encodeURIComponent(submission.id)}/operations`,
+                    operation, { headers });
+                if (reauthenticationNeeded.current || data.receipt.attemptId !== submission.id) return;
+                submittedRef.current = true;
+                localStorage.removeItem(`student_quiz_draft_${submission.id}`);
+                setReceipt(data.receipt);
+                setPhase('result');
+            } catch (error) {
+                if (!handleUnauthorized(error) && !(await loadResult())) toast.error('Could not confirm submission. Check your connection and try again.');
+            } finally {
+                submittingRef.current = false;
+                setSubmitting(false);
+            }
+            return;
+        }
         submittedRef.current = true;
         submittingRef.current = true;
         setSubmitting(true);
@@ -370,7 +493,7 @@ export default function TakeQuiz() {
         } finally {
             setSubmitting(false);
         }
-    }, [handleUnauthorized, headers, loadResult, quizId, submission?.id, token]);
+    }, [assessmentPath, autosave, handleUnauthorized, headers, keyForAttempt, loadResult, pinned, quizId, submission, token]);
 
     // Keep ref in sync with the latest submitQuiz
     useEffect(() => { submitQuizRef.current = submitQuiz; }, [submitQuiz]);
@@ -414,19 +537,27 @@ export default function TakeQuiz() {
 
         setStartingAttempt(true);
         try {
-            const r = await axios.post<{ quiz: Quiz; submission: Submission; student?: { name: string; phone: string } }>(
-                `/api/student-portal/quizzes/${quizId}/start`,
-                { preview: false },
-                { headers }
+            const r = await axios.post<AttemptResponse & { student?: { name: string; phone: string } }>(
+                pinned ? `${assessmentPath}/start` : `/api/student-portal/quizzes/${quizId}/start`,
+                pinned ? { writerKey: keyForAttempt() } : { preview: false }, { headers },
             );
+            if (!r.data.submission) return;
+            if (r.data.deliveryVersion === 1) applyPinnedAttempt(r.data);
             
             setQuiz(r.data.quiz);
             setSubmission(r.data.submission);
             if (r.data.student) setStudentData(r.data.student);
             setWarnCount(r.data.submission.cheatingWarnings || 0);
+            if (r.data.deliveryVersion === 1) {
+                const accepted = r.data.submission.autoSavedAnswers ?? {};
+                lastSavedRef.current = JSON.stringify(accepted);
+                answersRef.current = accepted;
+                setAnswers(accepted);
+                setVisited(new Set(Object.keys(accepted)));
+            }
 
             // Restore from local draft if any exists
-            const localDraftStr = localStorage.getItem(`student_quiz_draft_${r.data.submission.id}`);
+            const localDraftStr = r.data.deliveryVersion === 1 ? null : localStorage.getItem(`student_quiz_draft_${r.data.submission.id}`);
             let localDraft = null;
             try {
                 if (localDraftStr) localDraft = JSON.parse(localDraftStr);
@@ -437,7 +568,7 @@ export default function TakeQuiz() {
                 setVisited(new Set(Object.keys(localDraft)));
             }
 
-            setPhase('quiz');
+            if (!r.data.receipt) setPhase('quiz');
             goTo(0);
 
             try {
@@ -448,7 +579,7 @@ export default function TakeQuiz() {
                 console.error("Failed to enter fullscreen:", err);
             }
         } catch (e: any) {
-            toast.error(e?.response?.data?.error || 'Failed to start quiz attempt.');
+            if (!handleUnauthorized(e)) toast.error(e?.response?.data?.error || 'Failed to start quiz attempt.');
         } finally {
             setStartingAttempt(false);
         }
@@ -481,23 +612,27 @@ export default function TakeQuiz() {
             }
 
             try {
-                type AttemptResponse = { quiz: Quiz; submission: Submission | null };
                 const path = `/api/student-portal/quizzes/${quizId}`;
+                const pinnedHeaders = { ...headers, ...(tabWriterKey ? { 'X-Assessment-Writer': tabWriterKey } : {}) };
+                const current = !recovery && pinnedQuizDeliveryEnabled && quizId && quizReauthentication(token, quizId, 'pending')
+                    ? await axios.get<AttemptResponse>(`${assessmentPath}/current`, { headers: pinnedHeaders }) : undefined;
                 const r = recovery
-                    ? await axios.get<AttemptResponse>(`${path}/attempts/${encodeURIComponent(recovery.attemptId)}/recover`, { headers })
+                    ? await axios.get<AttemptResponse>(`${assessmentPath}/${encodeURIComponent(recovery.attemptId)}/recover`, { headers: pinnedHeaders })
+                    : current?.data.deliveryVersion === 1 ? current
                     : await axios.post<AttemptResponse>(`${path}/start`, { preview: true }, { headers });
                 if (recovery && (r.data.submission?.id !== recovery.attemptId ||
                     !Number.isFinite(Date.parse(r.data.submission.deadlineAt ?? '')))) {
                     setPhase('recovery_error');
                     return;
                 }
+                if (r.data.deliveryVersion === 1) applyPinnedAttempt(r.data);
                 setQuiz(r.data.quiz);
                 if (r.data.submission) {
                     setSubmission(r.data.submission);
                     setWarnCount(r.data.submission.cheatingWarnings || 0);
 
                     // Restore from local draft first, merging with server autosave
-                    const localDraftStr = localStorage.getItem(`student_quiz_draft_${r.data.submission.id}`);
+                    const localDraftStr = r.data.deliveryVersion === 1 ? null : localStorage.getItem(`student_quiz_draft_${r.data.submission.id}`);
                     let localDraft = null;
                     try {
                         if (localDraftStr) localDraft = JSON.parse(localDraftStr);
@@ -514,7 +649,7 @@ export default function TakeQuiz() {
                         setVisited(new Set(Object.keys(rec)));
                     }
                     if (r.data.submission.submittedAt) {
-                        await loadResult();
+                        if (!r.data.receipt) await loadResult();
                     } else {
                         // Check if time already expired before even showing instructions
                         const end = r.data.submission.deadlineAt ? Date.parse(r.data.submission.deadlineAt) :
@@ -559,10 +694,10 @@ export default function TakeQuiz() {
 
     useEffect(() => {
         answersRef.current = answers;
-        if (submission?.id && Object.keys(answers).length > 0) {
+        if (!pinned && submission?.id && Object.keys(answers).length > 0) {
             localStorage.setItem(`student_quiz_draft_${submission.id}`, JSON.stringify(answers));
         }
-    }, [answers, submission?.id]);
+    }, [answers, pinned, submission?.id]);
 
     /* ── Autosave interval ── */
     useEffect(() => {
@@ -586,13 +721,13 @@ export default function TakeQuiz() {
         if (phase !== 'quiz' || !quiz || !submission) return;
         const endMs = submission.deadlineAt ? Date.parse(submission.deadlineAt) :
             Date.parse(submission.startedAt) + quiz.timeLimitMins * 60_000;
-        const calc = () => Math.ceil((endMs - Date.now()) / 1000);
+        const calc = () => Math.ceil((endMs - (Date.now() + clockOffsetMs.current)) / 1000);
 
         // Already expired?
         if (calc() <= 0) {
             setRemaining(0);
             setTimeExpired(true);
-            if (!recovery) submitQuizRef.current(true);
+            if (pinned || !recovery) submitQuizRef.current(true);
             else void loadResult();
             return;
         }
@@ -604,14 +739,14 @@ export default function TakeQuiz() {
                 clearInterval(t);
                 setRemaining(0);
                 setTimeExpired(true);
-                if (!recovery) submitQuizRef.current(true);
+                if (pinned || !recovery) submitQuizRef.current(true);
                 else void loadResult();
             } else {
                 setRemaining(n);
             }
         }, 1000);
         return () => clearInterval(t);
-    }, [loadResult, phase, quiz, recovery, submission]);
+    }, [loadResult, phase, pinned, quiz, recovery, submission]);
 
     /* ── Proctoring ── */
     useEffect(() => {
@@ -786,6 +921,16 @@ export default function TakeQuiz() {
     );
 
     /* ────────── RESULT ────────── */
+    if (phase === 'result' && receipt) return (
+        <main className="min-h-screen bg-gray-50 grid place-items-center p-4">
+            <section className="w-full max-w-md rounded-2xl border bg-white p-6">
+                <h1 className="text-xl font-bold">Quiz submitted</h1>
+                <p className="mt-2">Your accepted answers were recorded.</p>
+                <p className="mt-2 break-all text-sm text-gray-700">Receipt {receipt.id}</p>
+                <button type="button" onClick={goBack} className="mt-5 rounded-lg bg-black px-4 py-2 font-semibold text-white">Back to dashboard</button>
+            </section>
+        </main>
+    );
     if (phase === 'result' && result) {
         const score = Number(result.score || 0);
         const pct = result.quiz.totalMarks > 0 ? (score / result.quiz.totalMarks) * 100 : 0;
@@ -1227,6 +1372,7 @@ export default function TakeQuiz() {
     const isFirst = currentIndex === 0;
     const timeLow = remaining <= 60 && remaining > 0;
     const timeCrit = remaining <= 30 && remaining > 0;
+    const readOnly = pinned && !submission?.canWrite;
 
     const cellClass: Record<QState, string> = {
         active: 'bg-black text-white border-black',
@@ -1536,6 +1682,12 @@ export default function TakeQuiz() {
                 {/* ── Question panel ── */}
                 <main className="flex-1 overflow-y-auto px-3 sm:px-4 py-4 sm:py-5 pb-[calc(13.5rem+env(safe-area-inset-bottom))] lg:pb-6">
                     <div className="max-w-2xl mx-auto space-y-3 sm:space-y-4">
+                        {readOnly && !timeExpired && (
+                            <div className="rounded-lg border bg-white p-3 text-sm" role="status">
+                                This tab is read-only. Take over to edit your accepted answers.
+                                <button type="button" className="ml-2 font-semibold underline" onClick={takeOverAttempt}>Use this tab</button>
+                            </div>
+                        )}
 
                         {/* Question card */}
                         <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
@@ -1567,26 +1719,39 @@ export default function TakeQuiz() {
                                     />
                                 </div>
                             )}
+                            {pinned && submission && token && q.visuals?.map(visual => (
+                                <PinnedQuizVisual key={visual.id} token={token} alt={visual.alt}
+                                    path={`${assessmentPath}/${encodeURIComponent(submission.id)}/questions/${encodeURIComponent(q.id)}/visuals/${encodeURIComponent(visual.id)}`} />
+                            ))}
 
                             <div className="p-2.5 sm:p-3 space-y-2">
+                                {pinned && q.responseKind === 'text' && (
+                                    <label className="block text-sm font-medium">
+                                        Answer
+                                        <textarea className="mt-2 block w-full rounded-lg border p-2" maxLength={4_000}
+                                            disabled={timeExpired || readOnly} value={typeof answers[q.id] === 'string' ? answers[q.id] : ''}
+                                            onChange={event => setAnswers(previous => ({ ...previous, [q.id]: event.target.value }))} />
+                                    </label>
+                                )}
                                 {(Array.isArray(q.options) ? q.options : []).map((opt, oi) => {
+                                    const value = q.optionIds?.[oi] ?? opt;
                                     const multiAnswer = isMultiAnswerQuestion(q);
                                     const selectedAnswers = parseAnswerList(answers[q.id]);
-                                    const selected = selectedAnswers.includes(opt);
+                                    const selected = selectedAnswers.includes(value);
                                     return (
                                         <button
                                             key={`${q.id}-${oi}`}
                                             onClick={() => {
-                                                if (timeExpired) return;
+                                                if (timeExpired || readOnly) return;
                                                 setAnswers(prev => {
                                                     if (!multiAnswer) {
-                                                        return { ...prev, [q.id]: opt };
+                                                        return { ...prev, [q.id]: value };
                                                     }
 
                                                     const currentAnswers = parseAnswerList(prev[q.id]);
-                                                    const nextAnswers = currentAnswers.includes(opt)
-                                                        ? currentAnswers.filter(answer => answer !== opt)
-                                                        : [...currentAnswers, opt];
+                                                    const nextAnswers = currentAnswers.includes(value)
+                                                        ? currentAnswers.filter(answer => answer !== value)
+                                                        : [...currentAnswers, value];
                                                     const next = { ...prev };
                                                     if (nextAnswers.length > 0) {
                                                         next[q.id] = nextAnswers;
@@ -1597,7 +1762,7 @@ export default function TakeQuiz() {
                                                 });
                                                 setVisited(prev => new Set([...prev, q.id]));
                                             }}
-                                            disabled={timeExpired}
+                                            disabled={timeExpired || readOnly}
                                             className={`w-full min-h-[56px] text-left flex items-center gap-3 px-3.5 py-3.5 rounded-xl border transition-all duration-150 active:scale-[0.99] disabled:cursor-not-allowed ${
                                                 selected
                                                     ? 'bg-green-50 border-green-300 text-gray-900'
@@ -1620,14 +1785,14 @@ export default function TakeQuiz() {
                                 <div className="px-3.5 pb-3">
                                     <button
                                         onClick={() => {
-                                            if (timeExpired) return;
+                                            if (timeExpired || readOnly) return;
                                             setAnswers(prev => {
                                                 const next = { ...prev };
                                                 delete next[q.id];
                                                 return next;
                                             });
                                         }}
-                                        disabled={timeExpired}
+                                        disabled={timeExpired || readOnly}
                                         className="text-xs font-semibold text-gray-400 hover:text-gray-900 transition-colors"
                                     >
                                         Clear selection

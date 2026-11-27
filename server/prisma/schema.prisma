@@ -1325,6 +1325,7 @@ model OnlineQuiz {
   studentQuestionCount Int?
   questions            QuizQuestion[]
   submissions          QuizSubmission[]
+  deliveryPublications AssessmentDeliveryPublication[]
 
   @@index([instituteId])
   @@index([batchId])
@@ -1332,6 +1333,7 @@ model OnlineQuiz {
   @@index([batchId, createdAt])
   @@index([batchId, availableFrom, availableUntil])
   @@index([teacherId, instituteId, createdAt])
+  @@unique([instituteId, id])
 }
 
 model QuizQuestion {
@@ -1365,11 +1367,104 @@ model QuizSubmission {
   student        Student         @relation(fields: [studentId], references: [id], onDelete: Cascade)
   answers        QuizAnswer[]
   cheatingEvents CheatingEvent[]
+  delivery       AssessmentDeliveryAttempt?
 
   @@unique([quizId, studentId])
+  @@unique([quizId, id])
   @@index([studentId])
   @@index([quizId])
   @@index([quizId, submittedAt])
+}
+
+// Sealed projection of an approved publication. The learner service only reads it.
+model AssessmentDeliveryPublication {
+  id          String   @id
+  quizId      String
+  instituteId String
+  revision    Int
+  sourceDraftVersion Int
+  manifest    Json
+  manifestSha String
+  publishedAt DateTime @db.Timestamptz(3)
+
+  quiz     OnlineQuiz                  @relation(fields: [instituteId, quizId], references: [instituteId, id], onDelete: Restrict)
+  attempts AssessmentDeliveryAttempt[]
+  current AssessmentDeliveryCurrentPublication?
+
+  @@unique([instituteId, quizId, revision])
+  @@unique([instituteId, quizId, id])
+}
+
+model AssessmentDeliveryCurrentPublication {
+  quizId      String @id
+  instituteId String
+  revision    Int
+
+  publication AssessmentDeliveryPublication @relation(fields: [instituteId, quizId, revision], references: [instituteId, quizId, revision], onDelete: Restrict)
+
+  @@unique([instituteId, quizId, revision])
+}
+
+model AssessmentDeliveryAttempt {
+  submissionId        String   @id
+  publicationId       String
+  instituteId         String
+  quizId              String
+  formId              String
+  manifestSha         String
+  deadline            DateTime @db.Timestamptz(3)
+  answerRevision      Int      @default(0)
+  writerGeneration    Int      @default(1)
+  writerKeySha        String
+
+  submission  QuizSubmission                 @relation(fields: [quizId, submissionId], references: [quizId, id], onDelete: Cascade)
+  publication AssessmentDeliveryPublication  @relation(fields: [instituteId, quizId, publicationId], references: [instituteId, quizId, id], onDelete: Restrict)
+  operations  AssessmentDeliveryOperation[]
+  answers     AssessmentDeliveryAnswerRevision[] @relation("AssessmentDeliveryAnswers")
+  answerHead  AssessmentDeliveryAnswerRevision @relation("AssessmentDeliveryHead", fields: [submissionId, answerRevision], references: [submissionId, revision], onDelete: NoAction, onUpdate: NoAction)
+  receipt     AssessmentDeliveryReceipt?
+
+  @@index([deadline])
+  @@index([publicationId])
+  @@unique([quizId, submissionId])
+}
+
+model AssessmentDeliveryAnswerRevision {
+  submissionId String
+  revision     Int
+  answers      Json
+  acceptedAt   DateTime @db.Timestamptz(3)
+
+  attempt  AssessmentDeliveryAttempt @relation("AssessmentDeliveryAnswers", fields: [submissionId], references: [submissionId], onDelete: Cascade)
+  currentFor AssessmentDeliveryAttempt[] @relation("AssessmentDeliveryHead")
+  receipts AssessmentDeliveryReceipt[]
+
+  @@id([submissionId, revision])
+}
+
+model AssessmentDeliveryOperation {
+  submissionId String
+  operationId  String
+  requestSha   String
+  response     Json
+
+  attempt AssessmentDeliveryAttempt @relation(fields: [submissionId], references: [submissionId], onDelete: Cascade)
+
+  @@id([submissionId, operationId])
+}
+
+model AssessmentDeliveryReceipt {
+  submissionId    String   @id
+  id              String   @unique
+  operationId     String?
+  requestSha      String?
+  answerRevision  Int
+  writerGeneration Int
+  outcome         String
+  finalizedAt     DateTime @db.Timestamptz(3)
+
+  attempt AssessmentDeliveryAttempt @relation(fields: [submissionId], references: [submissionId], onDelete: Cascade)
+  acceptedAnswers AssessmentDeliveryAnswerRevision @relation(fields: [submissionId, answerRevision], references: [submissionId, revision], onDelete: NoAction)
 }
 
 model CheatingEvent {

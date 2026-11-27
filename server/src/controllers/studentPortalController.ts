@@ -8,15 +8,20 @@ import { getJwtSecret } from '../utils/env';
 import { sendOtpWhatsApp } from '../utils/whatsapp';
 import { sendStudentAlertForStudent } from '../services/studentAlertRecipientService';
 import { examInstituteScope } from '../services/markWriteService';
+import { assessmentDeliveryAdmissionEnabled, isPinnedDelivery, MAX_QUIZ_INTEGRITY_WARNINGS } from '../services/assessmentDeliveryContract';
 
 
 const JWT_SECRET = getJwtSecret();
 const AUTOSAVE_MIN_INTERVAL_MS = 10_000;
-const MAX_CHEATING_WARNINGS = 5;
+const MAX_CHEATING_WARNINGS = MAX_QUIZ_INTEGRITY_WARNINGS;
 const autosaveWriteTimes = new Map<string, number>();
 const OTP_EXPIRY_MS = 5 * 60 * 1000;
 const OTP_RESEND_COOLDOWN_MS = 30 * 1000;
 const ACCOUNT_SELECTION_EXPIRY = '5m';
+
+function pinnedRouteRequired(res: Response): void {
+    res.status(409).json({ code: 'PINNED_ATTEMPT_REQUIRED', error: 'Reopen this attempt from the learner portal.' });
+}
 
 
 
@@ -1023,6 +1028,10 @@ export const startOnlineQuiz = async (req: Request, res: Response): Promise<void
             return;
         }
 
+        if (isPinnedDelivery(student.quizSubmissions[0]?.shuffledQuestions)) {
+            pinnedRouteRequired(res);
+            return;
+        }
         await autoFinalizeExpiredSubmissions(quizId, { instituteId: quiz.instituteId, studentId });
 
         const preview = Boolean(req.body?.preview);
@@ -1072,6 +1081,12 @@ export const startOnlineQuiz = async (req: Request, res: Response): Promise<void
         }
 
         if (!submission) {
+            if (assessmentDeliveryAdmissionEnabled() && !quiz.isPublic && await prisma.assessmentDeliveryCurrentPublication.findFirst({
+                where: { quizId, instituteId: quiz.instituteId }, select: { quizId: true },
+            })) {
+                pinnedRouteRequired(res);
+                return;
+            }
             try {
                 submission = await prisma.quizSubmission.upsert({
                     where: { quizId_studentId: { quizId, studentId } },
@@ -1094,6 +1109,10 @@ export const startOnlineQuiz = async (req: Request, res: Response): Promise<void
             }
         }
 
+        if (isPinnedDelivery(submission.shuffledQuestions)) {
+            pinnedRouteRequired(res);
+            return;
+        }
         if (submission.submittedAt) {
             res.status(400).json({ error: 'You have already submitted this quiz.' });
             return;
@@ -1226,6 +1245,10 @@ export const autosaveOnlineQuiz = async (req: Request, res: Response): Promise<v
             return;
         }
 
+        if (isPinnedDelivery(submission.shuffledQuestions)) {
+            pinnedRouteRequired(res);
+            return;
+        }
         if (submission.submittedAt) {
             res.status(400).json({ error: 'You have already submitted this quiz.' });
             return;
@@ -1321,6 +1344,11 @@ export const logQuizCheatingEvent = async (req: Request, res: Response): Promise
             return;
         }
 
+        if (isPinnedDelivery(submission.shuffledQuestions)) {
+            pinnedRouteRequired(res);
+            return;
+        }
+
         await prisma.cheatingEvent.create({
             data: {
                 submissionId: submission.id,
@@ -1372,6 +1400,7 @@ export const submitOnlineQuiz = async (req: Request, res: Response): Promise<voi
                 throw new Error('QUIZ_NOT_STARTED');
             }
 
+            if (isPinnedDelivery(existingSubmission.shuffledQuestions)) throw new Error('PINNED_ATTEMPT_REQUIRED');
             if (existingSubmission.submittedAt) {
                 throw new Error('QUIZ_ALREADY_SUBMITTED');
             }
@@ -1467,6 +1496,10 @@ export const submitOnlineQuiz = async (req: Request, res: Response): Promise<voi
             }).catch(err => console.error('Failed to import whatsapp utils:', err));
         }
     } catch (error: any) {
+        if (error?.message === 'PINNED_ATTEMPT_REQUIRED') {
+            pinnedRouteRequired(res);
+            return;
+        }
         if (error?.message === 'QUIZ_NOT_STARTED') {
             res.status(400).json({ error: 'Quiz not started.' });
             return;
@@ -1515,6 +1548,10 @@ export const getOnlineQuizResult = async (req: Request, res: Response): Promise<
             }
         });
 
+        if (isPinnedDelivery(submission?.shuffledQuestions)) {
+            pinnedRouteRequired(res);
+            return;
+        }
         if (!submission?.submittedAt) {
             res.status(404).json({ error: 'Quiz result not found' });
             return;
@@ -1560,6 +1597,7 @@ export const autoFinalizeExpiredSubmissions = async (
         if (expiredSubmissions.length === 0) return;
 
         for (const sub of expiredSubmissions) {
+            if (isPinnedDelivery(sub.shuffledQuestions)) continue;
             const answers = (sub.autoSavedAnswers as Record<string, QuizAnswerValue>) || {};
             const shuffledQuestionsData = Array.isArray(sub.shuffledQuestions)
                 ? (sub.shuffledQuestions as any[])
