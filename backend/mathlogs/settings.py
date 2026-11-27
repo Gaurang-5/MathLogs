@@ -39,6 +39,7 @@ class Settings(BaseSettings):
     cors_origins: tuple[str, ...] = ()
     staging_authorized: bool = False
     auth_enabled: bool = False
+    learner_sessions_enabled: bool = False
     auth_signing_key: SecretStr | None = None
     fixture_otp_budget_key: SecretStr | None = None
 

@@ -64,10 +64,27 @@ async function runPinnedLearnerBrowser(options) {
         assertOriginal(await openQuiz(page, quizUrl, attempts + '/current', 200));
         await continueQuiz(page);
         await showOriginal();
+        const initialTakeover = wait(page, operations, 'POST');
+        await page.getByRole('button', { name: 'Use this tab' }).click();
+        assert.equal((await expectResponse(initialTakeover, 200)).writerGeneration, 2);
+        await page.getByRole('button', { name: 'Use this tab' }).waitFor({ state: 'hidden' });
+        await page.route('**' + operations, route => route.request().postDataJSON().kind === 'answers'
+            ? route.abort('connectionreset') : route.continue());
+        await page.getByRole('button', { name: 'B A', exact: true }).click();
+        await page.getByRole('button', { name: /^(Submit Quiz|Submit)$/ }).filter({ visible: true }).first().click();
+        await page.getByRole('dialog', { name: 'Confirm Submission' }).getByRole('button', { name: 'Submit', exact: true }).click();
+        await page.waitForFunction(() => Object.keys(sessionStorage).some(key => key.startsWith('pinned_quiz_draft_v1:') &&
+            JSON.parse(sessionStorage.getItem(key)).pendingSave));
+        const unsentBeforeOtp = await page.evaluate(() => {
+            const key = Object.keys(sessionStorage).find(key => key.startsWith('pinned_quiz_draft_v1:'));
+            return JSON.parse(sessionStorage.getItem(key));
+        });
+        assert.equal(Object.values(unsentBeforeOtp.answers)[0], 'option-a');
         await page.getByRole('heading', { name: 'Sign in to continue your quiz' }).waitFor({ timeout: 25_000 });
         assert.equal(await page.getByAltText(originalDiagram).count(), 0);
         assert.equal((await context.request.get(origin + recover, { headers: bear(expired) })).status(), 401);
 
+        await page.unroute('**' + operations);
         await page.getByRole('button', { name: 'Sign in with OTP' }).click();
         await page.getByPlaceholder('Enter 10-digit number').fill(phone);
         const send = wait(page, '/api/student-portal/login', 'POST');
@@ -99,14 +116,22 @@ async function runPinnedLearnerBrowser(options) {
         await continueQuiz(page);
         await showOriginal();
         await page.getByText('This tab is read-only.', { exact: false }).waitFor();
-        assert.deepEqual(assessmentWrites, []);
+        await page.getByRole('heading', { name: 'Unsent answers recovered' }).waitFor();
+        const unsentAfterOtp = await page.evaluate(() => {
+            const key = Object.keys(sessionStorage).find(key => key.startsWith('pinned_quiz_draft_v1:'));
+            return JSON.parse(sessionStorage.getItem(key));
+        });
+        assert.equal(unsentAfterOtp.pendingSave.operationId, unsentBeforeOtp.pendingSave.operationId);
+        assert.deepEqual(unsentAfterOtp.answers, unsentBeforeOtp.answers);
 
         const takeover = wait(page, operations, 'POST');
-        const taken = wait(page, recover);
+        const taken = page.waitForResponse(async response => matches(response, recover) &&
+            response.status() === 200 && (await response.json()).submission?.canWrite === true);
         await page.getByRole('button', { name: 'Use this tab' }).click();
-        assert.deepEqual(await expectResponse(takeover, 200), { answerRevision: 1, writerGeneration: 2 });
+        assert.deepEqual(await expectResponse(takeover, 200), { answerRevision: 1, writerGeneration: 3 });
         assert.equal((await expectResponse(taken, 200)).submission.canWrite, true);
         await page.getByRole('button', { name: 'Use this tab' }).waitFor({ state: 'hidden' });
+        await page.getByRole('button', { name: 'Keep accepted answers' }).click();
         const stale = await context.request.post(origin + operations, { headers: bear(learner), data: {
             kind: 'answers', operationId: randomUUID(), writerKey: staleWriter, generation: 1, revision: 1, answers: {},
         } });
@@ -158,6 +183,12 @@ async function runPinnedLearnerBrowser(options) {
         await page.getByText('Receipt ' + receipt.id, { exact: true }).waitFor();
         assert.equal(resultRequests, 0);
 
+        const receiptTab = await context.newPage();
+        const terminal = await openQuiz(receiptTab, quizUrl, attempts + '/current', 200);
+        assert.deepEqual(terminal, { deliveryVersion: 1, receipt });
+        await receiptTab.getByText('Receipt ' + receipt.id, { exact: true }).waitFor();
+        await receiptTab.close();
+
         const fresh = await context.newPage();
         await fresh.goto(portal);
         await setToken(fresh, freshToken());
@@ -172,6 +203,28 @@ async function runPinnedLearnerBrowser(options) {
         assert.equal(newAttempt.submission.deadlineAt, replacementCutoff);
         assert.equal(newAttempt.submission.answerRevision, 0);
         assert.equal(newAttempt.quiz.questions[0].questionText, replacementPrompt);
+
+        await fresh.route('**' + attempts + '/' + newAttempt.submission.id + '/operations', route =>
+            route.request().postDataJSON().kind === 'answers' ? route.abort('connectionreset') : route.continue());
+        await fresh.getByRole('button', { name: 'B A', exact: true }).click();
+        await fresh.waitForFunction(() => Object.keys(sessionStorage).some(key => key.startsWith('pinned_quiz_draft_v1:')));
+        await fresh.reload();
+        await continueQuiz(fresh);
+        await fresh.getByRole('heading', { name: 'Unsent answers recovered' }).waitFor();
+        assert(await fresh.getByRole('button', { name: 'Restore unsent answers' }).isDisabled());
+        await fresh.getByRole('button', { name: 'Use this tab' }).click();
+        await fresh.getByRole('button', { name: 'Use this tab' }).waitFor({ state: 'hidden' });
+        await fresh.getByRole('button', { name: 'Restore unsent answers' }).click();
+        await fresh.unroute('**' + attempts + '/' + newAttempt.submission.id + '/operations');
+        const savedDraft = fresh.waitForResponse(response => matches(response,
+            attempts + '/' + newAttempt.submission.id + '/operations', 'POST') && response.request().postDataJSON().kind === 'answers');
+        await fresh.getByRole('button', { name: /^(Submit Quiz|Submit)$/ }).filter({ visible: true }).first().click();
+        await fresh.getByRole('dialog', { name: 'Confirm Submission' }).getByRole('button', { name: 'Submit', exact: true }).click();
+        assert.equal((await expectResponse(savedDraft, 200)).answerRevision, 1);
+        await fresh.getByRole('heading', { name: 'Quiz submitted' }).waitFor();
+        const acceptedDraft = await context.request.get(origin + attempts + '/' + newAttempt.submission.id + '/recover',
+            { headers: bear(freshToken()) });
+        assert.deepEqual(Object.values((await acceptedDraft.json()).submission.autoSavedAnswers), ['option-a']);
 
         const legacyApi = `/api/student-portal/quizzes/${legacy}`;
         const legacyProbe = wait(fresh, legacyApi + '/attempts/current');
@@ -190,7 +243,7 @@ async function runPinnedLearnerBrowser(options) {
         return { ...report, expiredActiveAccess: true, sameLearnerReauthenticated: true, recoveryReadOnly: true,
             missingAndCorruptPinUi: true, originalPublicationAndCutoffPreserved: true, staleTabWriteRejected: true,
             concurrentSubmitSameReceipt: true, lostResponseReceiptRecovered: true, receiptRestoredOnReload: true,
-            receiptSurvivesUnavailableContent: true,
+            unsentAnswersSurviveOtp: true, pendingOperationPreserved: true, draftReloadExplicitRestore: true, receiptSurvivesUnavailableContent: true, freshTabReceiptWithoutContent: true,
             freshLearnerReceivedReplacement: true, legacyPreviewAndStart: true, receiptId: receipt.id };
     });
 }

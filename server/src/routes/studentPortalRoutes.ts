@@ -1,3 +1,5 @@
+import { requireLearnerSession, learnerSessionClaims, revokeLearnerSession } from '../services/learnerSessionService';
+import { prisma } from '../prisma';
 import express from 'express';
 import { loginStudent, verifyStudentLoginOtp, selectStudentAccount, lookupPublicStudent, registerPublicQuiz, getPublicQuizInfo, getStudentDashboard, getInstituteBranding, getStudentQuizzes, startOnlineQuiz, autosaveOnlineQuiz, logQuizCheatingEvent, submitOnlineQuiz, getOnlineQuizResult, sendQuizHeartbeat } from '../controllers/studentPortalController';
 import { studentLoginLimiter, quizActivityLimiter, studentPortalLimiter } from '../middleware/security';
@@ -10,8 +12,6 @@ const router = express.Router();
 
 // Apply general limiter to all student portal routes
 router.use(studentPortalLimiter);
-router.use('/intelligence/v1', studentLearningRoutes);
-if (assessmentDeliveryEnabled()) router.use(assessmentDeliveryRoutes);
 
 router.get('/branding/:slug', getInstituteBranding); // public — no auth
 router.get('/quizzes/:id/info-public', getPublicQuizInfo); // public
@@ -20,6 +20,15 @@ router.post('/quizzes/:id/register-public', registerPublicQuiz); // public
 router.post('/login', studentLoginLimiter, loginStudent);
 router.post('/verify-login-otp', studentLoginLimiter, verifyStudentLoginOtp);
 router.post('/select-account', studentLoginLimiter, selectStudentAccount);
+router.use(requireLearnerSession);
+router.use('/intelligence/v1', studentLearningRoutes);
+if (assessmentDeliveryEnabled()) router.use(assessmentDeliveryRoutes);
+router.post('/logout', async (req, res) => {
+    try {
+        await revokeLearnerSession(prisma, learnerSessionClaims(req.headers.authorization));
+        res.status(204).end();
+    } catch { res.status(401).json({ code: 'UNAUTHORIZED' }); }
+});
 router.get('/dashboard', getStudentDashboard);
 router.get('/quizzes', getStudentQuizzes);
 router.post('/quizzes/:id/start', quizActivityLimiter, startOnlineQuiz);

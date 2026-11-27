@@ -1,3 +1,4 @@
+import { lockLearnerSession, type LearnerSessionActor } from './learnerSessionService';
 import { createHash, randomUUID } from 'node:crypto';
 import { Prisma, type PrismaClient } from '@prisma/client';
 import {
@@ -6,7 +7,7 @@ import {
 } from './assessmentDeliveryContract';
 import type { DeliveredForm, PublicationBinding, VisualPin } from './assessmentDeliveryContract';
 
-export type Learner = { learnerId: string; instituteId: string };
+export type Learner = LearnerSessionActor;
 type AnswerMap = Record<string, string | string[]>;
 export type AttemptWrite =
     | { kind: 'answers'; operationId: string; writerKey: string; generation: number; revision: number; answers: AnswerMap }
@@ -36,6 +37,7 @@ const legacyRequired = () => new DeliveryError(409, 'LEGACY_ATTEMPT_REQUIRED');
 const integrityLocked = () => new DeliveryError(403, 'ATTEMPT_LOCKED');
 
 async function admit(tx: Tx, actor: Learner, quizId: string): Promise<QuizScope> {
+    await lockLearnerSession(tx, actor);
     const rows = await tx.$queryRaw<QuizScope[]>`
         SELECT q.id, q."isFinalized"
         FROM "OnlineQuiz" q
@@ -160,12 +162,15 @@ export function readAssessmentReceipt(db: PrismaClient, actor: Learner, quizId: 
 export function createAssessmentDelivery(db: PrismaClient, pins: AssessmentDeliveryPins) {
     return {
         current: (actor: Learner, quizId: string, allowNew: boolean, writerKey?: string) => db.$transaction(async tx => {
+            await lockLearnerSession(tx, actor);
             const existing = await tx.quizSubmission.findUnique({ where: { quizId_studentId: { quizId, studentId: actor.learnerId } },
                 select: { id: true, shuffledQuestions: true } });
             if (existing) {
                 if (!isPinnedDelivery(existing.shuffledQuestions)) return { deliveryVersion: null };
                 await admit(tx, actor, quizId);
-                return readProjection(tx, pins, await lockAttempt(tx, actor, quizId, existing.id, false), writerKey);
+                const state = await lockAttempt(tx, actor, quizId, existing.id, false);
+                if (state.receipt) return { deliveryVersion: 1, receipt: publicReceipt(state.receipt) };
+                return readProjection(tx, pins, state, writerKey);
             }
             if (!allowNew) return { deliveryVersion: null };
             const current = await tx.assessmentDeliveryCurrentPublication.findUnique({ where: { quizId }, include: { publication: true } });
@@ -188,7 +193,9 @@ export function createAssessmentDelivery(db: PrismaClient, pins: AssessmentDeliv
                 select: { id: true, shuffledQuestions: true } });
             if (existing) {
                 if (!isPinnedDelivery(existing.shuffledQuestions)) throw legacyRequired();
-                return readProjection(tx, pins, await lockAttempt(tx, actor, quizId, existing.id, false), writerKey);
+                const state = await lockAttempt(tx, actor, quizId, existing.id, false);
+                if (state.receipt) return { deliveryVersion: 1, receipt: publicReceipt(state.receipt) };
+                return readProjection(tx, pins, state, writerKey);
             }
             if (!allowNew) throw legacyRequired();
             const current = await tx.assessmentDeliveryCurrentPublication.findUnique({ where: { quizId }, include: { publication: true } });

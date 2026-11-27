@@ -1,16 +1,13 @@
 import express, { type Request } from 'express';
-import jwt from 'jsonwebtoken';
+import { learnerSessionClaims } from '../services/learnerSessionService';
 import { z } from 'zod';
 import { quizActivityLimiter } from '../middleware/security';
 import { prisma } from '../prisma';
 import { answerMap, assessmentDeliveryAdmissionEnabled, deliveryId, DeliveryError } from '../services/assessmentDeliveryContract';
 import { createAssessmentDelivery, readAssessmentReceipt, type AssessmentDeliveryPins } from '../services/assessmentDeliveryService';
-import { getJwtSecret } from '../utils/env';
 import { secureLogger } from '../utils/secureLogger';
 
 const router = express.Router();
-const actorFields = z.object({ role: z.literal('STUDENT'), sessionPurpose: z.literal('STUDENT_PORTAL'),
-    studentId: deliveryId, instituteId: deliveryId, exp: z.number().int() });
 const writerKey = z.string().uuid();
 const sequence = z.number().int().min(0).max(2_000_000_000);
 const writeEnvelope = z.object({ operationId: z.string().uuid(), generation: sequence, writerKey });
@@ -27,19 +24,13 @@ const writeBody = z.discriminatedUnion('kind', [
 
 function delivery(req: Request) {
     const pins = req.app.locals.assessmentDeliveryPins as AssessmentDeliveryPins | undefined;
-    if (!pins) throw new DeliveryError(503, 'ATTEMPT_RECOVERY_UNAVAILABLE');
-    return createAssessmentDelivery(prisma, pins);
+    return createAssessmentDelivery(prisma, pins ?? {
+        verify: async () => { throw new DeliveryError(503, 'ATTEMPT_RECOVERY_UNAVAILABLE'); },
+        readVisual: async () => { throw new DeliveryError(503, 'ATTEMPT_RECOVERY_UNAVAILABLE'); },
+    });
 }
 
-function learner(req: Request) {
-    try {
-        const raw = req.get('Authorization')?.match(/^Bearer (\S+)$/)?.[1];
-        const token = actorFields.parse(jwt.verify(raw ?? '', getJwtSecret(), { algorithms: ['HS256'] }));
-        return { learnerId: token.studentId, instituteId: token.instituteId };
-    } catch {
-        throw new DeliveryError(401, 'UNAUTHORIZED');
-    }
-}
+function learner(req: Request) { return learnerSessionClaims(req.headers.authorization); }
 
 router.get('/quizzes/:quizId/attempts/current', quizActivityLimiter, async (req, res) => {
     res.set('Cache-Control', 'no-store');

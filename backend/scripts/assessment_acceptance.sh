@@ -26,6 +26,21 @@ env -i PATH="$PATH" "$pg_bin/psql" -X -h "$MATHLOGS_DB_SOCKET" -p 55463 \
     -U mathlogs_m1_owner -d mathlogs_m1 -v ON_ERROR_STOP=1 \
     -f "$root/server/prisma/proposals/assessment_delivery_v1/migration.sql" > "$fixture/assessment-proposal.log"
 
+env -i PATH="$PATH" "$pg_bin/psql" -X -h "$MATHLOGS_DB_SOCKET" -p 55463 \
+    -U mathlogs_m1_owner -d mathlogs_m1 -v ON_ERROR_STOP=1 \
+    -f "$root/server/prisma/proposals/learner_sessions_v1/migration.sql" > "$fixture/session-proposal.log"
+
+# FOR SHARE needs UPDATE privilege on at least one column. This disposable
+# reader has no INSERT/DELETE grant and the Python module never mutates sessions.
+env -i PATH="$PATH" "$pg_bin/psql" -X -h "$MATHLOGS_DB_SOCKET" -p 55463 \
+    -U mathlogs_m1_owner -d mathlogs_m1 -v ON_ERROR_STOP=1 \
+    -c 'GRANT SELECT, UPDATE (id) ON "StudentPortalSession" TO mathlogs_m2_auth; GRANT UPDATE (id) ON "Student" TO mathlogs_m2_auth;' > "$fixture/session-grants.log"
+
+(cd "$backend" && env -i PATH="$PATH" HOME="$HOME" MATHLOGS_ENVIRONMENT=test \
+    MATHLOGS_DB_SOCKET="$MATHLOGS_DB_SOCKET" MATHLOGS_DB_PORT="$MATHLOGS_DB_PORT" \
+    MATHLOGS_DB_ISOLATION_ID="$MATHLOGS_DB_ISOLATION_ID" M2_SESSION_PROPOSAL_FIXTURE=1 \
+    "$backend/.venv/bin/python" -m pytest -q)
+
 run_node() {
     local mode=$1
     shift
@@ -35,6 +50,7 @@ run_node() {
         ASSESSMENT_DELIVERY_TEST_MARKER="$MATHLOGS_DB_ISOLATION_ID" \
         ASSESSMENT_DELIVERY_TEST_DISPOSABLE=1 \
         ASSESSMENT_DELIVERY_ENABLED=true ASSESSMENT_DELIVERY_ADMISSION_ENABLED=true \
+        LEARNER_SESSIONS_ENABLED="$([[ $mode == service ]] && echo false || echo true)" \
         ASSESSMENT_DELIVERY_REVIEW_FIXTURE=1 \
         ASSESSMENT_DELIVERY_SEALED_HTTP="$([[ $mode == http ]] && echo 1 || echo 0)" \
         ASSESSMENT_DELIVERY_BROWSER="$([[ $mode == browser ]] && echo 1 || echo 0)" \
@@ -46,5 +62,6 @@ run_node() {
 }
 
 cd "$root/server"
-run_node http tests/assessmentDelivery.test.ts tests/assessmentDeliverySealedHttp.test.ts
+run_node service tests/assessmentDelivery.test.ts
+run_node http tests/learnerSession.test.ts tests/assessmentDeliverySealedHttp.test.ts
 run_node browser tests/assessmentDeliveryBrowser.test.ts

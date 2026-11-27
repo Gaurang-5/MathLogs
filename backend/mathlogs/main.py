@@ -64,7 +64,12 @@ def create_app(settings: Settings | None = None, *, otp_sink: OtpSink | None = N
                 app.state.auth = Auth(
                     writer.sessions, configured.auth_signing_key.get_secret_value()
                 )
-                identity = Identity(app.state.auth, otp_sink, durable_otp=otp_key is not None)
+                identity = Identity(
+                    app.state.auth,
+                    otp_sink,
+                    durable_otp=otp_key is not None,
+                    learner_sessions_enabled=configured.learner_sessions_enabled,
+                )
                 app.state.identity = identity
                 if otp_key is not None:
                     app.state.fixture_otp = FixtureOtp(

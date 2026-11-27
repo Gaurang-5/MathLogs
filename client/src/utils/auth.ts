@@ -3,6 +3,7 @@ export interface TokenPayload {
     studentId?: string;
     instituteId?: string;
     sessionPurpose?: string;
+    sid?: string;
     exp?: number;
 }
 

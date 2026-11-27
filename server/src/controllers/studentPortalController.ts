@@ -1,3 +1,4 @@
+import { issueLearnerSession } from '../services/learnerSessionService';
 import crypto from 'crypto';
 import { Request, Response } from 'express';
 import { prisma } from '../prisma';
@@ -94,18 +95,6 @@ function getStudentOtpIdentifier(instituteId: string, cleanMobile: string): stri
     return `student:${instituteId}:${cleanMobile}`;
 }
 
-function createStudentToken(studentId: string, instituteId: string): string {
-    return jwt.sign(
-        {
-            studentId,
-            instituteId,
-            role: 'STUDENT',
-            sessionPurpose: 'STUDENT_PORTAL'
-        },
-        JWT_SECRET,
-        { expiresIn: '30d' }
-    );
-}
 
 type StudentAccountSelectionClaims = {
     purpose: 'STUDENT_ACCOUNT_SELECTION';
@@ -410,7 +399,7 @@ export const verifyStudentLoginOtp = async (req: Request, res: Response): Promis
         }
 
         const student = students[0];
-        const token = createStudentToken(student.id, institute.id);
+        const token = await issueLearnerSession(prisma, student.id, institute.id);
 
         res.json({
             success: true,
@@ -477,7 +466,7 @@ export const selectStudentAccount = async (req: Request, res: Response): Promise
 
         res.json({
             success: true,
-            token: createStudentToken(student.id, claims.instituteId!),
+            token: await issueLearnerSession(prisma, student.id, claims.instituteId!),
             student: {
                 ...safeStudentAccount(student),
                 batchName: student.enrollments[0]?.batch.name || 'N/A',
@@ -1290,11 +1279,16 @@ export const sendQuizHeartbeat = async (req: Request, res: Response): Promise<vo
 
         const submission = await prisma.quizSubmission.findUnique({
             where: { quizId_studentId: { quizId, studentId } },
-            select: { id: true, submittedAt: true }
+            select: { id: true, submittedAt: true, shuffledQuestions: true }
         });
 
         if (!submission) {
             res.status(404).json({ error: 'Quiz attempt not started' });
+            return;
+        }
+
+        if (isPinnedDelivery(submission.shuffledQuestions)) {
+            pinnedRouteRequired(res);
             return;
         }
 

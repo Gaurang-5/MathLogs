@@ -1,3 +1,4 @@
+import { issueLearnerSession, learnerSessionClaims } from '../src/services/learnerSessionService';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { once } from 'node:events';
@@ -69,7 +70,9 @@ test('existing learner UI recovers pinned attempts and receipts over private Exp
         });
 
         const service = createAssessmentDelivery(db, pins);
-        const actor = { instituteId, learnerId };
+        const initialToken = await issueLearnerSession(db, learnerId, instituteId);
+        const actor = learnerSessionClaims(`Bearer ${initialToken}`);
+        const freshAccess = await issueLearnerSession(db, freshId, instituteId);
         const staleWriter = randomUUID();
         const opened = await service.start(actor, quiz, staleWriter, true);
         assert(opened.submission);
@@ -108,15 +111,15 @@ test('existing learner UI recovers pinned attempts and receipts over private Exp
                 await once(server, 'listening');
                 const address = server.address();
                 assert(address && typeof address === 'object' && address.address === '127.0.0.1');
-                const token = (id: string, seconds: number) => jwt.sign({ studentId: id, instituteId, role: 'STUDENT',
-                    sessionPurpose: 'STUDENT_PORTAL' }, signingKey, { expiresIn: seconds });
+                const shortAccess = () => jwt.sign({ studentId: learnerId, instituteId, sid: actor.sessionId, role: 'STUDENT',
+                    sessionPurpose: 'STUDENT_PORTAL' }, signingKey, { expiresIn: 18 });
                 const { runPinnedLearnerBrowser } = require('../../backend/scripts/pinned_learner_browser_fixture.cjs');
                 const result = await runPinnedLearnerBrowser({
                     express: `http://127.0.0.1:${address.port}`, slug, quiz, legacy, attempt, phone, cutoff, answers,
                     staleWriter, originalPrompt: originalForm.form.questions[0].prompt, originalDiagram: originalForm.asset.alt,
                     replacementPrompt: replacementForm.form.questions[0].prompt,
                     replacementCutoff: replacement.data.manifest.schedule?.closesAt,
-                    shortToken: () => token(learnerId, 18), freshToken: () => token(freshId, 180),
+                    shortToken: shortAccess, freshToken: () => freshAccess,
                     playwright: process.env.ASSESSMENT_BROWSER_PLAYWRIGHT,
                     chromium: process.env.ASSESSMENT_BROWSER_CHROMIUM,
                     takeOtp: () => { assert(delivery); const code = delivery; delivery = undefined; return code; },

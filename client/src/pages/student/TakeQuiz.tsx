@@ -14,6 +14,10 @@ import {
 } from '../../features/student-portal/pinnedQuizDelivery';
 import { PinnedQuizVisual } from '../../features/student-portal/PinnedQuizVisual';
 import {
+    classifyPinnedQuizDraft, clearPinnedQuizDraft, readPinnedQuizDraft, rebasePinnedQuizDraft,
+    sameDraftAnswers, writePinnedQuizDraft, type PinnedQuizDraft,
+} from '../../features/student-portal/pinnedQuizDraft';
+import {
     AlertTriangle,
     ArrowLeft,
     ArrowRight,
@@ -192,6 +196,9 @@ export default function TakeQuiz() {
     const [receipt, setReceipt] = useState<PinnedReceipt | null>(null);
     const [pinned, setPinned] = useState(false);
     const [answers, setAnswers] = useState<Record<string, AnswerValue>>({});
+    const [draftToReview, setDraftToReview] = useState<PinnedQuizDraft | null>(null);
+    const [draftStorageUnavailable, setDraftStorageUnavailable] = useState(false);
+    const [takingOver, setTakingOver] = useState(false);
     const [visited, setVisited] = useState<Set<string>>(new Set());
     const [currentIndex, setCurrentIndex] = useState(0);
     const [remaining, setRemaining] = useState(9999);
@@ -269,6 +276,8 @@ export default function TakeQuiz() {
     const reauthenticationNeeded = useRef(false);
     const pinnedSave = useRef<{ operationId: string; answers: Record<string, AnswerValue>; serialized: string; revision: number; generation: number } | null>(null);
     const pinnedSubmit = useRef<{ operationId: string; revision: number; generation: number } | null>(null);
+    const draftJournal = useRef<PinnedQuizDraft | null>(null);
+    const draftReviewRef = useRef<PinnedQuizDraft | null>(null);
     const clockOffsetMs = useRef(0);
 
     // Stable ref for submitQuiz — breaks dep cycle with countdown effect
@@ -286,12 +295,54 @@ export default function TakeQuiz() {
     const attemptId = submission?.id ?? recovery?.attemptId;
     const expected = useMemo(() => learnerQuizRecoveryEnabled && token && quizId && attemptId ?
         quizReauthentication(token, quizId, attemptId) : null, [attemptId, quizId, token]);
+    const persistPinnedDraft = useCallback((version?: PinnedWriteVersion) => {
+        if (!pinned || !expected || !submission || draftReviewRef.current || submittedRef.current) return;
+        const revision = version?.answerRevision ?? submission.answerRevision;
+        const generation = version?.writerGeneration ?? submission.writerGeneration;
+        if (revision === undefined || generation === undefined) return;
+        if (JSON.stringify(answersRef.current) === lastSavedRef.current && !pinnedSave.current && !pinnedSubmit.current) {
+            if (!clearPinnedQuizDraft(expected)) setDraftStorageUnavailable(true);
+            draftJournal.current = null;
+            return;
+        }
+        const draft: PinnedQuizDraft = {
+            version: 1, scope: expected, answers: answersRef.current, revision, generation,
+            origin: draftJournal.current?.origin ?? { revision, generation },
+            pendingSave: pinnedSave.current, pendingSubmit: pinnedSubmit.current,
+            supersededOperations: draftJournal.current?.supersededOperations ?? [],
+        };
+        draftJournal.current = draft;
+        if (!writePinnedQuizDraft(draft)) setDraftStorageUnavailable(true);
+    }, [expected, pinned, submission]);
+    const clearTerminalDraft = (id: string) => {
+        const scope = token && quizId ? quizReauthentication(token, quizId, id) : null;
+        if (scope && !clearPinnedQuizDraft(scope)) setDraftStorageUnavailable(true);
+        submittedRef.current = true;
+        draftJournal.current = null;
+        draftReviewRef.current = null;
+        setDraftToReview(null);
+    };
+    const recoverDraft = (attempt: Submission) => {
+        const scope = token && quizId ? quizReauthentication(token, quizId, attempt.id) : null;
+        if (!scope || attempt.answerRevision === undefined) return;
+        const { draft, unavailable } = readPinnedQuizDraft(scope);
+        if (unavailable) setDraftStorageUnavailable(true);
+        if (!draft) return;
+        if (classifyPinnedQuizDraft(draft, attempt.answerRevision, attempt.autoSavedAnswers ?? {}) === 'acknowledged') {
+            if (!clearPinnedQuizDraft(scope)) setDraftStorageUnavailable(true);
+            return;
+        }
+        draftJournal.current = draft;
+        draftReviewRef.current = draft;
+        setDraftToReview(draft);
+    };
     const reauthenticate = useCallback(() => {
         if (!expected) return false;
+        persistPinnedDraft();
         reauthenticationNeeded.current = true;
         setPhase('reauthentication');
         return true;
-    }, [expected]);
+    }, [expected, persistPinnedDraft]);
 
     const handleUnauthorized = useCallback((error: unknown) =>
         axios.isAxiosError(error) && error.response?.status === 401 && reauthenticate(), [reauthenticate]);
@@ -300,6 +351,7 @@ export default function TakeQuiz() {
         setPinned(true);
         if (data.serverNow) clockOffsetMs.current = Date.parse(data.serverNow) - Date.now();
         if (data.receipt) {
+            clearTerminalDraft(data.receipt.attemptId);
             setReceipt(data.receipt);
             setPhase('result');
         }
@@ -311,6 +363,7 @@ export default function TakeQuiz() {
             if (pinned && attemptId) {
                 const { data } = await axios.get<{ receipt: PinnedReceipt }>(`${assessmentPath}/${encodeURIComponent(attemptId)}/receipt`, { headers });
                 if (reauthenticationNeeded.current || data.receipt?.attemptId !== attemptId) return false;
+                clearTerminalDraft(attemptId);
                 setReceipt(data.receipt);
                 setPhase('result');
                 localStorage.removeItem(`student_quiz_draft_${attemptId}`);
@@ -333,13 +386,14 @@ export default function TakeQuiz() {
         if (!quizId || !token || reauthenticationNeeded.current || submittedRef.current || autosaveFlying.current) return null;
         const s = JSON.stringify(answersRef.current);
         if (pinned) {
-            if (!submission?.canWrite || submission.answerRevision === undefined || submission.writerGeneration === undefined) return null;
+            if (!submission?.canWrite || draftReviewRef.current || submission.answerRevision === undefined || submission.writerGeneration === undefined) return null;
             if (!pinnedSave.current && s === lastSavedRef.current) {
                 return { answerRevision: submission.answerRevision, writerGeneration: submission.writerGeneration };
             }
             const pending = pinnedSave.current ?? { operationId: crypto.randomUUID(), serialized: s,
                 answers: answersRef.current, revision: submission.answerRevision, generation: submission.writerGeneration };
             pinnedSave.current = pending;
+            persistPinnedDraft();
             autosaveFlying.current = true;
             try {
                 const { data } = await axios.post<PinnedWriteVersion>(`${assessmentPath}/${encodeURIComponent(submission.id)}/operations`, {
@@ -348,12 +402,17 @@ export default function TakeQuiz() {
                 }, { headers });
                 lastSavedRef.current = pending.serialized;
                 pinnedSave.current = null;
+                persistPinnedDraft(data);
                 setSubmission(current => current && { ...current, ...data });
                 return JSON.stringify(answersRef.current) === pending.serialized ? data : null;
             } catch (error) {
                 if (!handleUnauthorized(error) && axios.isAxiosError(error) &&
                     ['ATTEMPT_WRITER_CONFLICT', 'ANSWER_REVISION_CONFLICT'].includes(error.response?.data?.code)) {
                     setSubmission(current => current && { ...current, canWrite: false });
+                    if (draftJournal.current) {
+                        draftReviewRef.current = draftJournal.current;
+                        setDraftToReview(draftJournal.current);
+                    }
                     toast.error('This tab needs to take over before it can save answers.');
                 }
                 return null;
@@ -366,18 +425,30 @@ export default function TakeQuiz() {
             lastSavedRef.current = s;
         } catch (error) { handleUnauthorized(error); } finally { autosaveFlying.current = false; }
         return null;
-    }, [assessmentPath, handleUnauthorized, headers, keyForAttempt, pinned, quizId, submission, token]);
+    }, [assessmentPath, handleUnauthorized, headers, keyForAttempt, persistPinnedDraft, pinned, quizId, submission, token]);
 
     const takeOverAttempt = async () => {
-        if (!pinned || !submission || submission.writerGeneration === undefined || autosaveFlying.current) return;
+        if (!pinned || !submission || submission.writerGeneration === undefined || autosaveFlying.current || takingOver) return;
+        persistPinnedDraft();
+        if (draftJournal.current) {
+            draftReviewRef.current = draftJournal.current;
+            setDraftToReview(draftJournal.current);
+        }
+        setTakingOver(true);
         try {
             const path = `${assessmentPath}/${encodeURIComponent(submission.id)}`;
+            const latest = await axios.get<AttemptResponse>(`${path}/recover`, {
+                headers: { ...headers, 'X-Assessment-Writer': keyForAttempt() },
+            });
+            if (latest.data.receipt) { applyPinnedAttempt(latest.data); return; }
+            if (latest.data.submission?.id !== submission.id || latest.data.submission.writerGeneration === undefined) return;
             await axios.post(`${path}/operations`, { kind: 'takeover', operationId: crypto.randomUUID(),
-                writerKey: keyForAttempt(), generation: submission.writerGeneration }, { headers });
+                writerKey: keyForAttempt(), generation: latest.data.submission.writerGeneration }, { headers });
             const { data } = await axios.get<AttemptResponse>(`${path}/recover`, {
                 headers: { ...headers, 'X-Assessment-Writer': keyForAttempt() },
             });
             if (data.submission?.id !== submission.id) return;
+            if (data.receipt) { applyPinnedAttempt(data); return; }
             const accepted = data.submission.autoSavedAnswers ?? {};
             pinnedSave.current = null;
             pinnedSubmit.current = null;
@@ -387,6 +458,29 @@ export default function TakeQuiz() {
             setSubmission(data.submission);
         } catch (error) {
             if (!handleUnauthorized(error)) toast.error('Could not take over this attempt. Reopen the quiz and try again.');
+        } finally { setTakingOver(false); }
+    };
+
+    const resolveRecoveredDraft = (restore: boolean) => {
+        const draft = draftReviewRef.current;
+        if (!draft || !submission?.canWrite || submission.answerRevision === undefined ||
+            submission.writerGeneration === undefined || takingOver || timeExpired) return;
+        // This is an explicit replacement, never a merge. The next save still
+        // checks this exact revision/generation, so a concurrent tab wins safely.
+        const rebased = rebasePinnedQuizDraft(draft, submission.answerRevision, submission.writerGeneration);
+        draftReviewRef.current = null;
+        setDraftToReview(null);
+        pinnedSave.current = null;
+        pinnedSubmit.current = null;
+        if (restore) {
+            draftJournal.current = rebased;
+            answersRef.current = rebased.answers;
+            setAnswers(rebased.answers);
+            setVisited(previous => new Set([...previous, ...Object.keys(rebased.answers)]));
+            if (!writePinnedQuizDraft(rebased)) setDraftStorageUnavailable(true);
+        } else {
+            draftJournal.current = null;
+            if (!clearPinnedQuizDraft(draft.scope)) setDraftStorageUnavailable(true);
         }
     };
 
@@ -450,11 +544,13 @@ export default function TakeQuiz() {
                 if (!auto && !pinnedSubmit.current && version) pinnedSubmit.current = {
                     operationId: crypto.randomUUID(), revision: version.answerRevision, generation: version.writerGeneration,
                 };
+                persistPinnedDraft(version ?? undefined);
                 const operation = auto ? { kind: 'deadline' } : { kind: 'submit', ...pinnedSubmit.current, writerKey: keyForAttempt() };
                 const { data } = await axios.post<{ receipt: PinnedReceipt }>(`${assessmentPath}/${encodeURIComponent(submission.id)}/operations`,
                     operation, { headers });
                 if (reauthenticationNeeded.current || data.receipt.attemptId !== submission.id) return;
                 submittedRef.current = true;
+                clearTerminalDraft(submission.id);
                 localStorage.removeItem(`student_quiz_draft_${submission.id}`);
                 setReceipt(data.receipt);
                 setPhase('result');
@@ -492,7 +588,7 @@ export default function TakeQuiz() {
         } finally {
             setSubmitting(false);
         }
-    }, [assessmentPath, autosave, handleUnauthorized, headers, keyForAttempt, loadResult, pinned, quizId, submission, token]);
+    }, [assessmentPath, autosave, handleUnauthorized, headers, keyForAttempt, loadResult, persistPinnedDraft, pinned, quizId, submission, token]);
 
     // Keep ref in sync with the latest submitQuiz
     useEffect(() => { submitQuizRef.current = submitQuiz; }, [submitQuiz]);
@@ -553,6 +649,7 @@ export default function TakeQuiz() {
                 answersRef.current = accepted;
                 setAnswers(accepted);
                 setVisited(new Set(Object.keys(accepted)));
+                if (!r.data.receipt) recoverDraft(r.data.submission);
             }
 
             // Restore from local draft if any exists
@@ -619,6 +716,12 @@ export default function TakeQuiz() {
                     ? await axios.get<AttemptResponse>(`${assessmentPath}/${encodeURIComponent(recovery.attemptId)}/recover`, { headers: pinnedHeaders })
                     : current?.data.deliveryVersion === 1 ? current
                     : await axios.post<AttemptResponse>(`${path}/start`, { preview: true }, { headers });
+                // Terminal recovery is independent of content availability.
+                if (r.data.deliveryVersion === 1 && r.data.receipt &&
+                    (!recovery || r.data.receipt.attemptId === recovery.attemptId)) {
+                    applyPinnedAttempt(r.data);
+                    return;
+                }
                 if (recovery && (r.data.submission?.id !== recovery.attemptId ||
                     !Number.isFinite(Date.parse(r.data.submission.deadlineAt ?? '')))) {
                     setPhase('recovery_error');
@@ -627,6 +730,7 @@ export default function TakeQuiz() {
                 if (r.data.deliveryVersion === 1) applyPinnedAttempt(r.data);
                 setQuiz(r.data.quiz);
                 if (r.data.submission) {
+                    if (r.data.deliveryVersion === 1) recoverDraft(r.data.submission);
                     setSubmission(r.data.submission);
                     setWarnCount(r.data.submission.cheatingWarnings || 0);
 
@@ -676,6 +780,7 @@ export default function TakeQuiz() {
                             const { data } = await axios.get<{ receipt: PinnedReceipt }>(
                                 `${assessmentPath}/${encodeURIComponent(recovery.attemptId)}/receipt`, { headers });
                             if (!reauthenticationNeeded.current && data.receipt?.attemptId === recovery.attemptId) {
+                                clearTerminalDraft(recovery.attemptId);
                                 setReceipt(data.receipt);
                                 setPhase('result');
                                 return;
@@ -709,7 +814,15 @@ export default function TakeQuiz() {
         if (!pinned && submission?.id && Object.keys(answers).length > 0) {
             localStorage.setItem(`student_quiz_draft_${submission.id}`, JSON.stringify(answers));
         }
-    }, [answers, pinned, submission?.id]);
+        if (pinned) persistPinnedDraft();
+    }, [answers, pinned, submission?.id, persistPinnedDraft]);
+
+    useEffect(() => {
+        if (!pinned) return;
+        const preserve = () => persistPinnedDraft();
+        window.addEventListener('pagehide', preserve);
+        return () => window.removeEventListener('pagehide', preserve);
+    }, [persistPinnedDraft, pinned]);
 
     /* ── Autosave interval ── */
     useEffect(() => {
@@ -914,8 +1027,9 @@ export default function TakeQuiz() {
                     <p className="mt-2 text-gray-700">{signIn
                         ? 'Use the same learner account. Your quiz deadline still applies while you sign in.'
                         : 'Reopen the quiz from your dashboard or contact your teacher.'}</p>
+                    {draftStorageUnavailable && <p role="alert" className="mt-2 text-amber-800">This browser could not preserve your unsent answers. Keep this page open until you can save them.</p>}
                     <button type="button" className="mt-5 rounded-lg bg-black px-4 py-2 font-semibold text-white"
-                        onClick={signIn ? () => navigate(`/${instituteSlug}/student`, { replace: true, state: { quizReauthentication: expected } }) : goBack}>
+                        onClick={signIn ? () => { persistPinnedDraft(); navigate(`/${instituteSlug}/student`, { replace: true, state: { quizReauthentication: expected } }); } : goBack}>
                         {signIn ? 'Sign in with OTP' : 'Back to dashboard'}
                     </button>
                 </section>
@@ -1387,7 +1501,7 @@ export default function TakeQuiz() {
     const isFirst = currentIndex === 0;
     const timeLow = remaining <= 60 && remaining > 0;
     const timeCrit = remaining <= 30 && remaining > 0;
-    const readOnly = pinned && !submission?.canWrite;
+    const readOnly = pinned && (!submission?.canWrite || !!draftToReview || takingOver);
 
     const cellClass: Record<QState, string> = {
         active: 'bg-black text-white border-black',
@@ -1697,11 +1811,49 @@ export default function TakeQuiz() {
                 {/* ── Question panel ── */}
                 <main className="flex-1 overflow-y-auto px-3 sm:px-4 py-4 sm:py-5 pb-[calc(13.5rem+env(safe-area-inset-bottom))] lg:pb-6">
                     <div className="max-w-2xl mx-auto space-y-3 sm:space-y-4">
-                        {readOnly && !timeExpired && (
+                        {draftStorageUnavailable && <div className="rounded-lg border bg-white p-3 text-sm" role="alert">
+                            This browser could not preserve your unsent answers. Keep this page open until they are saved.
+                        </div>}
+                        {pinned && !submission?.canWrite && !timeExpired && (
                             <div className="rounded-lg border bg-white p-3 text-sm" role="status">
                                 This tab is read-only. Take over to edit your accepted answers.
-                                <button type="button" className="ml-2 font-semibold underline" onClick={takeOverAttempt}>Use this tab</button>
+                                <button type="button" disabled={takingOver} className="ml-2 font-semibold underline" onClick={takeOverAttempt}>{takingOver ? 'Taking over…' : 'Use this tab'}</button>
                             </div>
+                        )}
+                        {draftToReview && !timeExpired && (
+                            <section className="rounded-lg border bg-white p-3 text-sm" aria-label="Review unsent answers">
+                                <h2 className="font-semibold">Unsent answers recovered</h2>
+                                <p className="mt-1">{draftToReview.revision !== submission?.answerRevision
+                                    ? 'The server has a different answer revision. Review both versions before replacing the accepted answers.'
+                                    : 'These answers were kept in this tab. Review them before restoring them.'}</p>
+                                {draftToReview.pendingSubmit && <p className="mt-1">Your earlier submission was not confirmed. Restoring answers does not submit the quiz.</p>}
+                                <details className="mt-2">
+                                    <summary className="cursor-pointer font-semibold">Compare answers</summary>
+                                    <ul className="mt-2 space-y-2">
+                                        {quiz.questions.filter(question => !sameDraftAnswers(
+                                            { answer: draftToReview.answers[question.id] ?? '' },
+                                            { answer: submission?.autoSavedAnswers?.[question.id] ?? '' },
+                                        )).map(question => {
+                                            const display = (value: AnswerValue | undefined) => {
+                                                const values = Array.isArray(value) ? value : value ? [value] : [];
+                                                return values.map(item => {
+                                                    const index = question.optionIds?.indexOf(item) ?? -1;
+                                                    return index >= 0 ? question.options[index] : item;
+                                                }).join(', ') || 'No answer';
+                                            };
+                                            return <li key={question.id}>
+                                                <p className="font-medium">{question.questionText}</p>
+                                                <p>Accepted: {display(submission?.autoSavedAnswers?.[question.id])}</p>
+                                                <p>Unsent: {display(draftToReview.answers[question.id])}</p>
+                                            </li>;
+                                        })}
+                                    </ul>
+                                </details>
+                                <button type="button" disabled={!submission?.canWrite || takingOver} className="mt-3 mr-4 font-semibold underline disabled:opacity-50"
+                                    onClick={() => resolveRecoveredDraft(true)}>Restore unsent answers</button>
+                                <button type="button" disabled={!submission?.canWrite || takingOver} className="mt-3 font-semibold underline disabled:opacity-50"
+                                    onClick={() => resolveRecoveredDraft(false)}>Keep accepted answers</button>
+                            </section>
                         )}
 
                         {/* Question card */}

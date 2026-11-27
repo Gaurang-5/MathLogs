@@ -1,3 +1,4 @@
+import { issueLearnerSession } from '../src/services/learnerSessionService';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import type { Server } from 'node:http';
@@ -61,7 +62,7 @@ test('composed sealed reader protects recovery and selected-form visuals on priv
         const address = server.address();
         assert(address && typeof address === 'object' && address.address === '127.0.0.1');
         const base = `http://127.0.0.1:${address.port}/api/student-portal/quizzes/${quizId}/attempts`;
-        const bearer = jwt.sign({ studentId: learnerId, instituteId, role: 'STUDENT', sessionPurpose: 'STUDENT_PORTAL' }, signingKey, { expiresIn: '5m' });
+        const bearer = await issueLearnerSession(db, learnerId, instituteId);
         const headers = { Authorization: `Bearer ${bearer}` };
         const request = (path: string, body?: object) => fetch(`${base}${path}`, {
             headers: { ...headers, ...(body ? { 'Content-Type': 'application/json' } : {}) },
@@ -152,10 +153,14 @@ test('composed sealed reader protects recovery and selected-form visuals on priv
         assert.equal(withoutResolver.status, 200);
         assert.deepEqual(await withoutResolver.json(), receipt);
         assert.equal((await request(recoverPath)).status, 503);
+        const freshTab = await request('/current');
+        assert.equal(freshTab.status, 200);
+        assert.deepEqual(await freshTab.json(), { deliveryVersion: 1, ...receipt });
+        assert.deepEqual(reads.calls, beforeReceipt);
         app.locals.assessmentDeliveryPins = pins;
         const foreign = jwt.sign({ studentId: 'other-learner', instituteId, role: 'STUDENT',
             sessionPurpose: 'STUDENT_PORTAL' }, signingKey, { expiresIn: '5m' });
-        assert.equal((await fetch(`${base}${receiptPath}`, { headers: { Authorization: `Bearer ${foreign}` } })).status, 404);
+        assert.equal((await fetch(`${base}${receiptPath}`, { headers: { Authorization: `Bearer ${foreign}` } })).status, 401);
         assert.equal((await fetch(`${base}${receiptPath}`)).status, 401);
 
         const beforeRevocation = { ...reads.calls };
@@ -164,6 +169,20 @@ test('composed sealed reader protects recovery and selected-form visuals on priv
             const denied = await request(path);
             assert.equal(denied.status, 404);
             assert.deepEqual(await denied.json(), { code: 'ATTEMPT_UNAVAILABLE' });
+        }
+        assert.deepEqual(reads.calls, beforeRevocation);
+        await db.enrollment.update({ where: { id: `${key}-enrollment` }, data: { status: 'ACTIVE', endedAt: null } });
+        const logout = await fetch(`http://127.0.0.1:${address.port}/api/student-portal/logout`, {
+            method: 'POST', headers,
+        });
+        assert.equal(logout.status, 204);
+        for (const path of ['/current', recoverPath, receiptPath, `${visualPath}/${selected.asset.id}`]) {
+            assert.equal((await request(path)).status, 401);
+        }
+        assert.equal((await request(`/${attemptId}/operations`, { kind: 'deadline' })).status, 401);
+        const portalBase = `http://127.0.0.1:${address.port}/api/student-portal`;
+        for (const path of ['/dashboard', '/quizzes', '/intelligence/v1/search', `/quizzes/${quizId}/result`]) {
+            assert.equal((await fetch(portalBase + path, { headers })).status, 401);
         }
         assert.deepEqual(reads.calls, beforeRevocation);
         assert.equal(await db.quizSubmission.count({ where: { quizId, studentId: learnerId } }), 1);

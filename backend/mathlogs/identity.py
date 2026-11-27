@@ -13,6 +13,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from .auth import ACCOUNT, Actor, Auth, AuthError, active_account, execute, first, now, rows
+from .learner_sessions import lock_learner_session
 from .policies import current_student
 
 OtpSink = Callable[[str, str, str], None]
@@ -37,10 +38,22 @@ def contact(value: str) -> str:
 
 
 class Identity:
-    def __init__(self, auth: Auth, sink: OtpSink | None, *, durable_otp: bool = False) -> None:
+    def __init__(
+        self,
+        auth: Auth,
+        sink: OtpSink | None,
+        *,
+        durable_otp: bool = False,
+        learner_sessions_enabled: bool = False,
+    ) -> None:
         self.auth = auth
         self.sink = sink
         self.durable_otp = durable_otp
+        self.learner_sessions_enabled = learner_sessions_enabled
+
+    def require_learner_issuer(self) -> None:
+        if self.learner_sessions_enabled:
+            raise AuthError(503, "Learner sign-in is served by Express")
 
     def mac(self, value: str) -> str:
         return hmac.digest(self.auth.key.encode(), value.encode(), "sha256").hex()
@@ -271,6 +284,7 @@ class Identity:
         return institute, candidates
 
     async def student_start(self, slug: str, value: str) -> None:
+        self.require_learner_issuer()
         self.require_sink()
         recipient = phone(value)
         async with self.auth.sessions.session() as db:
@@ -284,6 +298,7 @@ class Identity:
         institute: dict[str, Any],
         candidate: dict[str, Any],
     ) -> dict[str, Any]:
+        self.require_learner_issuer()
         active = await current_student(db, candidate["id"], institute["id"])
         if not active:
             raise AuthError(403, "Forbidden", bearer=True)
@@ -308,6 +323,7 @@ class Identity:
         }
 
     async def student_verify(self, slug: str, value: str, code: str) -> dict[str, Any]:
+        self.require_learner_issuer()
         recipient = phone(value)
         async with self.auth.sessions.transaction() as db:
             institute, candidates = await self.student_contacts(db, slug, recipient)
@@ -342,6 +358,7 @@ class Identity:
             }
 
     async def student_select(self, student_id: str, token: str) -> dict[str, Any]:
+        self.require_learner_issuer()
         claims = self.proof_claims(token, "STUDENT_ACCOUNT_SELECTION", 300)
         async with self.auth.sessions.transaction() as db:
             institute, candidates = await self.student_contacts(
@@ -359,7 +376,7 @@ class Identity:
             return await self.student_result(db, institute, candidate)
 
     async def student_actor(self, db: AsyncSession, token: str) -> Actor:
-        c = self.auth.claims(token, 30 * 86400)
+        c = self.auth.claims(token, 3600 if self.learner_sessions_enabled else 30 * 86400)
         if (
             c.get("tokenUse", "student") != "student"
             or c.get("role") != "STUDENT"
@@ -371,6 +388,8 @@ class Identity:
             or not await current_student(db, c["studentId"], c["instituteId"])
         ):
             raise AuthError(403, "Forbidden", bearer=True)
+        if self.learner_sessions_enabled:
+            await lock_learner_session(db, c)
         return Actor(c["studentId"], "STUDENT", c["instituteId"])
 
     async def signup_verify(self, value: str, code: str) -> str:

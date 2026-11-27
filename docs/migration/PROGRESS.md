@@ -1,5 +1,9 @@
 # Backend migration progress
 
+## M2 local session and draft checkpoint, 27 November 2026
+
+Durable Express-issued learner sessions, current-session logout, transactional assessment revocation, scoped unsent-answer recovery and fresh-tab receipt recovery are implemented behind disabled-by-default gates. Validation passed 80 Python tests, ten assessment/session tests, eight client tests and the expanded Chromium journey. M2 shared acceptance remains open for the composed schema, persistent publication adapter, public guest compatibility and legacy in-flight revocation. [Implementation, evidence and remaining boundaries](M2_SESSION_DRAFT_CHECKPOINT.md).
+
 ## Full migration resumed: M2 receipt recovery, 27 November 2026
 
 The founder authorized the full backend migration, starting with M2 closure. Source review confirmed 27 isolated Python API registrations and a default-off Express/Prisma assessment candidate. Receipt-only recovery now survives unavailable content while preserving current learner eligibility and attempt scope. Local validation passed 77 Python tests, eight assessment service/HTTP tests and the pinned learner Chromium journey. M2 remains open for durable learner-session revocation, pending-edit recovery, persistent publication integration and shared acceptance. See the [source review, remaining roadmap and reproduction steps](RESTART_REVIEW_2026_11_27.md). Production remains on Express.

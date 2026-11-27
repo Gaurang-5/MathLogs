@@ -1,3 +1,4 @@
+import { readTokenPayload } from '../utils/auth';
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import axios from 'axios';
@@ -116,7 +117,20 @@ export default function StudentPortalDashboard() {
         return () => window.removeEventListener('focus', onFocus);
     }, [instituteSlug, navigate]);
 
-    const handleLogout = () => {
+    const handleLogout = async () => {
+        const token = localStorage.getItem(`student_token_${instituteSlug}`);
+        if (typeof readTokenPayload(token)?.sid === 'string') {
+            try {
+                await axios.post('/api/student-portal/logout', {}, { headers: { Authorization: `Bearer ${token}` }, timeout: 8000 });
+            } catch (error) {
+                if (!axios.isAxiosError(error) || error.response?.status !== 401) {
+                    toast.error('Could not sign out securely. Check your connection and try again.');
+                    return;
+                }
+            }
+        }
+        sessionStorage.removeItem(`student_dash_${instituteSlug}`);
+        sessionStorage.removeItem(`student_quizzes_${instituteSlug}`);
         localStorage.removeItem(`student_token_${instituteSlug}`);
         navigate(`/${instituteSlug}/student`);
     };
