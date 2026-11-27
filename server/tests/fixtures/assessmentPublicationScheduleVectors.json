@@ -1,0 +1,177 @@
+{
+  "prefix": "mathlogs-assessment-publication-v1\n",
+  "binding": {
+    "instituteId": "tenant-a",
+    "quizId": "quiz-a",
+    "publicationVersion": 7,
+    "sourceDraftVersion": 3
+  },
+  "base": {
+    "version": 1,
+    "instituteId": "tenant-a",
+    "quizId": "quiz-a",
+    "publicationVersion": 7,
+    "sourceDraftVersion": 3,
+    "title": "गणित · café · 🧮",
+    "pointScale": 1000,
+    "totalMarkUnits": 3125,
+    "forms": [
+      {
+        "id": "form-a",
+        "questions": [
+          {
+            "id": "q1",
+            "revision": "q1r1",
+            "revisionSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+            "variant": "q1r1",
+            "variantSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+            "prompt": "Café\nकक्षा · π",
+            "markUnits": 1250,
+            "response": "single",
+            "options": [
+              {
+                "id": "choice-b",
+                "label": "β"
+              },
+              {
+                "id": "choice-a",
+                "label": "α"
+              }
+            ],
+            "visuals": [],
+            "grading": {
+              "revision": "g1",
+              "sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+              "responseSchemaSha256": "4444444444444444444444444444444444444444444444444444444444444444"
+            }
+          },
+          {
+            "id": "q2",
+            "revision": "q2r1",
+            "revisionSha256": "5555555555555555555555555555555555555555555555555555555555555555",
+            "variant": "q2v1",
+            "variantSha256": "6666666666666666666666666666666666666666666666666666666666666666",
+            "prompt": "⟨x,y⟩",
+            "markUnits": 1875,
+            "response": "text",
+            "options": [],
+            "visuals": [],
+            "grading": {
+              "revision": "g2",
+              "sha256": "7777777777777777777777777777777777777777777777777777777777777777",
+              "responseSchemaSha256": "8888888888888888888888888888888888888888888888888888888888888888"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "cases": [
+    {
+      "id": "legacy-recovery-only",
+      "schedule": null,
+      "acceptsEnvelope": true,
+      "allowsAdmission": false,
+      "sha256": "005d27da68554682c869c260b78383cffe7242a2b5af666bf5de120db375a4eb"
+    },
+    {
+      "id": "exact-utc-millisecond-schedule",
+      "schedule": {
+        "durationMinutes": 12,
+        "opensAt": "2026-11-27T08:00:00.000Z",
+        "closesAt": "2026-11-27T08:15:30.125Z"
+      },
+      "acceptsEnvelope": true,
+      "allowsAdmission": true,
+      "sha256": "ecc73337b7a555fbdbfbaa29f95a51762b519b73789fbef1cae4b95476a38977"
+    },
+    {
+      "id": "optional-opens-at",
+      "schedule": {
+        "durationMinutes": 12,
+        "opensAt": null,
+        "closesAt": "2026-11-27T08:15:30.125Z"
+      },
+      "acceptsEnvelope": true,
+      "allowsAdmission": true,
+      "sha256": "460164aa6dd2f0eeae4114f1508343e5b221efaa57016e24c8f1f478638bfe7e"
+    },
+    {
+      "id": "rescheduled-close",
+      "schedule": {
+        "durationMinutes": 12,
+        "opensAt": "2026-11-27T08:00:00.000Z",
+        "closesAt": "2026-11-27T08:17:30.125Z"
+      },
+      "acceptsEnvelope": true,
+      "allowsAdmission": true,
+      "sha256": "1a35544d81e673e9084d8aa7aa8916e09d2c72ab8fc9246f55626203574fb0fc"
+    },
+    {
+      "id": "timezone-offset",
+      "schedule": {
+        "durationMinutes": 12,
+        "opensAt": "2026-11-27T08:00:00.000Z",
+        "closesAt": "2026-11-27T08:15:30.125+00:00"
+      },
+      "acceptsEnvelope": false,
+      "allowsAdmission": false,
+      "sha256": "ee9bb54ab80d2faab6d0bd412c665aec6b379d24c5eb739d2be09291a8ee6294"
+    },
+    {
+      "id": "missing-millisecond-precision",
+      "schedule": {
+        "durationMinutes": 12,
+        "opensAt": "2026-11-27T08:00:00.000Z",
+        "closesAt": "2026-11-27T08:15:30Z"
+      },
+      "acceptsEnvelope": false,
+      "allowsAdmission": false,
+      "sha256": "1b4cde88a6e32516f92511ccf019628db3fcfbf4d108e003f6c9205536a9372e"
+    },
+    {
+      "id": "invalid-calendar-date",
+      "schedule": {
+        "durationMinutes": 12,
+        "opensAt": "2026-11-27T08:00:00.000Z",
+        "closesAt": "2026-11-31T08:15:30.125Z"
+      },
+      "acceptsEnvelope": false,
+      "allowsAdmission": false,
+      "sha256": "98a0597d5e88a9b771742582864b6e8061df93c786af552de5d70284590c4aee"
+    },
+    {
+      "id": "equal-open-and-close",
+      "schedule": {
+        "durationMinutes": 12,
+        "opensAt": "2026-11-27T08:15:30.125Z",
+        "closesAt": "2026-11-27T08:15:30.125Z"
+      },
+      "acceptsEnvelope": false,
+      "allowsAdmission": false,
+      "sha256": "af1ac8717d440f45076329f356a9faf0fbf579ed08d6f3b901ee882fa9cc10db"
+    },
+    {
+      "id": "fractional-duration",
+      "schedule": {
+        "durationMinutes": 12.5,
+        "opensAt": "2026-11-27T08:00:00.000Z",
+        "closesAt": "2026-11-27T08:15:30.125Z"
+      },
+      "acceptsEnvelope": false,
+      "allowsAdmission": false,
+      "sha256": "a8384ad9a844b8c8d898f549a3c8799af6ac232acd3647c34dddd16505e7b936"
+    },
+    {
+      "id": "duration-above-180",
+      "schedule": {
+        "durationMinutes": 181,
+        "opensAt": "2026-11-27T08:00:00.000Z",
+        "closesAt": "2026-11-27T08:15:30.125Z"
+      },
+      "acceptsEnvelope": false,
+      "allowsAdmission": false,
+      "sha256": "f9fc629ca3c7bb6eee1752c8310276d9baf21816ed1dcb8b61a59fd0138f4574"
+    }
+  ]
+}

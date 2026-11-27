@@ -1,10 +1,13 @@
 import assert from 'node:assert/strict';
 import { createHash, randomUUID } from 'node:crypto';
-import { statSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import test from 'node:test';
 import { PrismaClient } from '@prisma/client';
-import { manifestDigest, sealedManifest, sha256, PINNED_DELIVERY_MARKER } from '../src/services/assessmentDeliveryContract';
+import { admissionSchedule, manifestDigest, pinnedDeadline, sealedManifest, sha256, PINNED_DELIVERY_MARKER,
+    type PublicationBinding } from '../src/services/assessmentDeliveryContract';
 import { createAssessmentDelivery, type AssessmentDeliveryPins } from '../src/services/assessmentDeliveryService';
+import { openAssessmentDeliveryFixture } from './fixtures/assessmentDeliveryFixture';
 
 const actor = { learnerId: 'learner', instituteId: 'institute' };
 const now = new Date('2026-11-27T00:00:00Z');
@@ -108,6 +111,34 @@ test('a sealed publication is tenant-bound, ordered and limited to exact approve
     assert.throws(() => sealedManifest(changed, manifestDigest(changed), changed), /ATTEMPT_CONTENT_UNAVAILABLE/);
 });
 
+test('shared schedule vectors enforce the sealed UTC schedule for new admission only', () => {
+    const vectors = JSON.parse(readFileSync(join(__dirname, 'fixtures/assessmentPublicationScheduleVectors.json'), 'utf8')) as {
+        prefix: string; binding: PublicationBinding; base: object;
+        cases: { id: string; schedule: object | null; acceptsEnvelope: boolean; allowsAdmission: boolean; sha256: string }[];
+    };
+    assert.equal(vectors.prefix, 'mathlogs-assessment-publication-v1\n');
+    const envelopes = new Map<string, { value: object; sha: string }>();
+    for (const vector of vectors.cases) {
+        const value = vector.schedule ? { ...vectors.base, schedule: vector.schedule } : vectors.base;
+        assert.equal(manifestDigest(value), vector.sha256, vector.id);
+        envelopes.set(vector.id, { value, sha: vector.sha256 });
+        if (!vector.acceptsEnvelope) {
+            assert.throws(() => sealedManifest(value, vector.sha256, vectors.binding), /ATTEMPT_CONTENT_UNAVAILABLE/, vector.id);
+        } else {
+            const publication = sealedManifest(value, vector.sha256, vectors.binding);
+            if (!vector.allowsAdmission) assert.throws(() => admissionSchedule(publication), /ATTEMPT_CONTENT_UNAVAILABLE/);
+            else assert.equal(admissionSchedule(publication).closesAt.toISOString(), publication.schedule?.closesAt);
+        }
+    }
+    const first = envelopes.get('exact-utc-millisecond-schedule')!;
+    const rescheduled = envelopes.get('rescheduled-close')!;
+    assert.throws(() => sealedManifest(rescheduled.value, first.sha, vectors.binding), /ATTEMPT_CONTENT_UNAVAILABLE/);
+    const { durationMinutes, closesAt } = admissionSchedule(sealedManifest(first.value, first.sha, vectors.binding));
+    assert.equal(pinnedDeadline(new Date('2026-11-27T08:00:00.000Z'), durationMinutes, closesAt).toISOString(), '2026-11-27T08:12:00.000Z');
+    assert.equal(pinnedDeadline(new Date('2026-11-27T08:14:00.000Z'), durationMinutes, closesAt).getTime(), closesAt.getTime());
+    assert.throws(() => pinnedDeadline(closesAt, durationMinutes, closesAt), /ATTEMPT_DEADLINE_ELAPSED/);
+});
+
 test('accepted answers are append-only and receipt replay returns the one revision committed before cutoff', async () => {
     const { service, revisions, operations, sql, state, finalized, setClock, disableAdmission } = harness();
     const save = { kind: 'answers' as const, operationId: 'save-one', generation: 1, revision: 0,
@@ -167,24 +198,7 @@ test('recovery keeps private pins out of the DTO and fails closed for missing or
 test('private PostgreSQL enforces scoped pins, append-only answers and one receipt across workers', {
     skip: process.env.ASSESSMENT_DELIVERY_REVIEW_FIXTURE !== '1',
 }, async () => {
-    const url = new URL(process.env.ASSESSMENT_DELIVERY_TEST_DATABASE_URL ?? '');
-    const marker = process.env.ASSESSMENT_DELIVERY_TEST_MARKER;
-    const socket = url.searchParams.get('host') ?? '';
-    assert.equal(process.env.NODE_ENV, 'test');
-    assert.equal(process.env.ASSESSMENT_DELIVERY_TEST_DISPOSABLE, '1');
-    assert.equal(url.protocol, 'postgresql:');
-    assert.equal(url.hostname, 'localhost');
-    assert.equal(url.port, '55463');
-    assert.equal(url.username, 'mathlogs_m1_owner');
-    assert.equal(url.password, '');
-    assert.equal(url.pathname, '/mathlogs_m1');
-    assert.deepEqual([...url.searchParams.keys()], ['host']);
-    assert.match(socket, /^\/(?:private\/)?tmp\/mathlogs-m1\.[A-Za-z0-9]+\/socket$/);
-    const mode = statSync(socket);
-    assert.equal(mode.mode & 0o777, 0o700);
-    assert.equal(mode.uid, process.getuid?.());
-    assert.match(marker ?? '', /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/);
-    const db = new PrismaClient({ datasourceUrl: url.href });
+    const { db, url } = await openAssessmentDeliveryFixture();
     const peer = new PrismaClient({ datasourceUrl: url.href });
     const key = `assessment-fixture-${randomUUID()}`;
     const instituteId = `${key}-institute`;
@@ -193,17 +207,14 @@ test('private PostgreSQL enforces scoped pins, append-only answers and one recei
     const quizId = `${key}-quiz`;
     const publicationId = `${key}-publication`;
     const principal = { learnerId: studentId, instituteId };
-    const sealed = { ...manifest, instituteId, quizId };
+    const scheduleEnd = new Date(Date.now() + 120_000);
+    const sealed = { ...manifest, instituteId, quizId, schedule: {
+        durationMinutes: 10, opensAt: null, closesAt: scheduleEnd.toISOString(),
+    } };
     const digest = manifestDigest(sealed);
     const resolver: AssessmentDeliveryPins = { verify: async (_tx, binding) => binding.manifestDigest === digest,
         readVisual: async () => ({ data: svg, mime: 'image/svg+xml', metadataSha256: 'c'.repeat(64) }) };
     try {
-        const [identity] = await db.$queryRaw<{ database: string; role: string; marker: string; socket: boolean; proposed: boolean }[]>`
-            SELECT current_database() AS database, current_user AS role, inet_server_addr() IS NULL AS socket,
-            current_setting('mathlogs.m1_isolation_id', true) AS marker,
-            to_regclass('public."AssessmentDeliveryReceipt"') IS NOT NULL AS proposed`;
-        assert.deepEqual(identity, { database: 'mathlogs_m1', role: 'mathlogs_m1_owner', socket: true, marker, proposed: true });
-        const scheduleEnd = new Date(Date.now() + 120_000);
         await db.$transaction(async tx => {
             await tx.institute.create({ data: { id: instituteId, name: 'Synthetic assessment institute' } });
             await tx.institute.create({ data: { id: `${key}-other`, name: 'Synthetic separate institute' } });
@@ -212,7 +223,8 @@ test('private PostgreSQL enforces scoped pins, append-only answers and one recei
                 parentWhatsapp: '+0000000000', instituteId, batchId, status: 'ACTIVE' } });
             await tx.enrollment.create({ data: { instituteId, batchId, studentId, startedAt: new Date(Date.now() - 60_000) } });
             await tx.onlineQuiz.create({ data: { id: quizId, instituteId, batchId, title: 'Synthetic scheduled quiz',
-                totalMarks: 1.25, isPublic: false, isFinalized: true, timeLimitMins: 10, availableUntil: scheduleEnd } });
+                totalMarks: 1.25, isPublic: false, isFinalized: true, timeLimitMins: 1,
+                availableFrom: new Date(Date.now() + 180_000), availableUntil: new Date(Date.now() + 240_000) } });
             await tx.onlineQuiz.create({ data: { id: `${quizId}-other`, instituteId, batchId, title: 'Synthetic other quiz',
                 totalMarks: 1.25, isPublic: false } });
             await tx.assessmentDeliveryPublication.create({ data: { id: publicationId, quizId, instituteId,

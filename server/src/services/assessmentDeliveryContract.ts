@@ -3,6 +3,15 @@ import { z } from 'zod';
 
 export const deliveryId = z.string().regex(/^[A-Za-z0-9_-]{1,128}$/);
 const digest = z.string().regex(/^[a-f0-9]{64}$/);
+const utcMilliseconds = z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/).refine(value => {
+    const instant = new Date(value);
+    return Number.isFinite(instant.getTime()) && instant.toISOString() === value;
+});
+const schedule = z.object({
+    durationMinutes: z.number().int().min(1).max(180),
+    opensAt: utcMilliseconds.nullable(),
+    closesAt: utcMilliseconds,
+}).strict().refine(value => value.opensAt === null || value.opensAt < value.closesAt);
 const option = z.object({ id: deliveryId, label: z.string().min(1).max(4_000) }).strict();
 const visual = z.object({ id: deliveryId, revision: deliveryId, sha256: digest,
     metadataSha256: digest, alt: z.string().max(500) }).strict();
@@ -11,12 +20,16 @@ const question = z.object({
     prompt: z.string().min(1).max(12_000), markUnits: z.number().int().min(1).max(1_000_000),
     response: z.enum(['single', 'multiple', 'text']), options: z.array(option).max(32),
     visuals: z.array(visual).max(8), grading: z.object({ revision: deliveryId, sha256: digest, responseSchemaSha256: digest }).strict(),
-}).strict().refine(item => item.response === 'text' ? !item.options.length : item.options.length >= 2);
+}).strict().refine(item => (item.response === 'text' ? !item.options.length : item.options.length >= 2) &&
+    (item.variant !== item.revision || item.variantSha256 === item.revisionSha256));
 const form = z.object({ id: deliveryId, questions: z.array(question).min(1).max(200) }).strict();
 const manifest = z.object({ version: z.literal(1), instituteId: deliveryId, quizId: deliveryId,
     publicationVersion: z.number().int().positive(), sourceDraftVersion: z.number().int().positive(),
     title: z.string().min(1).max(300), pointScale: z.number().int().min(1).max(100_000),
-    totalMarkUnits: z.number().int().min(1).max(200_000_000), forms: z.array(form).min(1).max(32) }).strict();
+    totalMarkUnits: z.number().int().min(1).max(200_000_000), forms: z.array(form).min(1).max(32),
+    // Existing rehearsal publications remain readable by their original digest.
+    schedule: schedule.optional(),
+}).strict();
 
 export type PublishedManifest = z.infer<typeof manifest>;
 export type DeliveredForm = z.infer<typeof form>;
@@ -64,6 +77,12 @@ export function sealedManifest(value: unknown, sha: string, binding: Publication
             item.questions.some(q => new Set(q.options.map(o => o.id)).size !== q.options.length ||
                 new Set(q.visuals.map(v => v.id)).size !== q.visuals.length))) throw missingContent();
     return parsed.data;
+}
+
+export function admissionSchedule(publication: PublishedManifest) {
+    if (!publication.schedule) throw missingContent();
+    const { durationMinutes, opensAt, closesAt } = publication.schedule;
+    return { durationMinutes, opensAt: opensAt === null ? null : new Date(opensAt), closesAt: new Date(closesAt) };
 }
 
 export function publicQuestions(form: DeliveredForm, scale: number) {

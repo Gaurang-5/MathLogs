@@ -1,7 +1,7 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { Prisma, type PrismaClient } from '@prisma/client';
 import {
-    checkedAnswers, DeliveryError, isPinnedDelivery, jsonSha, missingContent, pinnedDeadline,
+    admissionSchedule, checkedAnswers, DeliveryError, isPinnedDelivery, jsonSha, missingContent, pinnedDeadline,
     MAX_QUIZ_INTEGRITY_WARNINGS, PINNED_DELIVERY_MARKER, publicQuestions, sealedManifest, sha256, unavailable,
 } from './assessmentDeliveryContract';
 import type { DeliveredForm, PublicationBinding, VisualPin } from './assessmentDeliveryContract';
@@ -17,7 +17,7 @@ export type AttemptWrite =
 
 type Tx = Prisma.TransactionClient;
 type State = NonNullable<Awaited<ReturnType<typeof readState>>>;
-type QuizScope = { id: string; isFinalized: boolean; timeLimitMins: number; availableFrom: Date | null; availableUntil: Date | null };
+type QuizScope = { id: string; isFinalized: boolean };
 type PinContext = PublicationBinding & { manifestDigest: string };
 type ExpiryCursor = { deadline: Date; id: string };
 export interface AssessmentDeliveryPins {
@@ -37,7 +37,7 @@ const integrityLocked = () => new DeliveryError(403, 'ATTEMPT_LOCKED');
 
 async function admit(tx: Tx, actor: Learner, quizId: string): Promise<QuizScope> {
     const rows = await tx.$queryRaw<QuizScope[]>`
-        SELECT q.id, q."isFinalized", q."timeLimitMins", q."availableFrom", q."availableUntil"
+        SELECT q.id, q."isFinalized"
         FROM "OnlineQuiz" q
         JOIN "Institute" i ON i.id=q."instituteId" AND i.status='ACTIVE'
         JOIN "Student" s ON s.id=${actor.learnerId} AND s."instituteId"=i.id AND s.status='ACTIVE'
@@ -153,13 +153,14 @@ export function createAssessmentDelivery(db: PrismaClient, pins: AssessmentDeliv
             if (!allowNew) return { deliveryVersion: null };
             const current = await tx.assessmentDeliveryCurrentPublication.findUnique({ where: { quizId }, include: { publication: true } });
             if (!current || current.instituteId !== actor.instituteId) return { deliveryVersion: null };
-            const quiz = await admit(tx, actor, quizId);
+            await admit(tx, actor, quizId);
             const publication = current.publication;
             if (publication.publishedAt > (await wallClock(tx))) throw unavailable();
             const manifest = sealedManifest(publication.manifest, publication.manifestSha, publicationContext(publication));
+            const schedule = admissionSchedule(manifest);
             return { deliveryVersion: 1, quiz: { id: quizId, title: manifest.title,
-                timeLimitMins: quiz.timeLimitMins, totalMarks: manifest.totalMarkUnits / manifest.pointScale,
-                availableFrom: quiz.availableFrom, availableUntil: quiz.availableUntil,
+                timeLimitMins: schedule.durationMinutes, totalMarks: manifest.totalMarkUnits / manifest.pointScale,
+                availableFrom: schedule.opensAt, availableUntil: schedule.closesAt,
                 questions: manifest.forms[0].questions.map(q => ({ id: q.id, questionText: '', options: [], marks: q.markUnits / manifest.pointScale })) },
                 submission: null, receipt: null };
         }),
@@ -178,10 +179,11 @@ export function createAssessmentDelivery(db: PrismaClient, pins: AssessmentDeliv
             const publication = current.publication;
             const context = publicationContext(publication);
             const manifest = sealedManifest(publication.manifest, publication.manifestSha, context);
+            const schedule = admissionSchedule(manifest);
             const now = await wallClock(tx);
-            if (!quiz.isFinalized || !quiz.availableUntil || publication.publishedAt > now ||
-                (quiz.availableFrom && quiz.availableFrom > now)) throw new DeliveryError(409, 'ASSESSMENT_NOT_OPEN');
-            const deadline = pinnedDeadline(now, quiz.timeLimitMins, quiz.availableUntil);
+            if (!quiz.isFinalized || publication.publishedAt > now ||
+                (schedule.opensAt && schedule.opensAt > now)) throw new DeliveryError(409, 'ASSESSMENT_NOT_OPEN');
+            const deadline = pinnedDeadline(now, schedule.durationMinutes, schedule.closesAt);
             const form = manifest.forms[parseInt(sha256(`${publication.id}:${actor.learnerId}`).slice(0, 8), 16) % manifest.forms.length];
             const id = randomUUID();
             const inserted = await tx.quizSubmission.createMany({ skipDuplicates: true, data: {
