@@ -133,9 +133,34 @@ test('composed sealed reader protects recovery and selected-form visuals on priv
         assert.equal(reads.calls.blobs, 3);
         reads.inject('none');
 
+        const receiptPath = `/${attemptId}/receipt`;
+        assert.equal((await request(receiptPath)).status, 404);
+        const submitted = await request(`/${attemptId}/operations`, { kind: 'submit', operationId: randomUUID(),
+            writerKey, generation: 1, revision: 1 });
+        assert.equal(submitted.status, 200);
+        const receipt = await submitted.json();
+        reads.inject('missing-question');
+        await expectPinError(recoverPath);
+        const beforeReceipt = { ...reads.calls };
+        const acknowledged = await request(receiptPath);
+        assert.equal(acknowledged.status, 200);
+        assert.equal(acknowledged.headers.get('cache-control'), 'no-store');
+        assert.deepEqual(await acknowledged.json(), receipt);
+        assert.deepEqual(reads.calls, beforeReceipt);
+        delete app.locals.assessmentDeliveryPins;
+        const withoutResolver = await request(receiptPath);
+        assert.equal(withoutResolver.status, 200);
+        assert.deepEqual(await withoutResolver.json(), receipt);
+        assert.equal((await request(recoverPath)).status, 503);
+        app.locals.assessmentDeliveryPins = pins;
+        const foreign = jwt.sign({ studentId: 'other-learner', instituteId, role: 'STUDENT',
+            sessionPurpose: 'STUDENT_PORTAL' }, signingKey, { expiresIn: '5m' });
+        assert.equal((await fetch(`${base}${receiptPath}`, { headers: { Authorization: `Bearer ${foreign}` } })).status, 404);
+        assert.equal((await fetch(`${base}${receiptPath}`)).status, 401);
+
         const beforeRevocation = { ...reads.calls };
         await db.enrollment.update({ where: { id: `${key}-enrollment` }, data: { status: 'ENDED', endedAt: new Date() } });
-        for (const path of [recoverPath, `${visualPath}/${selected.asset.id}`]) {
+        for (const path of [recoverPath, receiptPath, `${visualPath}/${selected.asset.id}`]) {
             const denied = await request(path);
             assert.equal(denied.status, 404);
             assert.deepEqual(await denied.json(), { code: 'ATTEMPT_UNAVAILABLE' });
@@ -144,7 +169,7 @@ test('composed sealed reader protects recovery and selected-form visuals on priv
         assert.equal(await db.quizSubmission.count({ where: { quizId, studentId: learnerId } }), 1);
         assert.deepEqual(await db.assessmentDeliveryAnswerRevision.findMany({ where: { submissionId: attemptId }, select: { revision: true },
             orderBy: { revision: 'asc' } }), [{ revision: 0 }, { revision: 1 }]);
-        assert.equal(await db.assessmentDeliveryReceipt.count({ where: { submissionId: attemptId } }), 0);
+        assert.equal(await db.assessmentDeliveryReceipt.count({ where: { submissionId: attemptId } }), 1);
     } finally {
         try {
             if (server) await new Promise<void>((resolve, reject) => server!.close(error => error ? reject(error) : resolve()));

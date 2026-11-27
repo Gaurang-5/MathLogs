@@ -68,7 +68,7 @@ function readState(tx: Tx, attemptId: string, quizId: string, actor: Learner) {
     });
 }
 
-async function lockAttempt(tx: Tx, actor: Learner, quizId: string, attemptId: string, write: boolean): Promise<State> {
+async function lockOwnedAttempt(tx: Tx, actor: Learner, quizId: string, attemptId: string, write: boolean): Promise<void> {
     const lockMode = write ? Prisma.sql`FOR UPDATE OF a,s` : Prisma.sql`FOR SHARE OF a,s`;
     const lock = await tx.$queryRaw<{ submissionId: string }[]>(Prisma.sql`
         SELECT a."submissionId" FROM "AssessmentDeliveryAttempt" a
@@ -77,6 +77,10 @@ async function lockAttempt(tx: Tx, actor: Learner, quizId: string, attemptId: st
           AND s."quizId"=${quizId} AND s."studentId"=${actor.learnerId}
         ${lockMode}`);
     if (!lock.length) throw unavailable();
+}
+
+async function lockAttempt(tx: Tx, actor: Learner, quizId: string, attemptId: string, write: boolean): Promise<State> {
+    await lockOwnedAttempt(tx, actor, quizId, attemptId, write);
     const state = await readState(tx, attemptId, quizId, actor);
     if (!state) throw unavailable();
     return state;
@@ -96,7 +100,7 @@ async function verifiedForm(tx: Tx, pins: AssessmentDeliveryPins, state: State) 
     return { context, manifest, form };
 }
 
-function publicReceipt(receipt: NonNullable<State['receipt']>) {
+function publicReceipt(receipt: Pick<NonNullable<State['receipt']>, 'id' | 'submissionId' | 'outcome' | 'answerRevision' | 'finalizedAt'>) {
     return { id: receipt.id, attemptId: receipt.submissionId, outcome: receipt.outcome,
         answerRevision: receipt.answerRevision, finalizedAt: receipt.finalizedAt };
 }
@@ -138,6 +142,19 @@ async function finalize(tx: Tx, state: State, at: Date, manual?: { operationId: 
         ...manual,
     } });
     return { receipt: publicReceipt(receipt) };
+}
+
+// A committed acknowledgment remains readable when content storage is unavailable.
+// Keep current eligibility and attempt ownership checks, without loading any content.
+export function readAssessmentReceipt(db: PrismaClient, actor: Learner, quizId: string, attemptId: string) {
+    return db.$transaction(async tx => {
+        await admit(tx, actor, quizId);
+        await lockOwnedAttempt(tx, actor, quizId, attemptId, false);
+        const receipt = await tx.assessmentDeliveryReceipt.findUnique({ where: { submissionId: attemptId },
+            select: { id: true, submissionId: true, outcome: true, answerRevision: true, finalizedAt: true } });
+        if (!receipt) throw unavailable();
+        return { receipt: publicReceipt(receipt) };
+    });
 }
 
 export function createAssessmentDelivery(db: PrismaClient, pins: AssessmentDeliveryPins) {
@@ -207,6 +224,8 @@ export function createAssessmentDelivery(db: PrismaClient, pins: AssessmentDeliv
             await admit(tx, actor, quizId);
             return readProjection(tx, pins, await lockAttempt(tx, actor, quizId, attemptId, false), writerKey);
         }),
+
+        receipt: (actor: Learner, quizId: string, attemptId: string) => readAssessmentReceipt(db, actor, quizId, attemptId),
 
         visual: (actor: Learner, quizId: string, attemptId: string, questionId: string, visualId: string) => db.$transaction(async tx => {
             await admit(tx, actor, quizId);

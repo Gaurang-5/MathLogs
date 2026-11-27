@@ -1,5 +1,9 @@
 # Backend migration progress
 
+## Full migration resumed: M2 receipt recovery, 27 November 2026
+
+The founder authorized the full backend migration, starting with M2 closure. Source review confirmed 27 isolated Python API registrations and a default-off Express/Prisma assessment candidate. Receipt-only recovery now survives unavailable content while preserving current learner eligibility and attempt scope. Local validation passed 77 Python tests, eight assessment service/HTTP tests and the pinned learner Chromium journey. M2 remains open for durable learner-session revocation, pending-edit recovery, persistent publication integration and shared acceptance. See the [source review, remaining roadmap and reproduction steps](RESTART_REVIEW_2026_11_27.md). Production remains on Express.
+
 ## M2B local validation - 26 November 2026
 
 The founder authorized local M2B and deferred remote staging. Local tests passed 15/15, including nine with PostgreSQL. The staff HTTP comparison and React/Expo loopback checks passed. Prisma migration history and Express production ownership are unchanged. The M2A private Linux result has been preserved. M2B Linux execution and remote staging are pending. M3 and production remain NO-GO. [Local implementation, compatibility exceptions and gates](M2B_LOCAL_AUTHENTICATION.md) · [Local results](evidence/m2b-local-results.json)

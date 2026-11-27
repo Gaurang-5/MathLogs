@@ -4,7 +4,7 @@ import { z } from 'zod';
 import { quizActivityLimiter } from '../middleware/security';
 import { prisma } from '../prisma';
 import { answerMap, assessmentDeliveryAdmissionEnabled, deliveryId, DeliveryError } from '../services/assessmentDeliveryContract';
-import { createAssessmentDelivery, type AssessmentDeliveryPins } from '../services/assessmentDeliveryService';
+import { createAssessmentDelivery, readAssessmentReceipt, type AssessmentDeliveryPins } from '../services/assessmentDeliveryService';
 import { getJwtSecret } from '../utils/env';
 import { secureLogger } from '../utils/secureLogger';
 
@@ -69,6 +69,16 @@ router.get('/quizzes/:quizId/attempts/:attemptId/recover', quizActivityLimiter, 
         const attemptId = deliveryId.parse(req.params.attemptId);
         const key = writerKey.optional().parse(req.get('X-Assessment-Writer'));
         res.json(await delivery(req).recover(actor, quizId, attemptId, key));
+    } catch (error) { report(res, error); }
+});
+
+router.get('/quizzes/:quizId/attempts/:attemptId/receipt', quizActivityLimiter, async (req, res) => {
+    res.set('Cache-Control', 'no-store');
+    try {
+        const actor = learner(req);
+        const quizId = deliveryId.parse(req.params.quizId);
+        const attemptId = deliveryId.parse(req.params.attemptId);
+        res.json(await readAssessmentReceipt(prisma, actor, quizId, attemptId));
     } catch (error) { report(res, error); }
 });
 

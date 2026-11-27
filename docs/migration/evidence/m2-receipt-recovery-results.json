@@ -1,0 +1,65 @@
+{
+  "date": "2026-11-27",
+  "baseCommit": "cdb65978657ba90b93f20894c95f587fd5701742",
+  "scope": "Local M2 receipt recovery candidate; not full M2 acceptance or Python migration completion",
+  "productionChanged": false,
+  "sharedMigrationApplied": false,
+  "python": {
+    "testsPassed": 77,
+    "skipped": 0,
+    "ruff": "pass",
+    "format": "pass",
+    "mypy": "pass",
+    "prismaMigrationsReplayed": 38,
+    "mappedColumnsVerified": 29
+  },
+  "assessment": {
+    "servicePostgresHttpPassed": 8,
+    "browserPassed": 1,
+    "receiptReadInNewProcess": true,
+    "fixtureStopped": true
+  },
+  "browser": {
+    "externalRequestsBlocked": 8,
+    "expiredActiveAccess": true,
+    "sameLearnerReauthenticated": true,
+    "recoveryReadOnly": true,
+    "missingAndCorruptPinUi": true,
+    "originalPublicationAndCutoffPreserved": true,
+    "staleTabWriteRejected": true,
+    "concurrentSubmitSameReceipt": true,
+    "lostResponseReceiptRecovered": true,
+    "receiptRestoredOnReload": true,
+    "receiptSurvivesUnavailableContent": true,
+    "freshLearnerReceivedReplacement": true,
+    "legacyPreviewAndStart": true,
+    "receiptPersisted": true,
+    "acceptedRevisionUnchanged": true,
+    "noScoring": true
+  },
+  "client": {
+    "targetedTestsPassed": 5,
+    "typeDiagnostics": 130,
+    "diagnosticsIdenticalToBase": true
+  },
+  "serverTypecheck": "pass",
+  "runtime": {
+    "node": "22.22.3",
+    "postgres": "16.10",
+    "platform": "macOS arm64",
+    "providers": "mocked or absent",
+    "redis": "disconnected fallback; not production Redis validation"
+  },
+  "independentReview": "incomplete: native reviewer turns hit usage limit",
+  "sourceSha256": {
+    "backend/scripts/assessment_acceptance.sh": "822e52fdfabb435e10d5403ae7e0ea746b35b382479ab0f365ae0c7b64bcb130",
+    "backend/scripts/learner_browser_fixture.cjs": "dc8b5ff899adaa7c051641e4b6186fc5606dc2213def5429d65ac83f99be2c6c",
+    "backend/scripts/pinned_learner_browser_fixture.cjs": "7a5aea3172493fbcc8b6cf4eaa1fbff225bedd3862b2812a1fe7e449004b2d6f",
+    "client/src/pages/student/TakeQuiz.tsx": "498fefb76563879d325035b5cae75bcb0ff7d0e9005cc5b4d59543003b9df365",
+    "server/src/routes/assessmentDeliveryRoutes.ts": "2fb8d25caa2516a2191eaa057f83b720a7ff3afe6f669c6ce5c71e573a5ece73",
+    "server/src/services/assessmentDeliveryService.ts": "4cadd3255fada91f220e255f41e40bb4640aa7257b0caadfb60c6871cb41c19f",
+    "server/tests/assessmentDelivery.test.ts": "a76020ec7bd26c763dbd8cdeea23849eace93d247ad7c3a796bb24f4bead577c",
+    "server/tests/assessmentDeliverySealedHttp.test.ts": "e663046663d23b8f6261b9294d497ff293442a045cc258c3e04c596bb6507d39",
+    "server/tests/fixtures/readAssessmentReceipt.ts": "07e474e3ded6d93c231d2faea3d7ec1253053cc81dfe488c4d175a0a8ee2497a"
+  }
+}

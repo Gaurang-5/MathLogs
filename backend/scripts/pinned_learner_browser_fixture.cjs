@@ -18,6 +18,7 @@ async function runPinnedLearnerBrowser(options) {
         const quizApi = `/api/student-portal/quizzes/${quiz}`;
         const attempts = `${quizApi}/attempts`;
         const recover = `${attempts}/${attempt}/recover`;
+        const receiptPath = `${attempts}/${attempt}/receipt`;
         const operations = `${attempts}/${attempt}/operations`;
         const tokenKey = `student_token_${slug}`;
         const page = await context.newPage();
@@ -131,23 +132,29 @@ async function runPinnedLearnerBrowser(options) {
             });
             assert.equal(conflict.status(), 409);
             assert.deepEqual(await conflict.json(), { code: 'ATTEMPT_FINALIZED' });
+            corruptPin();
             await route.abort('connectionreset');
         });
-        const afterLoss = wait(page, recover);
-        await page.getByRole('button', { name: 'Submit Quiz', exact: true }).filter({ visible: true }).first().click();
-        await page.getByRole('button', { name: 'Submit', exact: true }).last().click();
+        const afterLoss = wait(page, receiptPath);
+        // Observe immediately so a failure during the preceding UI action is not
+        // reported as an unrelated unhandled rejection.
+        void afterLoss.catch(() => {});
+        await page.getByRole('button', { name: /^(Submit Quiz|Submit)$/ }).filter({ visible: true }).first().click();
+        await page.getByRole('dialog', { name: 'Confirm Submission' }).getByRole('button', { name: 'Submit', exact: true }).click();
         const recovered = await expectResponse(afterLoss, 200);
         assert(receipt);
         assert.equal(submissions, 1);
         assert.deepEqual(recovered.receipt, receipt);
         assert.equal(receipt.answerRevision, 1);
-        assert.equal(recovered.submission.score, null);
+        assert.deepEqual(Object.keys(recovered), ['receipt']);
         await page.getByRole('heading', { name: 'Quiz submitted' }).waitFor();
         await page.getByText('Receipt ' + receipt.id, { exact: true }).waitFor();
 
         const reopened = wait(page, recover);
+        const reopenedReceipt = wait(page, receiptPath);
         await page.reload();
-        assert.deepEqual((await expectResponse(reopened, 200)).receipt, receipt);
+        assert.deepEqual(await expectResponse(reopened, 409), { code: 'ATTEMPT_CONTENT_UNAVAILABLE' });
+        assert.deepEqual((await expectResponse(reopenedReceipt, 200)).receipt, receipt);
         await page.getByText('Receipt ' + receipt.id, { exact: true }).waitFor();
         assert.equal(resultRequests, 0);
 
@@ -159,7 +166,7 @@ async function runPinnedLearnerBrowser(options) {
         assert.equal(preview.quiz.availableUntil, replacementCutoff);
         const start = wait(fresh, attempts + '/start', 'POST');
         await fresh.getByRole('button', { name: 'Start Quiz', exact: true }).click();
-        await fresh.getByRole('button', { name: 'Start Quiz', exact: true }).last().click();
+        await fresh.getByRole('dialog', { name: 'Start quiz now?' }).getByRole('button', { name: 'Start Quiz', exact: true }).click();
         const newAttempt = await expectResponse(start, 200);
         assert.notEqual(newAttempt.submission.id, attempt);
         assert.equal(newAttempt.submission.deadlineAt, replacementCutoff);
@@ -176,13 +183,14 @@ async function runPinnedLearnerBrowser(options) {
         assert.equal(legacyState.submission, null);
         await fresh.getByRole('button', { name: 'Start Quiz', exact: true }).click();
         const legacyStart = wait(fresh, legacyApi + '/start', 'POST');
-        await fresh.getByRole('button', { name: 'Start Quiz', exact: true }).last().click();
+        await fresh.getByRole('dialog', { name: 'Start quiz now?' }).getByRole('button', { name: 'Start Quiz', exact: true }).click();
         assert((await expectResponse(legacyStart, 200)).submission.id);
         await fresh.getByText('Synthetic legacy question', { exact: false }).filter({ visible: true }).waitFor();
 
         return { ...report, expiredActiveAccess: true, sameLearnerReauthenticated: true, recoveryReadOnly: true,
             missingAndCorruptPinUi: true, originalPublicationAndCutoffPreserved: true, staleTabWriteRejected: true,
             concurrentSubmitSameReceipt: true, lostResponseReceiptRecovered: true, receiptRestoredOnReload: true,
+            receiptSurvivesUnavailableContent: true,
             freshLearnerReceivedReplacement: true, legacyPreviewAndStart: true, receiptId: receipt.id };
     });
 }

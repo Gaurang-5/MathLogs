@@ -2,17 +2,25 @@
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const readline = require('node:readline/promises');
+const { createRequire } = require('node:module');
 const { pathToFileURL } = require('node:url');
 
 async function withLearnerBrowser({ express, playwright, chromium, recovery, pinned = false }, scenario) {
     const api = new URL(express);
     assert(api.protocol === 'http:' && api.hostname === '127.0.0.1' && !api.username && !api.password);
     const root = path.resolve(__dirname, '../../client');
+    const clientRequire = createRequire(path.join(root, 'package.json'));
     const { createServer } = await import(pathToFileURL(path.join(root, 'node_modules/vite/dist/node/index.js')));
     const web = await createServer({ root, envFile: false, define: {
         'import.meta.env.VITE_LEARNER_QUIZ_RECOVERY': JSON.stringify(String(recovery)),
         'import.meta.env.VITE_PINNED_QUIZ_DELIVERY': JSON.stringify(String(pinned)),
     },
+        // The harness runs from server/. Tailwind must scan the actual client,
+        // otherwise responsive utilities are omitted from the acceptance UI.
+        css: { postcss: { plugins: [
+            clientRequire('@tailwindcss/postcss')({ base: root }),
+            clientRequire('autoprefixer')(),
+        ] } },
         server: { host: '127.0.0.1', port: 0, ws: false,
         proxy: { '/api': { target: api.origin, changeOrigin: true }, '/s/': { target: api.origin } } } });
     try {

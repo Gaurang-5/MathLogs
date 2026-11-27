@@ -309,9 +309,8 @@ export default function TakeQuiz() {
         if (!quizId || !token || reauthenticationNeeded.current) return false;
         try {
             if (pinned && attemptId) {
-                const { data } = await axios.get<AttemptResponse>(`${assessmentPath}/${encodeURIComponent(attemptId)}/recover`,
-                    { headers: { ...headers, 'X-Assessment-Writer': keyForAttempt() } });
-                if (reauthenticationNeeded.current || data.submission?.id !== attemptId || !data.receipt) return false;
+                const { data } = await axios.get<{ receipt: PinnedReceipt }>(`${assessmentPath}/${encodeURIComponent(attemptId)}/receipt`, { headers });
+                if (reauthenticationNeeded.current || data.receipt?.attemptId !== attemptId) return false;
                 setReceipt(data.receipt);
                 setPhase('result');
                 localStorage.removeItem(`student_quiz_draft_${attemptId}`);
@@ -670,6 +669,19 @@ export default function TakeQuiz() {
             } catch (e: any) {
                 if (handleUnauthorized(e)) return;
                 if (recovery) {
+                    // Content recovery must still fail closed. A separate receipt read can
+                    // acknowledge an already committed submission without exposing content.
+                    if (pinnedQuizDeliveryEnabled) {
+                        try {
+                            const { data } = await axios.get<{ receipt: PinnedReceipt }>(
+                                `${assessmentPath}/${encodeURIComponent(recovery.attemptId)}/receipt`, { headers });
+                            if (!reauthenticationNeeded.current && data.receipt?.attemptId === recovery.attemptId) {
+                                setReceipt(data.receipt);
+                                setPhase('result');
+                                return;
+                            }
+                        } catch (error) { if (handleUnauthorized(error)) return; }
+                    }
                     setPhase('recovery_error');
                     return;
                 }
@@ -1290,6 +1302,9 @@ export default function TakeQuiz() {
                                 exit={{ opacity: 0 }}
                             >
                                 <motion.div
+                                    role="dialog"
+                                    aria-modal="true"
+                                    aria-labelledby="quiz-start-title"
                                     className="bg-white w-full max-w-md rounded-3xl shadow-2xl border border-gray-100 overflow-hidden"
                                     initial={{ y: 24, scale: 0.98, opacity: 0 }}
                                     animate={{ y: 0, scale: 1, opacity: 1 }}
@@ -1300,7 +1315,7 @@ export default function TakeQuiz() {
                                         <div className="w-12 h-12 rounded-2xl bg-gray-100 flex items-center justify-center mb-4">
                                             <Shield className="w-6 h-6 text-gray-800" />
                                         </div>
-                                        <h2 className="text-xl font-black text-gray-900 leading-tight">Start quiz now?</h2>
+                                        <h2 id="quiz-start-title" className="text-xl font-black text-gray-900 leading-tight">Start quiz now?</h2>
                                         <p className="text-sm text-gray-500 mt-2 leading-relaxed">
                                             Your {quiz.timeLimitMins}-minute timer will begin immediately for <span className="font-bold text-gray-900">{quiz.title}</span>.
                                         </p>
@@ -1950,6 +1965,9 @@ export default function TakeQuiz() {
                         className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4"
                     >
                         <motion.div
+                            role="dialog"
+                            aria-modal="true"
+                            aria-labelledby="quiz-submit-title"
                             initial={{ scale: 0.95, opacity: 0, y: 10 }}
                             animate={{ scale: 1, opacity: 1, y: 0 }}
                             exit={{ scale: 0.95, opacity: 0, y: 10 }}
@@ -1958,7 +1976,7 @@ export default function TakeQuiz() {
                             <div className="w-12 h-12 rounded-2xl bg-gray-100 flex items-center justify-center mx-auto mb-4">
                                 <BookOpen className="w-6 h-6 text-gray-700" />
                             </div>
-                            <h3 className="text-lg font-black text-gray-950">Confirm Submission</h3>
+                            <h3 id="quiz-submit-title" className="text-lg font-black text-gray-950">Confirm Submission</h3>
                             <p className="text-gray-400 text-xs mt-1">Review your attempt details below before submitting.</p>
 
                             <div className="my-5 space-y-2 text-left">

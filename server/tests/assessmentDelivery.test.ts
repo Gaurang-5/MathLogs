@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import { createHash, randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
 import test from 'node:test';
 import { PrismaClient } from '@prisma/client';
 import { admissionSchedule, manifestDigest, pinnedDeadline, sealedManifest, sha256, PINNED_DELIVERY_MARKER,
@@ -47,12 +49,16 @@ function harness() {
     let warnings = 0;
     let finalized = 0;
     const tx = {
-        $queryRaw: async (query: { strings: readonly string[] } | TemplateStringsArray) => {
+        $queryRaw: async (query: { strings: readonly string[]; values?: unknown[] } | TemplateStringsArray) => {
             const text = ('strings' in query ? query.strings : query).join(' ');
             sql.push(text);
             if (text.includes('FROM "OnlineQuiz"')) return admitted ? [{ id: 'quiz', isFinalized: true }] : [];
             if (text.includes("date_trunc('milliseconds'")) return [{ now: clock }];
-            if (text.includes('FOR UPDATE') || text.includes('FOR SHARE')) return [{ submissionId: state.submissionId }];
+            if (text.includes('FOR UPDATE') || text.includes('FOR SHARE')) {
+                if ('values' in query && query.values &&
+                    (query.values[1] !== actor.instituteId || query.values[3] !== actor.learnerId)) return [];
+                return [{ submissionId: state.submissionId }];
+            }
             throw new Error(`Unexpected SQL in test: ${text}`);
         },
         assessmentDeliveryAnswerRevision: {
@@ -76,7 +82,7 @@ function harness() {
             findUnique: async ({ where }: { where: { submissionId_operationId: { operationId: string } } }) => operations.get(where.submissionId_operationId.operationId),
             create: async ({ data }: { data: { operationId: string } }) => { operations.set(data.operationId, data); },
         },
-        assessmentDeliveryReceipt: { create: async ({ data }: { data: { answerRevision: number } }) => {
+        assessmentDeliveryReceipt: { findUnique: async () => state.receipt, create: async ({ data }: { data: { answerRevision: number } }) => {
             assert.equal(state.receipt, null);
             assert(revisions.has(data.answerRevision));
             state.receipt = data;
@@ -195,6 +201,26 @@ test('recovery keeps private pins out of the DTO and fails closed for missing or
     assert.equal(revisions.size, 1);
 });
 
+test('receipt reads survive unavailable pins but retain current learner scope and make no writes', async () => {
+    const { service, state, revisions, operations, finalized, dropPins, disableAdmission } = harness();
+    await assert.rejects(service.receipt(actor, 'quiz', 'attempt'), /ATTEMPT_UNAVAILABLE/);
+    const result = await service.write(actor, 'quiz', 'attempt', {
+        kind: 'submit', operationId: 'receipt-submit', writerKey: writer, generation: 1, revision: 0,
+    });
+    dropPins();
+    await assert.rejects(service.recover(actor, 'quiz', 'attempt'), /ATTEMPT_CONTENT_UNAVAILABLE/);
+    assert.deepEqual(await service.receipt(actor, 'quiz', 'attempt'), result);
+    assert.deepEqual(await service.receipt(actor, 'quiz', 'attempt'), result);
+    assert.equal(finalized(), 1);
+    assert.equal(revisions.size, 1);
+    assert.equal(operations.size, 0);
+    assert.equal(state.answerRevision, 0);
+    await assert.rejects(service.receipt({ ...actor, learnerId: 'other' }, 'quiz', 'attempt'), /ATTEMPT_UNAVAILABLE/);
+    await assert.rejects(service.receipt({ ...actor, instituteId: 'other' }, 'quiz', 'attempt'), /ATTEMPT_UNAVAILABLE/);
+    disableAdmission();
+    await assert.rejects(service.receipt(actor, 'quiz', 'attempt'), /ATTEMPT_UNAVAILABLE/);
+});
+
 test('private PostgreSQL enforces scoped pins, append-only answers and one receipt across workers', {
     skip: process.env.ASSESSMENT_DELIVERY_REVIEW_FIXTURE !== '1',
 }, async () => {
@@ -268,6 +294,11 @@ test('private PostgreSQL enforces scoped pins, append-only answers and one recei
         const submit = { kind: 'submit' as const, writerKey: nextWriter, generation: 2, revision: 1, operationId: randomUUID() };
         const [first, retry] = await Promise.all([a.write(principal, quizId, id, submit), b.write(principal, quizId, id, submit)]);
         assert.deepEqual(first, retry);
+        const restarted = await promisify(execFile)(process.execPath, [
+            '--import', 'tsx', join(__dirname, 'fixtures/readAssessmentReceipt.ts'),
+            instituteId, studentId, quizId, id,
+        ], { timeout: 10_000, maxBuffer: 16_384 });
+        assert.deepEqual(JSON.parse(restarted.stdout), JSON.parse(JSON.stringify(first)));
         const stored = await db.assessmentDeliveryReceipt.findUniqueOrThrow({ where: { submissionId: id }, include: { acceptedAnswers: true } });
         assert.equal(stored.answerRevision, 1);
         assert.deepEqual(stored.acceptedAnswers.answers, { question: 'b' });
